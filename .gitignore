@@ -3,10 +3,10 @@ __pycache__/
 *.pyc
 # browser performance traces, built binaries
 *.trace.json
-/typingtrainer
-/typingtrainer.exe
+/typetrainer
+/typetrainer.exe
 *.wasm
-# browser checks (tools/browser): Node packages and Playwright's output
+# Node packages and Playwright's output (web/)
 node_modules/
 test-results/
 playwright-report/

@@ -269,7 +269,7 @@
 
   <div
     bind:this={box}
-    class="relative overflow-hidden font-mono text-[30px] leading-[1.7] tracking-[0.01em] max-md:text-[24px]"
+    class="relative overflow-hidden font-mono text-[30px] leading-[1.7] tracking-[0.01em] will-change-transform [contain:layout_paint] max-md:text-[24px]"
     style:height="{LINES * 1.7}em"
   >
     <div class="relative transition-transform duration-150" style:translate="0 {-caret.scroll}px" data-text>
@@ -281,7 +281,7 @@
         >{/each}
       <span
         aria-hidden="true"
-        class="absolute top-0 left-0 w-[3px] rounded-sm bg-accent transition-[translate] duration-75 ease-out {started
+        class="absolute top-0 left-0 w-[3px] rounded-sm bg-accent transition-[translate] duration-75 ease-out will-change-transform {started
           ? ''
           : 'animate-pulse'}"
         style:height="{caret.lineH * 0.66}px"
@@ -296,7 +296,8 @@
   </div>
 
   <div class="h-1 rounded-full bg-track" role="img" aria-label="{Math.round(progress * 100)}% of the round">
-    <div class="h-1 rounded-full bg-accent transition-[width] duration-300" style:width="{progress * 100}%"></div>
+    <!-- scaled, not widened: the bar moves on the compositor, the card is not painted again -->
+    <div class="h-1 origin-left rounded-full bg-accent transition-[scale] duration-300" style:scale="{progress} 1"></div>
   </div>
 </section>
 

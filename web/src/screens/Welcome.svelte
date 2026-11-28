@@ -7,6 +7,7 @@
   import { deep, fingerColor } from "../core/keys";
   import { app, keep } from "../core/state.svelte";
   import { T } from "../core/texts";
+  import { fit } from "../ui/fit";
   import Keyboard from "../typing/Keyboard.svelte";
   import Hands from "../ui/Hands.svelte";
 
@@ -177,7 +178,7 @@
           </div>
         {/if}
       </div>
-      {#if app.layout}<div class="max-lg:[zoom:.78] max-md:hidden"><Keyboard layout={app.layout} {next} /></div>{/if}
+      {#if app.layout}<div class="max-md:hidden" use:fit><Keyboard layout={app.layout} {next} /></div>{/if}
       <span class="text-sm font-medium text-sub">{T.welcome.s3.note}</span>
     </div>
   {:else}

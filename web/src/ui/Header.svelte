@@ -21,7 +21,7 @@
   const icon = "grid size-10 place-items-center rounded-[10px] text-dim hover:text-ink";
 </script>
 
-<header class="grid grid-cols-[1fr_auto_1fr] items-center gap-6 px-8 py-5 max-md:grid-cols-[auto_1fr] max-md:gap-3 max-md:px-4 max-md:py-3">
+<header class="grid grid-cols-[1fr_auto_1fr] items-center gap-6 px-8 py-5 [@media(max-height:960px)]:py-3 max-md:grid-cols-[auto_1fr] max-md:gap-3 max-md:px-4 max-md:py-3">
   <a href="/" class="flex items-center gap-3.5 justify-self-start" aria-label="typeTrainer">
     <span
       aria-hidden="true"

@@ -71,13 +71,21 @@
   const heatColor = (p: number) => (p >= 96 ? "#69c27e" : p >= 93 ? "#98b958" : p >= 89 ? "#e9c85e" : p >= 80 ? "#e99355" : "#f28885");
   const mix = (a: string, b: string, share: number) => `color-mix(in srgb, ${a} ${share}%, ${b})`;
 
-  let down = $state<string | null>(null);
+  // A key pressed sinks: set on the one cap by hand, so a press touches one
+  // element instead of asking all 61 whether it is theirs.
+  let board = $state<HTMLElement>();
+  function sink(e: KeyboardEvent) {
+    board?.querySelector(`[data-key="${CSS.escape(e.key.toLowerCase())}"]`)?.setAttribute("data-down", "");
+  }
+  function rise() {
+    for (const el of board?.querySelectorAll("[data-down]") ?? []) el.removeAttribute("data-down");
+  }
 
   // A keycap seen from above: the top fills most of the key, the sides show as
   // a thin band all round, widest at the front, in the same colour a shade darker.
-  function look(c: Cap) {
+  function look(c: Cap, next: boolean) {
     const color = heat ? heatColor(heat[c.char] ?? 100) : (layout.fingers[c.finger]?.color ?? "#a3abb5");
-    const isNext = !heat && !c.mod && c.char !== "" && c.char === next;
+    const isNext = next;
     const isLit = !c.mod && c.char !== " " && c.char !== "" && (heat ? heat[c.char] !== undefined : !!open?.has(c.char));
     const base = dark ? "#2d2e33" : "#8a8a8a";
     let top: string;
@@ -110,11 +118,14 @@
       pct: heat && showPct && isLit ? `${heat[c.char]}%` : "",
     };
   }
+  // every cap's look but the next key's: worked out when the board changes, not on every key
+  const looks = $derived(new Map(rows.flat().map((c) => [c.id, look(c, false)])));
 </script>
 
-<svelte:window onkeydown={(e) => (down = e.key.toLowerCase())} onkeyup={() => (down = null)} />
+<svelte:window onkeydown={sink} onkeyup={rise} />
 
 <section
+  bind:this={board}
   aria-label="Keyboard"
   class="relative inline-flex rounded-[18px] px-4 pt-[38px] pb-4 font-ui will-change-transform [contain:layout_paint] {dark
     ? 'bg-[repeating-linear-gradient(0deg,rgb(255_255_255/.022)_0_1px,rgb(0_0_0/.05)_1px_2px),linear-gradient(180deg,#2f3035_0%,#232428_55%,#1b1c1f_100%)] shadow-[inset_0_1px_0_rgb(255_255_255/.16),inset_0_0_0_1px_rgb(255_255_255/.05),inset_0_-3px_0_rgb(0_0_0/.35),0_1px_0_#09090b,0_24px_48px_rgb(0_0_0/.6)]'
@@ -140,11 +151,11 @@
     {#each rows as row, r (r)}
       <div class="flex gap-[5px]" style:padding-left="{pads[r] ?? 0}px">
         {#each row as c (c.id)}
-          {@const l = look(c)}
+          {@const l = !heat && c.char !== "" && c.char === next ? look(c, true) : (looks.get(c.id) ?? look(c, false))}
           <div
-            class="relative h-[52px] flex-none rounded-[7px] will-change-transform"
+            class="relative h-[52px] flex-none rounded-[7px] will-change-transform data-down:translate-y-[2px]"
+            data-key={c.char || undefined}
             style={l.cap}
-            style:translate={down !== null && down === c.char ? "0 2px" : undefined}
             aria-label={l.isNext ? `${c.char === " " ? "space" : c.char}: ${T.fingers[c.finger] ?? ""}` : undefined}
           >
             <span

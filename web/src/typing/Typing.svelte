@@ -9,6 +9,7 @@
   import { T } from "../core/texts";
   import type { After, Piece, Source } from "../modes/source";
   import { toast } from "../ui/messages.svelte";
+  import { fit } from "../ui/fit";
   import Keyboard from "./Keyboard.svelte";
 
   let { source, open = null, after }: { source: Source; open?: Set<string> | null; after: (a: After) => Promise<void> } =
@@ -37,7 +38,9 @@
 
   let box = $state<HTMLDivElement>();
   let spans: HTMLSpanElement[] = $state([]);
-  let caret = $state({ x: 0, y: 0, lineH: 0, scroll: 0 });
+  let caret = $state({ x: 0, y: 0, h: 0, scroll: 0 });
+  // the text's line height and font size: read once, not on every key
+  let metrics: { lineH: number; fs: number } | null = null;
 
   const length = $derived(source.length());
   const shownUpTo = $derived(source.oneAtATime ? typed + AHEAD : Number.POSITIVE_INFINITY);
@@ -106,9 +109,16 @@
       const s = spans[Math.min(pos, spans.length - 1)];
       if (!s) return;
       const end = pos >= spans.length;
-      const lineH = parseFloat(getComputedStyle(s).lineHeight) || s.offsetHeight;
+      if (!metrics) {
+        const cs = getComputedStyle(s);
+        const fs = parseFloat(cs.fontSize);
+        metrics = { lineH: parseFloat(cs.lineHeight) || s.offsetHeight, fs };
+      }
+      const { lineH, fs } = metrics;
       const line = Math.round(s.offsetTop / lineH);
-      caret = { x: s.offsetLeft + (end ? s.offsetWidth : 0), y: s.offsetTop, lineH, scroll: Math.max(0, line - 1) * lineH };
+      // a letter's box runs from the font's ascent to its descent; the caret
+      // stands on the letters instead: from just over the capitals to just under the baseline
+      caret = { x: s.offsetLeft + (end ? s.offsetWidth : 0), y: s.offsetTop + fs * 0.24, h: fs * 0.87, scroll: Math.max(0, line - 1) * lineH };
     });
   }
 
@@ -234,7 +244,10 @@
   });
 
   $effect(() => {
-    const onResize = () => place();
+    const onResize = () => {
+      metrics = null; // the font size changes on a phone
+      place();
+    };
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
   });
@@ -256,7 +269,8 @@
 
 <svelte:window onkeydown={onKey} />
 
-<section class="card flex w-full max-w-[1008px] flex-col gap-4 px-8 pt-6 pb-7 max-md:px-5" aria-label="Text to type">
+<!-- compact, so the keyboard under it keeps its full size on a laptop screen -->
+<section class="card flex w-full max-w-[1008px] flex-col gap-2.5 px-8 pt-4 pb-5 max-md:px-5" aria-label="Text to type">
   <div class="flex items-baseline justify-between font-mono text-sm text-sub" aria-live="off">
     <span class="flex gap-5 tabular-nums transition-opacity {started ? 'opacity-100' : 'opacity-0'}">
       <span><b class="text-xl font-semibold text-ink">{live.wpm}</b> {T.live.wpm}</span>
@@ -269,8 +283,8 @@
 
   <div
     bind:this={box}
-    class="relative overflow-hidden font-mono text-[30px] leading-[1.7] tracking-[0.01em] will-change-transform [contain:layout_paint] max-md:text-[24px]"
-    style:height="{LINES * 1.7}em"
+    class="relative overflow-hidden font-mono text-[28px] leading-[1.55] tracking-[0.01em] will-change-transform [contain:layout_paint] max-md:text-[24px]"
+    style:height="{LINES * 1.55}em"
   >
     <div class="relative transition-transform duration-150" style:translate="0 {-caret.scroll}px" data-text>
       {#each chars as ch, i (i)}{#if extras[i]?.length}<span class="text-bad bg-bad-soft">{extras[i]?.join("")}</span
@@ -281,11 +295,11 @@
         >{/each}
       <span
         aria-hidden="true"
-        class="absolute top-0 left-0 w-[3px] rounded-sm bg-accent transition-[translate] duration-75 ease-out will-change-transform {started
+        class="absolute top-0 left-0 w-[3px] rounded-sm bg-accent will-change-transform {started
           ? ''
           : 'animate-pulse'}"
-        style:height="{caret.lineH * 0.66}px"
-        style:translate="{caret.x - 1.5}px {caret.y + caret.lineH * 0.17}px"
+        style:height="{caret.h}px"
+        style:translate="{caret.x - 1.5}px {caret.y}px"
       ></span>
     </div>
     {#if paused}
@@ -303,7 +317,7 @@
 
 {#if app.layout && app.keyboard[source.mode]}
   <!-- a phone has no keys to show where they are -->
-  <div class="max-lg:[zoom:.78] max-md:hidden">
+  <div class="max-md:hidden" use:fit>
   <Keyboard
     layout={app.layout}
     {next}

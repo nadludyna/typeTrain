@@ -102,8 +102,8 @@ test("the text shows three lines and the caret one line tall", async ({ page }) 
 test("Reinforce: a word level is picked and a clean round ends at the third mistake", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Reinforce" }).click();
-  await page.getByRole("button", { name: "500" }).click();
-  await expect(page.getByRole("button", { name: "500" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("combobox", { name: "Words" }).selectOption("500");
+  await expect(page.getByRole("combobox", { name: "Words" })).toHaveValue("500");
   await page.getByRole("button", { name: "Clean" }).click();
   for (let i = 0; i < 3; i++) {
     const c = (await untyped(page))[0] ?? "";
@@ -118,7 +118,7 @@ test("Reinforce: a word level is picked and a clean round ends at the third mist
 test("Freetype: a 10-word round ends on its result, and Enter goes on", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Freetype" }).click();
-  await page.getByRole("button", { name: "10", exact: true }).click();
+  await page.getByRole("combobox", { name: "Length" }).selectOption("10 words");
   await expect.poll(() => counter(page)).toBe("0 / 10");
   await expect(page.locator("[data-text] > span:not(.invisible)").filter({ hasText: /\S/ })).not.toHaveCount(0);
   await typeRound(page);
@@ -134,8 +134,7 @@ test("Freetype: a time round ends when its time is up", async ({ page }) => {
   test.setTimeout(60_000);
   await page.goto("/");
   await page.getByRole("button", { name: "Freetype" }).click();
-  await page.getByRole("button", { name: "Time" }).click();
-  await page.getByRole("button", { name: "15", exact: true }).click();
+  await page.getByRole("combobox", { name: "Length" }).selectOption("15 s");
   const result = page.getByRole("region", { name: "Result" });
   const until = Date.now() + 25_000;
   while (!(await result.count()) && Date.now() < until) {

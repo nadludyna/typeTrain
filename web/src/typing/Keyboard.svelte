@@ -11,6 +11,7 @@
   let {
     layout,
     next = "",
+    waiting = "",
     open = null,
     heat = null,
     mark = "",
@@ -21,6 +22,8 @@
   }: {
     layout: Layout;
     next?: string;
+    /** waiting: the letter that opens next in Learn, outlined dashed */
+    waiting?: string;
     open?: Set<string> | null;
     heat?: Record<string, number> | null;
     mark?: string;
@@ -104,7 +107,14 @@
     } else {
       [top, side, ink] = dark ? ["#2d2e33", "#222327", "#c9cad0"] : ["#f4f3ef", "#d6d4cc", "#2a2a2e"];
     }
-    const ring = isNext || (mark !== "" && c.char === mark) ? "outline:2px solid #f2f2f2;outline-offset:2px;z-index:1;" : slips[c.char] ? "z-index:1;" : "";
+    const ring =
+      isNext || (mark !== "" && c.char === mark)
+        ? "outline:2px solid #f2f2f2;outline-offset:2px;z-index:1;"
+        : waiting !== "" && c.char === waiting
+          ? "outline:2px dashed #e9c85e;outline-offset:2px;z-index:1;"
+          : slips[c.char]
+            ? "z-index:1;"
+            : "";
     return {
       isNext,
       cap:

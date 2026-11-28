@@ -21,18 +21,18 @@
   const icon = "grid size-10 place-items-center rounded-[10px] text-dim hover:text-ink";
 </script>
 
-<header class="grid grid-cols-[1fr_auto_1fr] items-center gap-6 px-8 py-5 [@media(max-height:960px)]:py-3 max-md:grid-cols-[auto_1fr] max-md:gap-3 max-md:px-4 max-md:py-3">
+<header class="grid grid-cols-[1fr_auto_1fr] items-center gap-6 px-8 py-4 [@media(max-height:960px)]:py-3 max-md:grid-cols-[auto_1fr] max-md:gap-3 max-md:px-4 max-md:py-3">
   <a href="/" class="flex items-center gap-3.5 justify-self-start" aria-label="typeTrainer">
     <span
       aria-hidden="true"
-      class="flex size-[62px] flex-none items-end justify-center rounded-2xl bg-accent pb-4 shadow-[0_4px_0_var(--accent-edge)] max-md:size-10 max-md:rounded-[10px] max-md:pb-2.5"
-      ><span class="h-1.5 w-7 rounded-full bg-on-accent max-md:h-1 max-md:w-4"></span></span
+      class="flex size-11 flex-none items-end justify-center rounded-xl bg-accent pb-3 shadow-[0_3px_0_var(--accent-edge)] max-md:size-10 max-md:rounded-[10px] max-md:pb-2.5"
+      ><span class="h-1 w-5 rounded-full bg-on-accent max-md:w-4"></span></span
     >
-    <span class="flex flex-col gap-2 max-md:hidden">
-      <span class="text-[38px] leading-none font-bold tracking-[-0.03em] whitespace-nowrap"
+    <span class="flex flex-col gap-1.5 max-md:hidden">
+      <span class="text-[28px] leading-none font-bold tracking-[-0.03em] whitespace-nowrap"
         >type<span class="text-accent-text">Trainer</span></span
       >
-      <span class="pl-[3px] text-[15px] leading-none tracking-[0.02em] whitespace-nowrap text-sub opacity-85">{T.idea}</span>
+      <span class="pl-0.5 text-[13px] leading-none tracking-[0.02em] whitespace-nowrap text-sub opacity-85">{T.idea}</span>
     </span>
   </a>
 

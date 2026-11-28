@@ -12,8 +12,12 @@
   import { fit } from "../ui/fit";
   import Keyboard from "./Keyboard.svelte";
 
-  let { source, open = null, after }: { source: Source; open?: Set<string> | null; after: (a: After) => Promise<void> } =
-    $props();
+  let {
+    source,
+    open = null,
+    waiting = "",
+    after,
+  }: { source: Source; open?: Set<string> | null; waiting?: string; after: (a: After) => Promise<void> } = $props();
 
   const LINES = 3;
   const AHEAD = 12; // words shown past the one being typed, one at a time
@@ -237,6 +241,12 @@
     };
   });
 
+  // While a round runs, the controls round the text step back.
+  $effect(() => {
+    app.typing = started && !paused && !busy;
+    return () => (app.typing = false);
+  });
+
   // A new source (another mode, kind, level or list) starts a new round.
   $effect(() => {
     source;
@@ -269,18 +279,10 @@
 
 <svelte:window onkeydown={onKey} />
 
-<!-- compact, so the keyboard under it keeps its full size on a laptop screen -->
-<section class="card flex w-full max-w-[1008px] flex-col gap-2.5 px-8 pt-4 pb-5 max-md:px-5" aria-label="Text to type">
-  <div class="flex items-baseline justify-between font-mono text-sm text-sub" aria-live="off">
-    <span class="flex gap-5 tabular-nums transition-opacity {started ? 'opacity-100' : 'opacity-0'}">
-      <span><b class="text-xl font-semibold text-ink">{live.wpm}</b> {T.live.wpm}</span>
-      <span><b class="text-xl font-semibold text-ink">{live.acc}%</b> {T.live.acc}</span>
-    </span>
-    <span class="tabular-nums">
-      {#if length.kind === "time"}{started ? left : length.n} s{:else}{typed} / {length.n}{/if}
-    </span>
-  </div>
-
+<!-- The text on the page, no box round it, in the keyboard's column: the
+     words are what the eye is for. Under it a thin line for the round and
+     the live numbers. -->
+<section class="flex w-full max-w-[894px] flex-col gap-3" aria-label="Text to type">
   <div
     bind:this={box}
     class="relative overflow-hidden font-mono text-[28px] leading-[1.55] tracking-[0.01em] will-change-transform [contain:layout_paint] max-md:text-[24px]"
@@ -303,15 +305,24 @@
       ></span>
     </div>
     {#if paused}
-      <div class="absolute inset-0 flex items-center justify-center bg-surface/85 font-ui text-base text-sub">
+      <div class="absolute inset-0 flex items-center justify-center bg-paper/85 font-ui text-base text-sub">
         {T.pause}
       </div>
     {/if}
   </div>
 
-  <div class="h-1 rounded-full bg-track" role="img" aria-label="{Math.round(progress * 100)}% of the round">
-    <!-- scaled, not widened: the bar moves on the compositor, the card is not painted again -->
-    <div class="h-1 origin-left rounded-full bg-accent transition-[scale] duration-300" style:scale="{progress} 1"></div>
+  <div class="h-[3px] rounded-full bg-track" role="img" aria-label="{Math.round(progress * 100)}% of the round">
+    <!-- scaled, not widened: the bar moves on the compositor, nothing else is painted again -->
+    <div class="h-[3px] origin-left rounded-full bg-accent transition-[scale] duration-300" style:scale="{progress} 1"></div>
+  </div>
+  <div class="flex items-baseline justify-between font-mono text-sm text-dim" aria-live="off">
+    <span class="flex gap-5 tabular-nums transition-opacity {started ? 'opacity-100' : 'opacity-0'}">
+      <span><b class="text-base font-semibold text-ink">{live.wpm}</b> {T.live.wpm}</span>
+      <span><b class="text-base font-semibold text-ink">{live.acc}%</b> {T.live.acc}</span>
+    </span>
+    <span class="tabular-nums">
+      {#if length.kind === "time"}{started ? left : length.n} s{:else}{typed} / {length.n}{/if}
+    </span>
   </div>
 </section>
 
@@ -322,6 +333,7 @@
     layout={app.layout}
     {next}
     {open}
+    {waiting}
     onhide={() => {
       app.keyboard[source.mode] = false;
       keep("keyboard", app.keyboard);

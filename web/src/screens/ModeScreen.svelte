@@ -44,6 +44,7 @@
     });
   }
 
+  const waiting = $derived(mode === "learn" && app.learn ? (app.learn.letters[app.learn.unlocked]?.char ?? "") : "");
   const open = $derived(
     mode === "learn" && app.learn ? new Set(app.learn.letters.filter((l) => l.open).map((l) => l.char)) : null,
   );
@@ -69,6 +70,6 @@
   {/if}
 
   <div class={card ? "hidden" : "contents"}>
-    <Typing {source} {open} {after} />
+    <Typing {source} {open} {waiting} {after} />
   </div>
 {/if}

@@ -57,9 +57,10 @@
     {:else}
       {#key app.screen}
         <div
-          class="flex w-full flex-col items-center gap-7 {app.statsOpen ? 'hidden' : ''} {mode && !app.keyboard[mode]
-            ? 'flex-1 justify-center pb-[12vh]'
-            : ''}"
+          class="flex w-full flex-1 flex-col items-center justify-center gap-6 {app.statsOpen ? 'hidden' : ''} {mode &&
+          !app.keyboard[mode]
+            ? 'pb-[10vh]'
+            : 'pb-2'}"
         >
           <ModeScreen mode={app.screen} />
         </div>

@@ -32,6 +32,8 @@ class State {
   reinforce = $state<ReinforceStats | null>(null);
   freetype = $state<FreetypeStats | null>(null);
   statsOpen = $state(false);
+  /** typing: a round is under way, so the controls round the text step back */
+  typing = $state(false);
   settingsOpen = $state(false);
 
   /** keyboard: shown in each mode, by default only in Learn. */

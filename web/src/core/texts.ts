@@ -32,7 +32,7 @@ export const T = {
     const [kind, n] = id.split("-");
     return kind === "time" ? `${n} s` : `${n} words`;
   },
-  lenKind: { words: "Words", time: "Time" },
+  lenKind: { label: "Length", words: "Words", time: "Time" },
   kind: {
     label: "Round",
     "": "Usual",
@@ -51,6 +51,7 @@ export const T = {
   level: { label: "Words", tip: (n: number) => `The ${n} most common words` },
   goal: { label: "Goal", down: "Lower goal", up: "Higher goal", wpm: (n: number) => `${n} wpm` },
   standing: (up: number, of: number) => `${up} of ${of} rounds to the next level`,
+  toNext: (left: number, words: string) => (left === 1 ? `1 round to ${words}` : `${left} rounds to ${words}`),
   list: "Word list",
   keyboard: { show: "Show keyboard", hide: "Hide keyboard", hideShort: "hide", key: "alt+k" },
   letter: {
@@ -89,7 +90,17 @@ export const T = {
     stay: "stay",
   },
   result: {
-    next: "Next round",
+    next: "next",
+    accuracy: "accuracy",
+    speed: "speed",
+    steadiness: "steadiness",
+    first: "first round",
+    same: "as usual",
+    against: (n: number) => `Compared with your last ${n} ${n === 1 ? "round" : "rounds"}`,
+    lastRounds: "Your last rounds, this one last",
+    words: "Every word, from slow to fast",
+    slow: "slow",
+    fast: "fast",
     best: "New best",
     built: "Built for",
     correct: "correct",

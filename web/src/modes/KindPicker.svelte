@@ -2,7 +2,7 @@
   // The kind of round in Reinforce and Freetype: usual, weak spots, clean, sprint.
   import { app, keep, type Kind } from "../core/state.svelte";
   import { T } from "../core/texts";
-  import Ring from "../ui/Ring.svelte";
+  import Segments from "../ui/Segments.svelte";
 
   let { mode, spots }: { mode: "reinforce" | "freetype"; spots: number } = $props();
 
@@ -14,7 +14,7 @@
   }
 </script>
 
-<Ring
+<Segments
   label={T.kind.label}
   value={app.kind[mode]}
   {pick}

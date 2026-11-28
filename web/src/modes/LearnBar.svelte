@@ -7,6 +7,7 @@
   import { app } from "../core/state.svelte";
   import { T } from "../core/texts";
   import Gauge from "../ui/Gauge.svelte";
+  import Group from "../ui/Group.svelte";
 
   const stats = $derived(app.learn);
   const newest = $derived(stats ? stats.letters[stats.unlocked - 1] : undefined);
@@ -24,8 +25,7 @@
   <div class="flex w-full max-w-[1008px] items-end justify-between gap-3 max-md:flex-wrap">
     <Gauge letter={newest.char} value={newest.level} mark={stats.mastery} color={fingerColor(newest.char)} />
     {#each groups as g (g.label)}
-      <div class="flex flex-col gap-1.5 rounded-[10px] px-2 pt-1.5 pb-2 shadow-[inset_0_0_0_1px_var(--line)]">
-        <span class="caption whitespace-nowrap text-dim">{g.label}</span>
+      <Group label={g.label}>
         <div class="flex gap-[3px]">
           {#each g.letters as c (c)}
             {@const l = byChar.get(c)}
@@ -43,7 +43,7 @@
             >
           {/each}
         </div>
-      </div>
+      </Group>
     {/each}
   </div>
 {/if}

@@ -1,30 +1,81 @@
 @import "tailwindcss";
 
-/* The one theme: light paper. Only these colours, sizes and fonts exist:
-   a class Tailwind cannot build from them is not written. */
-@theme {
+/* Two themes, dark by default. Only these colours, sizes and fonts exist:
+   a class Tailwind cannot build from them is not written. The values live
+   on :root so the theme switch is one attribute on <html>. */
+@theme inline {
   --color-*: initial;
-  --color-paper: #f3f4f1;
-  --color-ink: #15191f;
-  --color-sub: #5b6470; /* labels, 5.6:1 on paper */
-  --color-muted: #6b737d; /* text not typed yet, 4.6:1 on paper */
-  --color-track: #dfe2dc;
-  --color-key: #fbfbf9;
-  --color-key-edge: #b9beb5;
-  --color-key-off: #e9ebe6;
-  --color-accent: #2f5fd0;
-  --color-bad: #b3261e;
-  --color-bad-soft: #f8dcd8;
-  --color-good: #2f7a4b;
+  --color-paper: var(--paper);
+  --color-surface: var(--surface); /* cards */
+  --color-raised: var(--raised); /* chips and buttons on a card */
+  --color-ink: var(--ink);
+  --color-sub: var(--sub); /* labels and small text */
+  --color-dim: var(--dim); /* icons and quiet buttons */
+  --color-muted: var(--muted); /* text not typed yet */
+  --color-line: var(--line);
+  --color-track: var(--track);
+  --color-accent: #e9c85e;
+  --color-accent-text: var(--accent-text);
+  --color-accent-edge: var(--accent-edge);
+  --color-on-accent: #141414;
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+  --color-good: var(--good);
   --color-white: #ffffff;
   --color-transparent: transparent;
 
   --font-*: initial;
   --font-mono: "Geist Mono", ui-monospace, monospace;
-  --font-logo: "Sora", system-ui, sans-serif;
-  --font-ui: system-ui, "Segoe UI", sans-serif;
+  --font-ui: "Space Grotesk", system-ui, sans-serif;
 }
 
+:root {
+  color-scheme: dark;
+  --paper: #0e0e10;
+  --surface: #18181b;
+  --raised: #202024;
+  --ink: #ededed;
+  --sub: #c9c9cf;
+  --dim: #9a9aa0;
+  --muted: #76767d;
+  --line: rgb(255 255 255 / 0.07);
+  --track: #2a2a2f;
+  --accent-text: #e9c85e;
+  --accent-edge: #84702c;
+  --bad: #f28885;
+  --bad-soft: rgb(242 136 133 / 0.16);
+  --good: #69c27e;
+  /* the one neon rim every card wears */
+  --rim: rgb(233 200 94 / 0.42);
+  --rim-glow: 0 0 0 1px rgb(233 200 94 / 0.06), 0 0 22px -4px rgb(233 200 94 / 0.3), inset 0 0 18px -6px rgb(233 200 94 / 0.14);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --paper: #f6f5f1;
+  --surface: #ffffff;
+  --raised: #f1f0ec;
+  --ink: #1b1b1b;
+  --sub: #4a4a52;
+  --dim: #5f5f66;
+  --muted: #76767d;
+  --line: rgb(0 0 0 / 0.08);
+  --track: #e6e5df;
+  --accent-text: #8a6400;
+  --accent-edge: #c99c06;
+  --bad: #c92a2a;
+  --bad-soft: rgb(201 42 42 / 0.12);
+  --good: #2f9a44;
+  --rim: rgb(0 0 0 / 0.08);
+  --rim-glow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px -12px rgb(0 0 0 / 0.12);
+}
+
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("/fonts/SpaceGrotesk.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
 @font-face {
   font-family: "Geist Mono";
   src: url("/fonts/GeistMono-Regular.woff2") format("woff2");
@@ -43,17 +94,65 @@
   font-weight: 600;
   font-display: swap;
 }
-@font-face {
-  font-family: "Sora";
-  src: url("/fonts/Sora-SemiBold-logo.woff2") format("woff2");
+
+/* A card: the surface with the accent rim. */
+@utility card {
+  border: 1px solid var(--rim);
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: var(--rim-glow);
+}
+
+/* A label: small mono capitals, bright enough to read, so it reads as a label. */
+@utility caption {
+  font-family: var(--font-mono);
+  font-size: 14px;
   font-weight: 600;
-  font-display: swap;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sub);
+}
+
+/* A key named in a hint. */
+@utility kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: var(--raised);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  box-shadow: 0 2px 0 rgb(0 0 0 / 0.35);
+}
+
+/* The one action of a screen: filled with the accent, breathing slowly so the eye finds it. */
+@utility primary {
+  height: 48px;
+  padding: 0 28px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #efd581, #e9c85e 45%, #dfbf58);
+  color: #141414;
+  font-weight: 700;
+  font-size: 18px;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.35), 0 4px 0 var(--accent-edge);
+  animation: breathe 2.4s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  50% {
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.35), 0 4px 0 var(--accent-edge), 0 0 22px 2px rgb(233 200 94 / 0.45);
+  }
 }
 
 @layer base {
   html {
-    background: var(--color-paper);
-    color: var(--color-ink);
+    background: var(--paper);
+    color: var(--ink);
     font-family: var(--font-ui);
   }
   :focus-visible {

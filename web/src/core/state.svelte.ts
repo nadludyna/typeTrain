@@ -7,6 +7,7 @@ import type { FreetypeStats, Layout, LearnStats, ReinforceStats } from "./api-ty
 export type Mode = "learn" | "reinforce" | "freetype";
 export type Screen = "welcome" | Mode;
 export type Kind = "" | "weak" | "clean" | "sprint";
+export type Theme = "dark" | "light";
 
 /** kept reads a choice kept in the browser (storage may be blocked: then def). */
 function kept<T>(key: string, def: T): T {
@@ -42,6 +43,13 @@ class State {
   length = $state<string>(kept("length", "words-30")); // Freetype's round length
   checkedIn = $state<boolean>(kept("checkedIn", false)); // Learn's first question is answered
   welcomed = $state<boolean>(kept("welcomed", false));
+  theme = $state<Theme>(kept("theme", "dark"));
+
+  setTheme(theme: Theme) {
+    this.theme = theme;
+    keep("theme", theme);
+    document.documentElement.dataset.theme = theme;
+  }
 
   go(screen: Screen) {
     this.screen = screen;

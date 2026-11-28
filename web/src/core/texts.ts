@@ -4,12 +4,23 @@
 
 export const T = {
   nav: {
-    welcome: "Welcome",
+    welcome: "Basics",
     learn: "Learn",
     reinforce: "Reinforce",
     freetype: "Freetype",
     stats: "Stats",
     settings: "Settings",
+    theme: "Theme",
+  },
+  idea: "until just thoughts remain",
+  footer: {
+    today: "today",
+    todayTip: "Time typed today",
+    rounds: (n: number) => (n === 1 ? "round" : "rounds"),
+    newRound: "New round",
+    keyboard: "Keyboard",
+    layoutTip: "The keyboard layout the trainer expects",
+    github: "The code on GitHub",
   },
   what: {
     learn: "accuracy: a letter opens when you type it right",

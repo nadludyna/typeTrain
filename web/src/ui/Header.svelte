@@ -1,0 +1,113 @@
+<script lang="ts">
+  // The header: the logo with the site's idea under the name, the modes as
+  // one row of icons (the open one shows its name), and the page's own
+  // buttons: stats, theme, settings.
+  import { app, type Mode, type Screen } from "../core/state.svelte";
+  import { T } from "../core/texts";
+
+  let { mode }: { mode: Mode | null } = $props();
+
+  // Each mode has its own colour: the icon always, the tab's tint when it is open.
+  const TABS: { id: Screen; color: string; icon: string }[] = [
+    { id: "welcome", color: "#e9c85e", icon: "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" },
+    { id: "learn", color: "#69c27e", icon: "M22 9L12 4 2 9l10 5 10-5zM6 11v5c3 2.5 9 2.5 12 0v-5" },
+    { id: "reinforce", color: "#e99355", icon: "M3 17l6-6 4 4 8-8M15 7h6v6" },
+    { id: "freetype", color: "#5db2f7", icon: "M20 4c-6 0-11 5-12 12l-4 4M8 16c4 0 8-3 9-8" },
+  ];
+  const MOON = "M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z";
+  const SUN =
+    "M12 3v2M12 19v2M5 5l1.4 1.4M17.6 17.6 19 19M3 12h2M19 12h2M5 19l1.4-1.4M17.6 6.4 19 5M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z";
+  const icon = "grid size-10 place-items-center rounded-[10px] text-dim hover:text-ink";
+</script>
+
+<header class="grid grid-cols-[1fr_auto_1fr] items-center gap-6 px-8 py-5 max-md:grid-cols-[auto_1fr_auto] max-md:px-4">
+  <a href="/" class="flex items-center gap-3.5 justify-self-start" aria-label="typeTrainer">
+    <span
+      aria-hidden="true"
+      class="flex size-[62px] flex-none items-end justify-center rounded-2xl bg-accent pb-4 shadow-[0_4px_0_var(--accent-edge)] max-md:size-10 max-md:rounded-[10px] max-md:pb-2.5"
+      ><span class="h-1.5 w-7 rounded-full bg-on-accent max-md:h-1 max-md:w-4"></span></span
+    >
+    <span class="flex flex-col gap-2 max-md:hidden">
+      <span class="text-[38px] leading-none font-bold tracking-[-0.03em] whitespace-nowrap"
+        >type<span class="text-accent-text">Trainer</span></span
+      >
+      <span class="pl-[3px] text-[15px] leading-none tracking-[0.02em] whitespace-nowrap text-sub opacity-85">{T.idea}</span>
+    </span>
+  </a>
+
+  <nav aria-label="Modes" class="flex gap-1 justify-self-center rounded-2xl border border-line bg-surface p-1">
+    {#each TABS as t (t.id)}
+      {@const on = app.screen === t.id}
+      <button
+        type="button"
+        class="flex h-10 items-center gap-2 overflow-hidden rounded-xl {on ? 'px-4 pl-3.5 font-semibold' : 'w-11 justify-center text-dim hover:text-ink'}"
+        style:background={on ? `color-mix(in srgb, ${t.color} 15%, transparent)` : undefined}
+        style:color={on ? t.color : undefined}
+        aria-current={on ? "page" : undefined}
+        aria-label={T.nav[t.id]}
+        title={t.id === "welcome" ? undefined : T.what[t.id]}
+        onclick={() => app.go(t.id)}
+      >
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+          class="flex-none"
+          style:color={t.color}><path d={t.icon} /></svg
+        >
+        {#if on}<span class="text-[15px] whitespace-nowrap">{T.nav[t.id]}</span>{/if}
+      </button>
+    {/each}
+  </nav>
+
+  <div class="flex items-center gap-1 justify-self-end">
+    {#if mode}
+      <button
+        type="button"
+        class="{icon} {app.statsOpen ? 'bg-raised text-ink' : ''}"
+        aria-label={T.nav.stats}
+        aria-pressed={app.statsOpen}
+        aria-keyshortcuts="`"
+        title={T.nav.stats}
+        onclick={() => (app.statsOpen = !app.statsOpen)}
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"
+          ><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg
+        >
+      </button>
+    {/if}
+    <button
+      type="button"
+      class={icon}
+      aria-label={T.nav.theme}
+      title={T.nav.theme}
+      onclick={() => app.setTheme(app.theme === "dark" ? "light" : "dark")}
+    >
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+        ><path d={app.theme === "dark" ? MOON : SUN} /></svg
+      >
+    </button>
+    <button
+      type="button"
+      class={icon}
+      aria-label={T.nav.settings}
+      aria-keyshortcuts="Escape"
+      title={T.nav.settings}
+      onclick={() => (app.settingsOpen = true)}
+    >
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+        ><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1" /><circle cx="15" cy="6" r="2" /><circle cx="9" cy="12" r="2" /><circle
+          cx="17"
+          cy="18"
+          r="2"
+        /></svg
+      >
+    </button>
+  </div>
+</header>

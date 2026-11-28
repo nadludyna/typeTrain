@@ -34,20 +34,28 @@ const counter = async (page: Page) =>
 
 async function toLearn(page: Page) {
   await page.goto("/");
-  await page.keyboard.press("Enter");
-  await page.getByRole("button", { name: "No", exact: true }).click();
+  await page.getByRole("button", { name: "Learn", exact: true }).click();
+  await page.keyboard.press("1"); // the first question: No
   await expect(page.locator("[data-text]")).toBeVisible();
 }
 
-test("Welcome walks the fingers and Enter starts Learn with its question", async ({ page }) => {
+test("Basics walks its steps and the fingers, and Enter starts Learn with its question", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByText("1 / 8 · left pinky")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Type without looking" })).toBeVisible();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("heading", { name: "This is home" })).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("left pinky", { exact: true })).toBeVisible();
   for (const k of ["q", "a", "z"]) await page.keyboard.press(k);
-  await expect(page.getByText("2 / 8 · left ring")).toBeVisible();
+  await expect(page.getByText("left ring", { exact: true })).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { name: "Your fingers know their keys" })).toBeVisible();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { name: "Have you learned touch typing before?" })).toBeVisible();
-  await page.getByRole("button", { name: "Yes", exact: true }).click();
-  await expect(page.getByLabel("Letters").locator(":scope > span")).toHaveCount(10);
+  await page.keyboard.press("3"); // Yes
+  await expect(page.locator("[data-text]")).toBeVisible();
+  const stats = await page.request.get("/api/learn/stats").then((r) => r.json());
+  expect(stats.unlocked).toBe(10);
 });
 
 test("a Learn round is typed, saved and the next one starts", async ({ page }) => {

@@ -177,7 +177,7 @@
           </div>
         {/if}
       </div>
-      {#if app.layout}<Keyboard layout={app.layout} {next} />{/if}
+      {#if app.layout}<div class="max-lg:[zoom:.78] max-md:hidden"><Keyboard layout={app.layout} {next} /></div>{/if}
       <span class="text-sm font-medium text-sub">{T.welcome.s3.note}</span>
     </div>
   {:else}

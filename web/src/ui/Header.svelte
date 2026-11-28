@@ -8,11 +8,12 @@
   let { mode }: { mode: Mode | null } = $props();
 
   // Each mode has its own colour: the icon always, the tab's tint when it is open.
-  const TABS: { id: Screen; color: string; icon: string }[] = [
-    { id: "welcome", color: "#e9c85e", icon: "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" },
-    { id: "learn", color: "#69c27e", icon: "M22 9L12 4 2 9l10 5 10-5zM6 11v5c3 2.5 9 2.5 12 0v-5" },
-    { id: "reinforce", color: "#e99355", icon: "M3 17l6-6 4 4 8-8M15 7h6v6" },
-    { id: "freetype", color: "#5db2f7", icon: "M20 4c-6 0-11 5-12 12l-4 4M8 16c4 0 8-3 9-8" },
+  // light: a deeper shade of each, so it reads on paper
+  const TABS: { id: Screen; color: string; light: string; icon: string }[] = [
+    { id: "welcome", color: "#e9c85e", light: "#84702c", icon: "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" },
+    { id: "learn", color: "#69c27e", light: "#2f9a44", icon: "M22 9L12 4 2 9l10 5 10-5zM6 11v5c3 2.5 9 2.5 12 0v-5" },
+    { id: "reinforce", color: "#e99355", light: "#d46a0c", icon: "M3 17l6-6 4 4 8-8M15 7h6v6" },
+    { id: "freetype", color: "#5db2f7", light: "#1f6fd6", icon: "M20 4c-6 0-11 5-12 12l-4 4M8 16c4 0 8-3 9-8" },
   ];
   const MOON = "M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z";
   const SUN =
@@ -38,11 +39,12 @@
   <nav aria-label="Modes" class="flex gap-1 justify-self-center rounded-2xl border border-line bg-surface p-1 max-md:order-last max-md:col-span-full">
     {#each TABS as t (t.id)}
       {@const on = app.screen === t.id}
+      {@const color = app.theme === "light" ? t.light : t.color}
       <button
         type="button"
         class="flex h-10 items-center gap-2 overflow-hidden rounded-xl {on ? 'px-4 pl-3.5 font-semibold' : 'w-11 justify-center text-dim hover:text-ink'}"
-        style:background={on ? `color-mix(in srgb, ${t.color} 15%, transparent)` : undefined}
-        style:color={on ? t.color : undefined}
+        style:background={on ? `color-mix(in srgb, ${t.color} 18%, transparent)` : undefined}
+        style:color={on ? color : undefined}
         aria-current={on ? "page" : undefined}
         aria-label={T.nav[t.id]}
         title={t.id === "welcome" ? undefined : T.what[t.id]}
@@ -59,7 +61,7 @@
           stroke-linejoin="round"
           aria-hidden="true"
           class="flex-none"
-          style:color={t.color}><path d={t.icon} /></svg
+          style:color={color}><path d={t.icon} /></svg
         >
         {#if on}<span class="text-[15px] whitespace-nowrap">{T.nav[t.id]}</span>{/if}
       </button>

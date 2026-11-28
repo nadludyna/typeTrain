@@ -63,7 +63,7 @@
     </div>
   </div>
 
-  {#if app.layout}<Keyboard layout={app.layout} next={letter} {open} />{/if}
+  {#if app.layout}<div class="max-lg:[zoom:.78] max-md:hidden"><Keyboard layout={app.layout} next={letter} {open} /></div>{/if}
 
   <div class="flex items-center gap-3 text-sm font-medium text-sub">
     <div class="h-1 w-48 overflow-hidden rounded-full bg-track">

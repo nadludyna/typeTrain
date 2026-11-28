@@ -23,7 +23,7 @@
 
 {#if stats && newest}
   <div class="flex w-full max-w-[1008px] items-end justify-between gap-3 max-md:flex-wrap">
-    <Gauge letter={newest.char} value={newest.level} mark={stats.mastery} color={fingerColor(newest.char)} />
+    <div class="max-lg:hidden"><Gauge letter={newest.char} value={newest.level} mark={stats.mastery} color={fingerColor(newest.char)} /></div>
     {#each groups as g (g.label)}
       <Group label={g.label}>
         <div class="flex gap-[3px]">
@@ -31,7 +31,7 @@
             {@const l = byChar.get(c)}
             {@const isNewest = c === newest.char}
             <span
-              class="relative flex size-[26px] items-center justify-center overflow-hidden rounded-[7px] font-mono text-sm font-semibold uppercase {isNewest
+              class="relative flex size-[26px] items-center justify-center overflow-hidden rounded-[7px] font-mono text-sm font-semibold uppercase max-lg:size-5 max-lg:rounded-[5px] max-lg:text-xs {isNewest
                 ? 'bg-accent text-on-accent'
                 : c === waiting?.char
                   ? 'text-accent-text shadow-[inset_0_0_0_1.5px_currentColor]'

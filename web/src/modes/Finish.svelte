@@ -41,7 +41,7 @@
     <p class="font-mono text-[15px] text-sub">{T.finish.took(letters.length, days, app.learn?.history.count ?? 0)}</p>
   </div>
 
-  {#if app.layout}<Keyboard layout={app.layout} open={all} />{/if}
+  {#if app.layout}<div class="max-lg:[zoom:.78] max-md:hidden"><Keyboard layout={app.layout} open={all} /></div>{/if}
 
   <div class="card grid w-full grid-cols-[auto_1fr_1fr_auto] items-center gap-8 px-6 py-5 max-md:grid-cols-2">
     <div class="flex flex-col gap-1">

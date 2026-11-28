@@ -7,7 +7,7 @@ import type { FreetypeStats, Layout, LearnStats, ReinforceStats } from "./api-ty
 export type Mode = "learn" | "reinforce" | "freetype";
 export type Screen = "welcome" | Mode;
 export type Kind = "" | "weak" | "clean" | "sprint";
-export type Theme = "dark" | "light";
+type Theme = "dark" | "light";
 
 /** kept reads a choice kept in the browser (storage may be blocked: then def). */
 function kept<T>(key: string, def: T): T {

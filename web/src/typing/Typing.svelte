@@ -301,6 +301,8 @@
 </section>
 
 {#if app.layout && app.keyboard[source.mode]}
+  <!-- a phone has no keys to show where they are -->
+  <div class="max-md:hidden">
   <Keyboard
     layout={app.layout}
     {next}
@@ -310,4 +312,5 @@
       keep("keyboard", app.keyboard);
     }}
   />
+  </div>
 {/if}

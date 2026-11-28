@@ -29,7 +29,7 @@
   );
 </script>
 
-<footer class="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-6 px-8 pt-4 pb-5 text-[13px] text-dim max-md:gap-4 max-md:px-4">
+<footer class="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-6 px-8 pt-4 pb-5 text-[13px] text-dim max-md:grid-cols-[1fr_auto] max-md:gap-4 max-md:px-4">
   <div class="flex items-center gap-4 whitespace-nowrap">
     <span class="flex items-center gap-2" title={T.footer.todayTip}>
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"
@@ -40,7 +40,7 @@
     <span class="flex items-center gap-1.5"><b class="font-mono font-semibold text-ink">{today.rounds}</b>{T.footer.rounds(today.rounds)}</span>
   </div>
 
-  <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+  <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 max-md:hidden">
     {#each hints as h, i (h.label)}
       <span class="flex items-center gap-1.5 whitespace-nowrap {i > 0 ? 'max-lg:hidden' : ''}">
         {#each h.keys as k (k)}<kbd class="kbd">{k}</kbd>{/each}

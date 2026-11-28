@@ -20,7 +20,7 @@
   const icon = "grid size-10 place-items-center rounded-[10px] text-dim hover:text-ink";
 </script>
 
-<header class="grid grid-cols-[1fr_auto_1fr] items-center gap-6 px-8 py-5 max-md:grid-cols-[auto_1fr_auto] max-md:px-4">
+<header class="grid grid-cols-[1fr_auto_1fr] items-center gap-6 px-8 py-5 max-md:grid-cols-[auto_1fr] max-md:gap-3 max-md:px-4 max-md:py-3">
   <a href="/" class="flex items-center gap-3.5 justify-self-start" aria-label="typeTrainer">
     <span
       aria-hidden="true"
@@ -35,7 +35,7 @@
     </span>
   </a>
 
-  <nav aria-label="Modes" class="flex gap-1 justify-self-center rounded-2xl border border-line bg-surface p-1">
+  <nav aria-label="Modes" class="flex gap-1 justify-self-center rounded-2xl border border-line bg-surface p-1 max-md:order-last max-md:col-span-full">
     {#each TABS as t (t.id)}
       {@const on = app.screen === t.id}
       <button

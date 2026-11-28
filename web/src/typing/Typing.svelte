@@ -5,7 +5,7 @@
   import { tick, untrack } from "svelte";
   import { ApiError } from "../core/api";
   import { Mark, Round } from "../core/round";
-  import { app } from "../core/state.svelte";
+  import { app, keep } from "../core/state.svelte";
   import { T } from "../core/texts";
   import type { After, Piece, Source } from "../modes/source";
   import { toast } from "../ui/messages.svelte";
@@ -301,5 +301,13 @@
 </section>
 
 {#if app.layout && app.keyboard[source.mode]}
-  <Keyboard layout={app.layout} {next} {open} />
+  <Keyboard
+    layout={app.layout}
+    {next}
+    {open}
+    onhide={() => {
+      app.keyboard[source.mode] = false;
+      keep("keyboard", app.keyboard);
+    }}
+  />
 {/if}

@@ -52,7 +52,7 @@ export const T = {
   goal: { label: "Goal", down: "Lower goal", up: "Higher goal", wpm: (n: number) => `${n} wpm` },
   standing: (up: number, of: number) => `${up} of ${of} rounds to the next level`,
   list: "Word list",
-  keyboard: { show: "Show keyboard", hide: "Hide keyboard", key: "alt+k" },
+  keyboard: { show: "Show keyboard", hide: "Hide keyboard", hideShort: "hide", key: "alt+k" },
   letter: {
     newTitle: "New letter",
     finger: (name: string) => name.toLowerCase(),

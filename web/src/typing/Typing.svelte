@@ -256,11 +256,11 @@
 
 <svelte:window onkeydown={onKey} />
 
-<section class="flex w-full max-w-230 flex-col gap-4" aria-label="Text to type">
+<section class="card flex w-full max-w-[1008px] flex-col gap-4 px-8 pt-6 pb-7 max-md:px-5" aria-label="Text to type">
   <div class="flex items-baseline justify-between font-mono text-sm text-sub" aria-live="off">
     <span class="flex gap-5 tabular-nums transition-opacity {started ? 'opacity-100' : 'opacity-0'}">
-      <span><b class="text-lg font-semibold text-ink">{live.wpm}</b> {T.live.wpm}</span>
-      <span><b class="text-lg font-semibold text-ink">{live.acc}%</b> {T.live.acc}</span>
+      <span><b class="text-xl font-semibold text-ink">{live.wpm}</b> {T.live.wpm}</span>
+      <span><b class="text-xl font-semibold text-ink">{live.acc}%</b> {T.live.acc}</span>
     </span>
     <span class="tabular-nums">
       {#if length.kind === "time"}{started ? left : length.n} s{:else}{typed} / {length.n}{/if}
@@ -269,7 +269,7 @@
 
   <div
     bind:this={box}
-    class="relative overflow-hidden font-mono text-[32px] leading-[1.7] tracking-[0.01em]"
+    class="relative overflow-hidden font-mono text-[30px] leading-[1.7] tracking-[0.01em] max-md:text-[24px]"
     style:height="{LINES * 1.7}em"
   >
     <div class="relative transition-transform duration-150" style:translate="0 {-caret.scroll}px" data-text>
@@ -289,7 +289,7 @@
       ></span>
     </div>
     {#if paused}
-      <div class="absolute inset-0 flex items-center justify-center bg-paper/80 font-ui text-base text-sub">
+      <div class="absolute inset-0 flex items-center justify-center bg-surface/85 font-ui text-base text-sub">
         {T.pause}
       </div>
     {/if}

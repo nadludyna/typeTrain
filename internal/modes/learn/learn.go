@@ -7,10 +7,10 @@ import (
 	"fmt"
 	"net/http"
 
-	"typingtrainer/internal/history"
-	"typingtrainer/internal/profile"
-	"typingtrainer/internal/storage"
-	"typingtrainer/internal/trainer"
+	"typetrain/internal/history"
+	"typetrain/internal/profile"
+	"typetrain/internal/storage"
+	"typetrain/internal/trainer"
 )
 
 type mode struct{ t *trainer.Trainer }

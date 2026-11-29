@@ -9,8 +9,8 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"typingtrainer/internal/storage"
-	"typingtrainer/internal/trainer"
+	"typetrain/internal/storage"
+	"typetrain/internal/trainer"
 )
 
 // File is everything kept of a typist, as Export writes it.

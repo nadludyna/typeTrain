@@ -9,10 +9,10 @@ import (
 	"slices"
 	"strconv"
 
-	"typingtrainer/internal/freetype"
-	"typingtrainer/internal/levels"
-	"typingtrainer/internal/storage"
-	"typingtrainer/internal/trainer"
+	"typetrain/internal/freetype"
+	"typetrain/internal/levels"
+	"typetrain/internal/storage"
+	"typetrain/internal/trainer"
 )
 
 type mode struct{ t *trainer.Trainer }

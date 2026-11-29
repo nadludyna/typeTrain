@@ -1,5 +1,5 @@
 // GitHub Pages: there is no server, so the Go program runs in the page as
-// WebAssembly (cmd/typetrainer/main_wasm.go) and answers the API through
+// WebAssembly (cmd/typetrain/main_wasm.go) and answers the API through
 // goApi. Its data lives in the page's memory: after every change it is
 // exported to the browser's IndexedDB and imported again on the next visit.
 
@@ -12,7 +12,7 @@ declare global {
   }
 }
 
-const DB = "typetrainer";
+const DB = "typetrainer"; // the name from before the rename: a new one would lose what Pages visitors keep
 const STORE = "progress";
 const KEY = "file";
 

@@ -8,7 +8,7 @@ import (
 	"slices"
 	"unicode"
 
-	"typingtrainer/internal/engine"
+	"typetrain/internal/engine"
 )
 
 // Key is one press, as the browser measured it.

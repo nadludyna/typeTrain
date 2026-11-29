@@ -12,12 +12,12 @@ import (
 	"strings"
 	"time"
 
-	"typingtrainer/internal/app"
-	"typingtrainer/internal/layout"
-	"typingtrainer/internal/modes/freetype"
-	"typingtrainer/internal/modes/learn"
-	"typingtrainer/internal/modes/reinforce"
-	"typingtrainer/internal/trainer"
+	"typetrain/internal/app"
+	"typetrain/internal/layout"
+	"typetrain/internal/modes/freetype"
+	"typetrain/internal/modes/learn"
+	"typetrain/internal/modes/reinforce"
+	"typetrain/internal/trainer"
 )
 
 const out = "web/src/core/api-types.ts"

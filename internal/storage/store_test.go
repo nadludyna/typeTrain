@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"typingtrainer/internal/engine"
+	"typetrain/internal/engine"
 )
 
 // The tests every Store passes: run on memory here and on PostgreSQL in

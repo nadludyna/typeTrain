@@ -38,13 +38,13 @@ func main() {
 		fmt.Fprintln(os.Stderr, "check: the page's tools are not installed: cd web && npm ci")
 		os.Exit(2)
 	}
-	wasm := filepath.Join(os.TempDir(), "typetrainer-check.wasm")
+	wasm := filepath.Join(os.TempDir(), "typetrain-check.wasm")
 	steps := []step{
 		{name: "gofmt", cmd: []string{"gofmt", "-l", "."}, ok: func(out string) bool { return strings.TrimSpace(out) == "" }},
 		{name: "go vet", cmd: []string{"go", "vet", "./..."}},
 		{name: "staticcheck", cmd: []string{"go", "run", staticcheck, "./..."}},
 		{name: "go test", cmd: []string{"go", "test", "./..."}},
-		{name: "WebAssembly build", cmd: []string{"go", "build", "-o", wasm, "./cmd/typetrainer"}, env: []string{"GOOS=js", "GOARCH=wasm"}},
+		{name: "WebAssembly build", cmd: []string{"go", "build", "-o", wasm, "./cmd/typetrain"}, env: []string{"GOOS=js", "GOARCH=wasm"}},
 		{name: "page: types, lint, unused, tests", dir: "web", cmd: npm("run", "check")},
 		{name: "page build", dir: "web", cmd: npm("run", "build")},
 	}

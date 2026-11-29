@@ -9,8 +9,8 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"typingtrainer/internal/engine"
-	"typingtrainer/internal/storage"
+	"typetrain/internal/engine"
+	"typetrain/internal/storage"
 )
 
 // Result is the end of a round, sent by every mode.

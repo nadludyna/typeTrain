@@ -4,7 +4,7 @@ package history
 import (
 	"sort"
 
-	"typingtrainer/internal/storage"
+	"typetrain/internal/storage"
 )
 
 type Confusion struct {

@@ -10,13 +10,13 @@ import (
 	"strings"
 	"sync"
 
-	"typingtrainer/data"
-	"typingtrainer/internal/config"
-	"typingtrainer/internal/engine"
-	"typingtrainer/internal/freetype"
-	"typingtrainer/internal/layout"
-	"typingtrainer/internal/profile"
-	"typingtrainer/internal/storage"
+	"typetrain/data"
+	"typetrain/internal/config"
+	"typetrain/internal/engine"
+	"typetrain/internal/freetype"
+	"typetrain/internal/layout"
+	"typetrain/internal/profile"
+	"typetrain/internal/storage"
 )
 
 // Words is the word list and the keyboard, read once at start.

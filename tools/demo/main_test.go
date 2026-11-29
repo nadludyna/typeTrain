@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"typingtrainer/internal/app"
-	"typingtrainer/internal/storage"
+	"typetrain/internal/app"
+	"typetrain/internal/storage"
 )
 
 // The demo file is one the server takes, with every mode in it.

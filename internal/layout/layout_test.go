@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"typingtrainer/data"
+	"typetrain/data"
 )
 
 // The keys under the resting fingers of the built-in QWERTY: the home row.

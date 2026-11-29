@@ -11,10 +11,10 @@ import (
 	"strconv"
 	"strings"
 
-	"typingtrainer/internal/config"
-	"typingtrainer/internal/engine"
-	"typingtrainer/internal/trainer"
-	"typingtrainer/tools/sim/sim"
+	"typetrain/internal/config"
+	"typetrain/internal/engine"
+	"typetrain/internal/trainer"
+	"typetrain/tools/sim/sim"
 )
 
 // simp is the simulated typists (sim.Default), with the flags of this run.

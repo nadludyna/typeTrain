@@ -236,7 +236,7 @@ test("settings: export, and starting Learn over", async ({ page }) => {
     page.waitForEvent("download"),
     dialog.getByRole("button", { name: "Export" }).click(),
   ]);
-  expect(download.suggestedFilename()).toMatch(/^typetrainer-.*\.json$/);
+  expect(download.suggestedFilename()).toMatch(/^typetrain-.*\.json$/);
   await dialog.getByRole("button", { name: "Restart Learn" }).click();
   await dialog.getByRole("button", { name: "Restart Learn" }).click();
   await expect(dialog).toBeHidden();

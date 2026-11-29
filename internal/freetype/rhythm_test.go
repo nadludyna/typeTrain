@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"typingtrainer/data"
+	"typetrain/data"
 )
 
 // typed gives every letter of text a time around ms (±20 %), and the second

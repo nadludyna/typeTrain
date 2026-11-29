@@ -18,7 +18,7 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   webServer: {
-    command: `npm run build && go -C .. run ./cmd/typetrainer`,
+    command: `npm run build && go -C .. run ./cmd/typetrain`,
     env: { ADDR: `localhost:${PORT}` },
     url: `http://localhost:${PORT}`,
     timeout: 180_000,

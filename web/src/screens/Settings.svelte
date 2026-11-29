@@ -26,7 +26,7 @@
   async function exportFile() {
     const file = await get<File>("/api/export");
     const url = URL.createObjectURL(new Blob([JSON.stringify(file)], { type: "application/json" }));
-    const a = Object.assign(document.createElement("a"), { href: url, download: `typetrainer-${new Date().toISOString().slice(0, 10)}.json` });
+    const a = Object.assign(document.createElement("a"), { href: url, download: `typetrain-${new Date().toISOString().slice(0, 10)}.json` });
     a.click();
     URL.revokeObjectURL(url);
   }

@@ -11,10 +11,10 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"typingtrainer/internal/freetype"
-	"typingtrainer/internal/levels"
-	"typingtrainer/internal/profile"
-	"typingtrainer/internal/storage"
+	"typetrain/internal/freetype"
+	"typetrain/internal/levels"
+	"typetrain/internal/profile"
+	"typetrain/internal/storage"
 )
 
 // Pairs is the letter pairs that slow these rounds down the most.

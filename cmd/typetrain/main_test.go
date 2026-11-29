@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"typingtrainer/internal/config"
+	"typetrain/internal/config"
 )
 
 func TestServer_HasTimeouts(t *testing.T) {

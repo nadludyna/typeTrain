@@ -6,9 +6,9 @@ import (
 	"strings"
 	"testing"
 
-	"typingtrainer/internal/config"
-	"typingtrainer/internal/engine"
-	"typingtrainer/tools/sim/sim"
+	"typetrain/internal/config"
+	"typetrain/internal/engine"
+	"typetrain/tools/sim/sim"
 )
 
 var cfg = config.Default()

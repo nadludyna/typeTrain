@@ -12,9 +12,9 @@ import (
 	"sync"
 	"time"
 
-	"typingtrainer/internal/engine"
-	"typingtrainer/internal/profile"
-	"typingtrainer/internal/storage"
+	"typetrain/internal/engine"
+	"typetrain/internal/profile"
+	"typetrain/internal/storage"
 )
 
 // PortionRequest asks for the next portions of a round.

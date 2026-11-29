@@ -8,7 +8,7 @@
 // side by side compare.
 
 import { type ChildProcess, execFileSync, spawn } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -172,7 +172,9 @@ if (!opt.against) {
       const web = join(side.tree, "web");
       if (side === base) execFileSync(npm, ["ci"], { cwd: web, stdio: "inherit", shell: true });
       execFileSync(npm, ["run", "build"], { cwd: web, stdio: "inherit", shell: true });
-      execFileSync("go", ["build", "-o", side.bin, "./cmd/typetrainer"], { cwd: side.tree, stdio: "inherit" });
+      // the server's command, by its name now or by the one an older ref had
+      const cmd = existsSync(join(side.tree, "cmd/typetrain")) ? "./cmd/typetrain" : "./cmd/typetrainer";
+      execFileSync("go", ["build", "-o", side.bin, cmd], { cwd: side.tree, stdio: "inherit" });
     }
     for (let r = 0; r < opt.rounds; r++) {
       for (const side of r % 2 ? [here, base] : [base, here]) {

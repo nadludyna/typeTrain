@@ -27,18 +27,21 @@
     shortcut: string;
     key: KeyboardEventInit;
   }
-  const settings: Hint = { chip: "esc", label: T.nav.settings, shortcut: "Escape", key: { key: "Escape", code: "Escape" } };
-  const hints: Hint[] = $derived(
-    mode
+  const hints: Hint[] = $derived.by(() => {
+    const settings: Hint = { chip: "esc", label: T.nav.settings, shortcut: "Escape", key: { key: "Escape", code: "Escape" } };
+    return mode
       ? [
           { chip: "tab", label: T.footer.newRound, shortcut: "Tab", key: { key: "Tab", code: "Tab" } },
           settings,
           { chip: "~", label: T.nav.stats, shortcut: "`", key: { key: "`", code: "Backquote" } },
           { chip: "alt+k", label: T.footer.keyboard, shortcut: "Alt+K", key: { key: "k", code: "KeyK", altKey: true } },
         ]
-      : [settings],
-  );
-  const press = (key: KeyboardEventInit) => window.dispatchEvent(new KeyboardEvent("keydown", { ...key, cancelable: true }));
+      : [settings];
+  });
+  const press = (key: KeyboardEventInit) => {
+    window.dispatchEvent(new KeyboardEvent("keydown", { ...key, cancelable: true }));
+    window.dispatchEvent(new KeyboardEvent("keyup", key)); // the board lets the key up again
+  };
 </script>
 
 <footer class="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-6 px-8 py-3 [@media(max-height:620px)]:py-1.5 text-[13px] text-dim max-md:grid-cols-[1fr_auto] max-md:gap-4 max-md:px-4">

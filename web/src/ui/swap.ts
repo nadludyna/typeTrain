@@ -8,6 +8,9 @@
 import { flushSync } from "svelte";
 
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const KINDS = ["vt-circle", "vt-fade"];
+// the change in motion now: a second click starts a new one and the browser drops the first
+let current: ViewTransition | undefined;
 
 export function swap(change: () => void, from?: HTMLElement) {
   if (!document.startViewTransition || reduced()) {
@@ -15,19 +18,29 @@ export function swap(change: () => void, from?: HTMLElement) {
     return;
   }
   const root = document.documentElement;
-  const kind = from ? "vt-circle" : "vt-fade";
-  root.classList.add(kind);
+  root.classList.remove(...KINDS);
+  root.classList.add(from ? "vt-circle" : "vt-fade");
   const t = document.startViewTransition(() => flushSync(change));
-  t.finished.finally(() => root.classList.remove(kind));
-  if (!from) return;
+  current = t;
+  t.finished
+    .catch(() => {})
+    .then(() => {
+      if (current === t) root.classList.remove(...KINDS);
+    });
+  if (!from) {
+    t.ready.catch(() => {});
+    return;
+  }
   const b = from.getBoundingClientRect();
   const x = b.left + b.width / 2;
   const y = b.top + b.height / 2;
   const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-  t.ready.then(() =>
-    root.animate(
-      { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
-      { duration: 480, easing: "cubic-bezier(0.4, 0, 0.2, 1)", pseudoElement: "::view-transition-new(root)" },
-    ),
-  );
+  t.ready
+    .then(() =>
+      root.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+        { duration: 480, easing: "cubic-bezier(0.4, 0, 0.2, 1)", pseudoElement: "::view-transition-new(root)" },
+      ),
+    )
+    .catch(() => {}); // dropped for a newer change: nothing to draw
 }

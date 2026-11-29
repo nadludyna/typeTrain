@@ -2,7 +2,7 @@
   // A new letter opened: the letter on a big cap, its finger, where the finger
   // goes for it, and the keyboard with the key ringed. A line runs out in a few
   // seconds before the next round; any key starts at once, Esc holds it.
-  import { layer } from "../core/route.svelte";
+  import { layer, Rank } from "../core/route.svelte";
   import { deep, fingerColor } from "../core/keys";
   import { app } from "../core/state.svelte";
   import { T } from "../core/texts.svelte";
@@ -29,7 +29,7 @@
     const t = setTimeout(done, SHOWN_MS);
     return () => clearTimeout(t);
   });
-  layer((e) => {
+  layer(Rank.card, (e) => {
     if (e.key === "Escape") {
       // Esc holds the card here; it must not also open the settings
       e.preventDefault();

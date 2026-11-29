@@ -40,6 +40,11 @@ class State {
   theme = $state<Theme>(kept("theme", "dark"));
   /** lang: the language of the site */
   lang = $state<Lang>(storedLang());
+
+  constructor() {
+    // the language may come from the browser, never chosen: the page says which it speaks
+    if (typeof document !== "undefined") document.documentElement.lang = this.lang;
+  }
   /** hands: the hands lie on the keyboard in every mode, the finger for the next key reaching to it */
   hands = $state<boolean>(kept("hands", true));
   /** colors: the keyboard wears the fingers' colours and lights the next key; off, it is just there */

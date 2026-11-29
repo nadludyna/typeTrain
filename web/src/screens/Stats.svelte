@@ -4,7 +4,7 @@
   // right each letter is, with the keys hit instead of the marked one; then
   // each number with its last 20 rounds beside it. Tab or the button goes
   // back to typing, Esc or ~ closes.
-  import { layer } from "../core/route.svelte";
+  import { layer, Rank } from "../core/route.svelte";
   import type { Round } from "../core/api-types";
   import { deep, fingerColor } from "../core/keys";
   import { app, type Mode } from "../core/state.svelte";
@@ -120,7 +120,7 @@
     app.statsOpen = false;
     if (step.go) app.go(step.go);
   }
-  layer((e) => {
+  layer(Rank.stats, (e) => {
     if (e.key === "Escape" || e.code === "Backquote" || e.key === "Tab") {
       e.preventDefault();
       if (e.key === "Tab") act();

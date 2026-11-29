@@ -2,7 +2,7 @@
   // Learn's last letter is open: the whole board lit, how long it took, and
   // Reinforce as the next step with the numbers it starts from. Enter goes on;
   // Esc stays in Learn.
-  import { layer } from "../core/route.svelte";
+  import { layer, Rank } from "../core/route.svelte";
   import { app } from "../core/state.svelte";
   import { T } from "../core/texts.svelte";
   import Board from "../typing/Board.svelte";
@@ -21,7 +21,7 @@
     return last.length ? Math.round(last.reduce((s, r) => s + r.wpm, 0) / last.length) : 0;
   });
   const words = $derived(app.reinforce?.wordLevels[0] ?? 200);
-  layer((e) => {
+  layer(Rank.card, (e) => {
     if (e.key === "Enter") {
       e.preventDefault();
       app.go("reinforce");

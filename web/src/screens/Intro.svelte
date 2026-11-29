@@ -3,7 +3,7 @@
   // itself, flies up to its place in the header, the idea types after it,
   // and the page rises in under it. Any key or click jumps to the end. With
   // reduced motion the page only fades in.
-  import { layer } from "../core/route.svelte";
+  import { browserKey, layer, Rank } from "../core/route.svelte";
   import { onMount } from "svelte";
   import { app } from "../core/state.svelte";
   import { T } from "../core/texts.svelte";
@@ -32,6 +32,7 @@
     ended = true;
     for (const t of timers) clearTimeout(t);
     fly?.finish();
+    if (logo) logo.style.transform = ""; // skipped before it flew: it is already in its place
     name = NAME.length;
     idea = T.idea.length;
     app.shown = true;
@@ -83,7 +84,8 @@
     await wait(150);
     finish();
   }
-  layer((e) => {
+  layer(Rank.first, (e) => {
+    if (browserKey(e)) return;
     e.preventDefault();
     finish();
   });

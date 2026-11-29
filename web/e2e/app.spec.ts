@@ -221,6 +221,7 @@ test("stats open on the key left of 1, whatever the layout, and Escape closes th
   await page.getByRole("button", { name: "Learn", exact: true }).click();
   await page.evaluate(() => window.dispatchEvent(new KeyboardEvent("keydown", { key: "ё", code: "Backquote" })));
   await expect(page.getByRole("region", { name: "Learn Stats" })).toBeVisible();
+  await expect(page.getByText("Wrong layout")).toHaveCount(0); // the stats key, not a letter of another layout
   await page.keyboard.press("Escape");
   await expect(page.getByRole("region", { name: "Learn Stats" })).toBeHidden();
 });

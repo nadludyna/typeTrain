@@ -4,7 +4,7 @@
   // it; while it is open no key reaches the page. A part not on the screen
   // (the keyboard hidden, a narrow window) is left out.
   import { onMount } from "svelte";
-  import { layer } from "../core/route.svelte";
+  import { browserKey, layer, Rank } from "../core/route.svelte";
   import { app } from "../core/state.svelte";
   import { T } from "../core/texts.svelte";
 
@@ -29,12 +29,12 @@
       if (!r || !r.width || !r.height) return [];
       return [{ key: p.key, box: { left: r.left - PAD, top: r.top - PAD, width: r.width + 2 * PAD, height: r.height + 2 * PAD } }];
     });
+    // a narrower window may hide parts: stay on one that is there, or end when none is
+    if (!parts.length) close();
+    else at = Math.min(at, parts.length - 1);
   }
 
-  onMount(() => {
-    measure();
-    if (!parts.length) close();
-  });
+  onMount(measure);
 
   const part = $derived(parts[at]);
   const step = $derived(part && T.guide[part.key]);
@@ -55,7 +55,8 @@
     if (n >= parts.length) close();
     else if (n >= 0) at = n;
   }
-  layer((e) => {
+  layer(Rank.first, (e) => {
+    if (browserKey(e)) return;
     e.preventDefault();
     if (e.key === "Escape") close();
     else if (e.key === "Enter" || e.key === "ArrowRight" || e.key === " ") go(1);

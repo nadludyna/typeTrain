@@ -3,7 +3,7 @@
   // import, start Learn over, reset).
   import { get, post } from "../core/api";
   import type { File, Imported } from "../core/api-types";
-  import { layer } from "../core/route.svelte";
+  import { layer, Rank } from "../core/route.svelte";
   import { app } from "../core/state.svelte";
   import { T } from "../core/texts.svelte";
   import { refreshFreetype } from "../modes/freetype";
@@ -19,7 +19,7 @@
     dialog?.showModal();
   });
   // the page under the dialog takes no keys; Escape closes it (the dialog's own)
-  layer();
+  layer(Rank.settings);
 
   const refresh = () => Promise.all([refreshLearn(), refreshReinforce(), refreshFreetype()]);
 

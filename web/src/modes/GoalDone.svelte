@@ -1,11 +1,11 @@
 <script lang="ts">
   // The daily goal is reached: said once, between rounds. Practice goes on
   // the moment you want it to.
-  import { layer } from "../core/route.svelte";
+  import { layer, Rank } from "../core/route.svelte";
   import { T } from "../core/texts.svelte";
 
   let { done }: { done: () => void } = $props();
-  layer((e) => {
+  layer(Rank.card, (e) => {
     if (e.key === "Enter" || e.key === " " || e.key === "Tab") {
       e.preventDefault();
       done();

@@ -111,6 +111,7 @@
       app.liveLetters = {};
       started = paused = false;
       app.focus = false;
+      hit = null;
       live = { wpm: 0, acc: 100 };
       left = l.kind === "time" ? l.n : 0;
       queue = Promise.resolve();
@@ -227,7 +228,7 @@
 
   keys(onKey);
   function onKey(e: KeyboardEvent) {
-    if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+    if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.code === "Backquote") return;
     if (e.key === "Tab") {
       e.preventDefault();
       if (!busy) load();

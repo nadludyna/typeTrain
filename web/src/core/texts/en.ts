@@ -74,7 +74,6 @@ export const en = {
   "kind.tip.weak": "Drills your slow pairs and weak fingers.",
   "kind.tip.clean": "Three strikes and the round is over.",
   "kind.tip.sprint": "15-second burst on words you already own.",
-  "kind.noWeak": "No weak spots yet — run a few standard rounds first.",
   "level.label": "Words",
   "goal.label": "Goal",
   "goal.down": "Lower goal",

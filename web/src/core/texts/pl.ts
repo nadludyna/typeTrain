@@ -75,7 +75,6 @@ export const pl: Table = {
   "kind.tip.weak": "Trenuje wolne pary i słabsze palce.",
   "kind.tip.clean": "Trzy błędy i runda się kończy.",
   "kind.tip.sprint": "15 sekund na słowach, które już znasz.",
-  "kind.noWeak": "Brak słabych punktów — zagraj najpierw kilka zwykłych rund.",
   "level.label": "Słowa",
   "goal.label": "Cel",
   "goal.down": "Obniż cel",

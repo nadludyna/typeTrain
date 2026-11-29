@@ -39,7 +39,7 @@ async function toLearn(page: Page) {
   await expect(page.locator("[data-text]")).toBeVisible();
 }
 
-test("Basics walks its steps and the fingers, and Enter starts Learn with its question", async ({ page }) => {
+test("Basics walks its six steps and the fingers, and Enter starts Learn with its question", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Type without looking" })).toBeVisible();
   await page.keyboard.press("ArrowRight");
@@ -48,6 +48,10 @@ test("Basics walks its steps and the fingers, and Enter starts Learn with its qu
   await expect(page.getByText("left pinky", { exact: true })).toBeVisible();
   for (const k of ["q", "a", "z"]) await page.keyboard.press(k);
   await expect(page.getByText("left ring", { exact: true })).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { name: "Back home" })).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { name: "Without looking" })).toBeVisible();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { name: "Your fingers know their keys" })).toBeVisible();
   await page.keyboard.press("Enter");

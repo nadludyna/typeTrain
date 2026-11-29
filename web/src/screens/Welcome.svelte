@@ -1,22 +1,35 @@
 <script lang="ts">
-  // Basics, in four steps: type without looking; the home row, felt by its
-  // bumps; a tour that walks the keyboard finger by finger, left pinky to
-  // right pinky (press each lit key once; its presses are never sent); and
-  // the letters Learn starts with. ← and → move between steps, Enter goes on.
+  // Basics, in six steps, each with something for the hands to do, a few
+  // minutes in all; nothing here goes into the stats.
+  // 1 type without looking; 2 the home row: rest on it, press each home key;
+  // 3 a tour of the keyboard finger by finger, left pinky to right pinky;
+  // 4 back home: short reaches that return to the home row; 5 without looking:
+  // home-row letters with the keyboard hidden; 6 the letters Learn starts with.
+  // The hands lie on the keyboard and the finger for the next key reaches to it.
+  // ← and → move between steps, Enter goes on.
   import type { Key } from "../core/api-types";
   import { deep, fingerColor } from "../core/keys";
   import { app, keep } from "../core/state.svelte";
   import { T } from "../core/texts";
   import Keyboard from "../typing/Keyboard.svelte";
   import Hands from "../ui/Hands.svelte";
+  import HandsOnKeys from "../ui/HandsOnKeys.svelte";
 
   const FINGERS = ["lp", "lr", "lm", "li", "ri", "rm", "rr", "rp"];
   const BLOCK = 10; // the letter block: the first ten keys of the three letter rows
+  const HOME = ["a", "s", "d", "f", "j", "k", "l", ";"];
+  const DRILLS = ["ded kik frf juj", "sws lol aqa ;p;", "dcd k,k fvf jmj"];
+  const BLIND = 10;
   const STEPS = T.welcome.steps;
 
   let step = $state(0);
+  let board = $state<HTMLElement>();
 
-  // the tour: for each finger its keys of the letter block, column by column, top to bottom
+  // 2: the home row, each key pressed once
+  let homeDone = $state<string[]>([]);
+  const homeNext = $derived(HOME.find((c) => !homeDone.includes(c)) ?? "");
+
+  // 3: the tour, for each finger its keys of the letter block, column by column, top to bottom
   const tour = $derived.by(() => {
     const layout = app.layout;
     if (!layout) return [];
@@ -34,22 +47,26 @@
   let finger = $state(0);
   let key = $state(0);
   const current = $derived(tour[finger]);
-  const next = $derived(current?.keys[key] ?? "");
-  // every key pressed so far on the tour keeps its finger's colour: the board fills up as you go
+  const tourNext = $derived(finger < tour.length ? (current?.keys[key] ?? "") : "");
+  // every key pressed so far keeps its finger's colour: the board fills up as you go
   const toured = $derived(
     new Set([...tour.slice(0, finger).flatMap((f) => f.keys), ...(current?.keys.slice(0, key) ?? [])]),
   );
 
-  // the home row: both bumps felt
-  let felt = $state<Record<string, boolean>>({ f: false, j: false });
-  // each finger's home key: the left hand's first key of the row, the right hand's last
-  const homeKeys = $derived.by(() => {
-    const row = app.layout?.rows[1] ?? [];
-    return FINGERS.map((f) => (f.startsWith("l") ? row.find((k) => k.finger === f) : row.findLast((k) => k.finger === f))).filter(
-      (k): k is Key => k !== undefined,
-    );
-  });
+  // 4: back home, three short lines typed through
+  let line = $state(0);
+  let at = $state(0);
+  let miss = $state(-1); // the position of the last wrong press, for a moment
+  const drill = $derived(DRILLS[line] ?? "");
+  const drillNext = $derived(line < DRILLS.length ? (drill[at] ?? "") : "");
+
+  // 5: without looking, home-row letters one by one with the keyboard away
+  const blind = Array.from({ length: BLIND }, (_, i) => HOME[(i * 5 + 3) % HOME.length] ?? "f");
+  let shown = $state(0);
+  let right = $state(0);
+
   const first = $derived((app.learn?.letters ?? []).slice(0, app.learn?.unlocked ?? 6));
+  const target = $derived(step === 1 ? homeNext : step === 2 ? tourNext : step === 3 ? drillNext : "");
 
   function start() {
     app.welcomed = true;
@@ -62,6 +79,7 @@
 
   function onKey(e: KeyboardEvent) {
     if (app.settingsOpen) return;
+    const k = e.key.toLowerCase();
     if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
       e.preventDefault();
       go(step + (e.key === "ArrowRight" ? 1 : -1));
@@ -69,27 +87,62 @@
       e.preventDefault();
       if (step === STEPS.length - 1) start();
       else go(step + 1);
-    } else if (step === 1 && (e.key === "f" || e.key === "j")) {
-      felt[e.key] = true;
-    } else if (step === 2 && e.key.toLowerCase() === next) {
+    } else if (e.key.length !== 1) {
+      return;
+    } else if (step === 1 && k === homeNext) {
+      homeDone = [...homeDone, k];
+    } else if (step === 2 && k === tourNext) {
       if (key + 1 < (current?.keys.length ?? 0)) key++;
-      else if (finger + 1 < tour.length) {
+      else {
         finger++;
         key = 0;
-      } else go(3);
+      }
+    } else if (step === 3 && drillNext) {
+      e.preventDefault(); // the space here is a letter of the drill, not a page scroll
+      if (k === drillNext) {
+        miss = -1;
+        if (at + 1 < drill.length) at++;
+        else {
+          line++;
+          at = 0;
+        }
+      } else miss = at;
+    } else if (step === 4 && shown < BLIND) {
+      if (k === blind[shown]) right++;
+      shown++;
     }
   }
 </script>
 
 <svelte:window onkeydown={onKey} />
 
-<section class="flex w-full max-w-[1008px] flex-1 flex-col items-center gap-6">
+{#snippet keys(open: Set<string>, next: string)}
+  {#if app.layout}
+    <div bind:this={board} class="relative max-md:hidden">
+      <Keyboard layout={app.layout} {next} {open} />
+      <HandsOnKeys {board} target={next} />
+    </div>
+  {/if}
+{/snippet}
+
+{#snippet heading(title: string, text: string)}
+  <div class="flex flex-col items-center gap-2 text-center">
+    <h1 class="text-[34px] leading-tight font-bold">{title}</h1>
+    <p class="max-w-[620px] text-lg font-medium text-sub">{text}</p>
+  </div>
+{/snippet}
+
+<section class="flex w-full flex-col items-center gap-6">
   <!-- where I am in Basics -->
-  <ol class="flex items-center gap-3 text-[15px] font-semibold max-md:hidden">
+  <ol class="flex items-center gap-2.5 text-[15px] font-semibold max-md:hidden">
     {#each STEPS as s, i (s)}
-      {#if i > 0}<span class="h-0.5 w-14 rounded-full {i <= step ? 'bg-good' : 'bg-track'}"></span>{/if}
+      {#if i > 0}<span class="h-0.5 w-8 rounded-full {i <= step ? 'bg-good' : 'bg-track'}"></span>{/if}
       <li>
-        <button type="button" class="flex items-center gap-2 {i === step ? 'text-accent-text' : i < step ? 'text-ink' : 'text-muted'}" onclick={() => go(i)}>
+        <button
+          type="button"
+          class="flex items-center gap-2 whitespace-nowrap {i === step ? 'text-accent-text' : i < step ? 'text-ink' : 'text-muted'}"
+          onclick={() => go(i)}
+        >
           <span
             class="grid size-7 place-items-center rounded-full font-mono text-sm {i < step
               ? 'bg-good/20 text-good'
@@ -103,107 +156,90 @@
   </ol>
 
   {#if step === 0}
-    <div class="flex flex-1 flex-col items-center justify-center gap-8 text-center">
-      <div class="flex flex-col items-center gap-3">
-        <h1 class="text-[40px] leading-tight font-bold">{T.welcome.s1.title}</h1>
-        <p class="max-w-[520px] text-lg font-medium text-sub">{T.welcome.s1.text}</p>
-      </div>
-      <span class="flex items-center gap-4 font-semibold">
-        <span class="flex items-center gap-2"
-          ><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"
-            ><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg
-          >{T.welcome.s1.text2}</span
-        >
-        <span class="text-muted">·</span>
-        <span class="flex items-center gap-2 text-muted"
-          ><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"
-            ><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" /><path d="M3 3l18 18" /></svg
-          >{T.welcome.s1.keys}</span
-        >
-      </span>
-      <Hands />
-    </div>
+    {@render heading(T.welcome.s1.title, T.welcome.s1.text)}
+    <span class="flex items-center gap-4 font-semibold">
+      <span class="flex items-center gap-2"
+        ><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"
+          ><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg
+        >{T.welcome.s1.text2}</span
+      >
+      <span class="text-muted">·</span>
+      <span class="flex items-center gap-2 text-muted"
+        ><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"
+          ><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" /><path d="M3 3l18 18" /></svg
+        >{T.welcome.s1.keys}</span
+      >
+    </span>
+    <Hands />
+    <p class="text-[15px] font-medium text-sub">{T.welcome.s1.posture}</p>
   {:else if step === 1}
-    <div class="flex flex-1 flex-col items-center justify-center gap-7 text-center">
-      <div class="flex flex-col items-center gap-3">
-        <h1 class="text-[40px] leading-tight font-bold">{T.welcome.s2.title}</h1>
-        <p class="max-w-[520px] text-lg font-medium text-sub">{T.welcome.s2.text}</p>
-      </div>
-      <Hands scale={0.8} />
-      <div class="flex gap-10">
-        {#each [homeKeys.slice(0, 4), homeKeys.slice(4, 8)] as group, g (g)}
-          <div class="flex gap-1.5">
-            {#each group as k (k.char)}
-              <span
-                class="relative grid size-11 place-items-center rounded-[9px] text-lg font-semibold text-[#f5f5f7] uppercase [text-shadow:0_1px_1px_rgb(0_0_0/.35)]"
-                style:background={deep(fingerColor(k.char))}
-                style:box-shadow="0 3px 0 color-mix(in srgb, {fingerColor(k.char)} 35%, #000)"
-                >{k.char}{#if k.home}<span class="absolute bottom-1.5 h-0.5 w-3 rounded-full bg-white/60"></span>{/if}</span
-              >
-            {/each}
-          </div>
-        {/each}
-      </div>
-      <span class="flex items-center gap-3 text-lg font-semibold">
-        {T.welcome.s2.press}
-        {#each ["f", "j"] as k (k)}
-          <span
-            class="flex h-10 items-center gap-2 rounded-[10px] px-3 font-mono uppercase {felt[k]
-              ? 'bg-good/15 text-good'
-              : 'text-accent-text shadow-[inset_0_0_0_1.5px_currentColor]'}">{k}{#if felt[k]}✓{/if}</span
-          >
-        {/each}
-      </span>
-    </div>
+    {@render heading(T.welcome.s2.title, T.welcome.s2.text)}
+    <span class="flex items-center gap-3 font-mono text-[15px] text-sub">
+      {#if homeNext}{T.welcome.s2.press} <b class="text-lg text-ink uppercase">{homeNext}</b> ·{/if}
+      <b class="text-ink">{homeDone.length}</b> / {HOME.length}
+      {#if !homeNext}<span class="font-ui font-semibold text-good">✓ {T.welcome.done}</span>{/if}
+    </span>
+    {@render keys(new Set(homeDone), homeNext)}
   {:else if step === 2}
-    <div class="flex flex-col items-center gap-6">
-      <div class="flex items-center gap-12">
-        <Hands now={finger} done={finger} scale={0.75} />
-        {#if current}
-          <div class="flex flex-col gap-2">
-            <span class="flex items-center gap-4 text-[34px] font-bold"
-              >{T.welcome.s3.press}
-              <span class="grid size-14 place-items-center rounded-xl text-on-accent uppercase" style:background={fingerColor(next)}>{next}</span></span
+    {@render heading(T.welcome.s3.title, T.welcome.s3.text)}
+    <span class="flex items-center gap-3 text-[15px] text-sub">
+      {#if tourNext && current}
+        <span class="font-semibold" style:color={fingerColor(tourNext)}>{T.fingers[current.finger]}</span> ·
+        <span class="font-mono"><b class="text-ink">{toured.size}</b> / {tour.flatMap((f) => f.keys).length}</span>
+      {:else}<span class="font-semibold text-good">✓ {T.welcome.done}</span>{/if}
+    </span>
+    {@render keys(toured, tourNext)}
+  {:else if step === 3}
+    {@render heading(T.welcome.s4.title, T.welcome.s4.text)}
+    <div class="flex flex-col items-center gap-1 font-mono text-[28px]">
+      {#each DRILLS as d, li (d)}
+        <p class="flex {li === line ? '' : 'text-[22px]'}">
+          {#each d as ch, ci (ci)}
+            <span
+              class="whitespace-pre {li < line || (li === line && ci < at)
+                ? 'text-ink'
+                : li === line && ci === at
+                  ? miss === ci
+                    ? 'rounded bg-bad-soft text-bad'
+                    : 'rounded text-accent-text underline decoration-2 underline-offset-8'
+                  : 'text-muted'}">{ch}</span
             >
-            <span class="text-lg font-semibold" style:color={fingerColor(next)}>{T.fingers[current.finger]}</span>
-            <span class="flex gap-1.5">
-              {#each current.keys as k, i (k)}
-                <span
-                  class="grid size-9 place-items-center rounded-lg font-mono font-semibold uppercase {i < key
-                    ? 'text-[#f5f5f7]'
-                    : i === key
-                      ? 'text-ink shadow-[inset_0_0_0_1.5px_currentColor]'
-                      : 'text-muted shadow-[inset_0_0_0_1px_var(--line)]'}"
-                  style:background={i < key ? deep(fingerColor(k)) : undefined}>{k}</span
-                >
-              {/each}
-            </span>
-          </div>
-        {/if}
-      </div>
-      {#if app.layout}<div class="max-md:hidden"><Keyboard layout={app.layout} {next} open={toured} /></div>{/if}
-      <span class="text-sm font-medium text-sub">{T.welcome.s3.note}</span>
+          {/each}
+        </p>
+      {/each}
     </div>
+    {#if !drillNext}<span class="font-semibold text-good">✓ {T.welcome.done}</span>{/if}
+    {@render keys(new Set(), drillNext)}
+  {:else if step === 4}
+    {@render heading(T.welcome.s5.title, T.welcome.s5.text)}
+    {#if shown < BLIND}
+      <span class="grid size-32 place-items-center rounded-3xl bg-surface font-mono text-7xl font-semibold uppercase shadow-[inset_0_0_0_1px_var(--line)]"
+        >{blind[shown]}</span
+      >
+      <span class="font-mono text-[15px] text-sub"><b class="text-ink">{shown}</b> / {BLIND}</span>
+    {:else}
+      <b class="font-mono text-6xl font-semibold" class:text-good={right >= 8}>{right} / {BLIND}</b>
+      <span class="text-lg font-medium text-sub">{T.welcome.s5.result(right, BLIND)}</span>
+    {/if}
+    <span class="flex items-center gap-2 text-sm font-medium text-dim">
+      <span class="h-1 w-3 rounded-full bg-dim"></span>F · J<span class="h-1 w-3 rounded-full bg-dim"></span>
+      {T.welcome.s5.bumps}
+    </span>
   {:else}
-    <div class="flex flex-1 flex-col items-center justify-center gap-8 text-center">
-      <div class="flex flex-col items-center gap-3">
-        <h1 class="text-[40px] leading-tight font-bold">{T.welcome.s4.title}</h1>
-        <p class="text-lg font-medium text-sub">{T.welcome.s4.text(first.length)}</p>
-      </div>
-      <Hands scale={0.8} />
-      <div class="flex gap-2">
-        {#each first as l (l.char)}
-          <span
-            class="grid size-12 place-items-center rounded-[10px] text-xl font-semibold text-[#f5f5f7] uppercase [text-shadow:0_1px_1px_rgb(0_0_0/.35)]"
-            style:background={deep(fingerColor(l.char))}
-            style:box-shadow="0 3px 0 color-mix(in srgb, {fingerColor(l.char)} 35%, #000)">{l.char}</span
-          >
-        {/each}
-      </div>
-      <div class="flex flex-col items-center gap-2">
-        <button type="button" class="primary" onclick={start}>{T.welcome.start}</button>
-        <span class="text-sm font-medium text-sub">press <b class="font-mono text-ink">enter</b></span>
-      </div>
+    {@render heading(T.welcome.s6.title, T.welcome.s6.text(first.length))}
+    <Hands scale={0.8} />
+    <div class="flex gap-2">
+      {#each first as l (l.char)}
+        <span
+          class="grid size-12 place-items-center rounded-[10px] text-xl font-semibold text-[#f5f5f7] uppercase [text-shadow:0_1px_1px_rgb(0_0_0/.35)]"
+          style:background={deep(fingerColor(l.char))}
+          style:box-shadow="0 3px 0 color-mix(in srgb, {fingerColor(l.char)} 35%, #000)">{l.char}</span
+        >
+      {/each}
+    </div>
+    <div class="flex flex-col items-center gap-2">
+      <button type="button" class="primary" onclick={start}>{T.welcome.start}</button>
+      <span class="text-sm font-medium text-sub">press <b class="font-mono text-ink">enter</b></span>
     </div>
   {/if}
 

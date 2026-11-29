@@ -170,20 +170,40 @@ export const T = {
     importFail: "Couldn't load this file. Use one made with Export.",
   },
   welcome: {
-    steps: ["Touch typing", "Home row", "Finger tour", "Start"],
+    steps: ["Touch typing", "Home row", "Finger tour", "Back home", "Blind", "Start"],
     s1: {
       title: "Type without looking",
       text: "Each finger has its own keys, so your eyes can stay on the text.",
       text2: "text",
       keys: "keys",
+      posture: "Sit up, let your wrists float above the desk, and keep your eyes on the screen.",
     },
     s2: {
       title: "This is home",
-      text: "Feel the small bumps on F and J. Your fingers come back here after each key.",
+      text: "Rest your fingers on the home row. Feel the bumps on F and J, then press each home key once.",
       press: "Press",
     },
-    s3: { press: "Press", note: "This is practice: it doesn't go into your stats." },
-    s4: { title: "Your fingers know their keys", text: (n: number) => `Learn starts you on these ${n} letters` },
+    s3: {
+      title: "Finger tour",
+      text: "Each finger has a column of keys. Press each lit key with the finger that reaches for it.",
+    },
+    s4: {
+      title: "Back home",
+      text: "Reach for a key, then come straight back to the home row. Type the lines through.",
+    },
+    s5: {
+      title: "Without looking",
+      text: "The keyboard is away. Press each letter by feel, from the home row.",
+      bumps: "your fingers find the bumps",
+      result: (n: number, all: number) =>
+        n === all
+          ? "Every one by feel. Your hands know home."
+          : n >= all - 2
+            ? "Nearly all by feel. Learn will do the rest."
+            : "It takes a while to feel. Learn starts slowly.",
+    },
+    s6: { title: "Your fingers know their keys", text: (n: number) => `Learn starts you on these ${n} letters` },
+    done: "done",
     start: "Start Learn",
     step: "step",
     next: "next",

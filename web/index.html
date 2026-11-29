@@ -3,9 +3,17 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>typeTrainer</title>
+    <title>typeTrain</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <script>
+      // the theme before the first paint, so a light page never flashes dark
+      try {
+        if (JSON.parse(localStorage.getItem("tt.theme")) === "light") document.documentElement.dataset.theme = "light";
+        const lang = JSON.parse(localStorage.getItem("tt.lang"));
+        if (lang) document.documentElement.lang = lang;
+      } catch {}
+    </script>
   </head>
   <body>
     <div id="app"></div>

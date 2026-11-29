@@ -3,26 +3,15 @@
 // Svelte redraws exactly what reads a changed field.
 
 import type { FreetypeStats, Layout, LearnStats, ReinforceStats } from "./api-types";
+import { keep, kept } from "./stored";
+import { type Lang, storedLang, useLang } from "./texts.svelte";
+
+export { keep };
 
 export type Mode = "learn" | "reinforce" | "freetype";
 export type Screen = "welcome" | Mode;
 export type Kind = "" | "weak" | "clean" | "sprint";
-
-/** kept reads a choice kept in the browser (storage may be blocked: then def). */
-function kept<T>(key: string, def: T): T {
-  try {
-    const v = localStorage.getItem(`tt.${key}`);
-    return v === null ? def : (JSON.parse(v) as T);
-  } catch {
-    return def;
-  }
-}
-
-export function keep(key: string, value: unknown) {
-  try {
-    localStorage.setItem(`tt.${key}`, JSON.stringify(value));
-  } catch {}
-}
+type Theme = "dark" | "light";
 
 class State {
   screen = $state<Screen>(kept("screen", "welcome"));
@@ -32,6 +21,12 @@ class State {
   freetype = $state<FreetypeStats | null>(null);
   statsOpen = $state(false);
   settingsOpen = $state(false);
+  /** intro: what the first visit shows over the page: the logo, then the guide; null when nothing */
+  intro = $state<"logo" | "guide" | null>(
+    !kept("introSeen", false) ? "logo" : !kept("guideSeen", false) ? "guide" : null,
+  );
+  /** shown: the page is in; it rises in once the logo has flown to its place */
+  shown = $state(kept("introSeen", false));
 
   /** keyboard: shown in each mode, by default only in Learn. */
   keyboard = $state<Record<Mode, boolean>>(kept("keyboard", { learn: true, reinforce: false, freetype: false }));
@@ -42,6 +37,78 @@ class State {
   length = $state<string>(kept("length", "words-30")); // Freetype's round length
   checkedIn = $state<boolean>(kept("checkedIn", false)); // Learn's first question is answered
   welcomed = $state<boolean>(kept("welcomed", false));
+  theme = $state<Theme>(kept("theme", "dark"));
+  /** lang: the language of the site */
+  lang = $state<Lang>(storedLang());
+
+  constructor() {
+    // the language may come from the browser, never chosen: the page says which it speaks
+    if (typeof document !== "undefined") document.documentElement.lang = this.lang;
+  }
+  /** hands: the hands lie on the keyboard in every mode, the finger for the next key reaching to it */
+  hands = $state<boolean>(kept("hands", true));
+  /** colors: the keyboard wears the fingers' colours and lights the next key; off, it is just there */
+  colors = $state<boolean>(kept("colors", true));
+  /** goal: minutes to practise a day, 0 for none; goalDay: the day it was last reached */
+  goal = $state<number>(kept("goal", 15));
+  goalDay = $state<string>(kept("goalDay", ""));
+  goalReached = $state(false);
+  /** roundSeconds: the running round's time so far, so today's clock moves while you type */
+  roundSeconds = $state(0);
+  /** focus: a round is being typed, so all but the text steps back; a pause, the round's end or the mouse brings it back */
+  focus = $state(false);
+  /** liveLetters: this round's presses of each letter, [right, all] */
+  liveLetters = $state<Record<string, [number, number]>>({});
+
+  /** calm: the page around the text fades while you type and nothing else is open */
+  get calm() {
+    return this.focus && !this.settingsOpen && !this.statsOpen && !this.intro;
+  }
+
+  setTheme(theme: Theme) {
+    this.theme = theme;
+    keep("theme", theme);
+    document.documentElement.dataset.theme = theme;
+  }
+
+  setLang(lang: Lang) {
+    useLang(lang);
+    this.lang = lang;
+    keep("lang", lang);
+    document.documentElement.lang = lang;
+  }
+
+  toggleKeyboard(mode: Mode) {
+    this.keyboard[mode] = !this.keyboard[mode];
+    keep("keyboard", this.keyboard);
+  }
+
+  toggleColors() {
+    this.colors = !this.colors;
+    keep("colors", this.colors);
+  }
+
+  toggleHands() {
+    this.hands = !this.hands;
+    keep("hands", this.hands);
+  }
+
+  /** see marks a part of the first visit as seen: the logo is followed by the guide, the guide by nothing. */
+  see(what: "logo" | "guide") {
+    keep(what === "logo" ? "introSeen" : "guideSeen", true);
+    this.intro = what === "logo" ? "guide" : null;
+  }
+
+  /** replay plays the first visit again: the logo and the guide, or only the guide. */
+  replay(what: "logo" | "guide") {
+    this.settingsOpen = false;
+    keep("guideSeen", false);
+    if (what === "logo") {
+      keep("introSeen", false);
+      this.shown = false;
+    }
+    this.intro = what;
+  }
 
   go(screen: Screen) {
     this.screen = screen;

@@ -2,15 +2,15 @@
   "id": "qwerty-en",
   "name": "QWERTY (English)",
   "fingers": {
-    "lp": { "name": "Left pinky",  "color": "#c98bd6" },
-    "lr": { "name": "Left ring",   "color": "#7fa6e0" },
-    "lm": { "name": "Left middle", "color": "#5fc4c4" },
-    "li": { "name": "Left index",  "color": "#8cc97a" },
-    "ri": { "name": "Right index", "color": "#e3c46a" },
-    "rm": { "name": "Right middle","color": "#e59a62" },
-    "rr": { "name": "Right ring",  "color": "#e57f8f" },
-    "rp": { "name": "Right pinky", "color": "#b38fe6" },
-    "th": { "name": "Thumb",       "color": "#9aa3ad" }
+    "lp": { "name": "Left pinky",  "color": "#cd90e0" },
+    "lr": { "name": "Left ring",   "color": "#5db2f7" },
+    "lm": { "name": "Left middle", "color": "#04c5b5" },
+    "li": { "name": "Left index",  "color": "#69c27e" },
+    "ri": { "name": "Right index", "color": "#e9c85e" },
+    "rm": { "name": "Right middle","color": "#e99355" },
+    "rr": { "name": "Right ring",  "color": "#ed86a4" },
+    "rp": { "name": "Right pinky", "color": "#a39ef9" },
+    "th": { "name": "Thumb",       "color": "#a3abb5" }
   },
   "offsets": [0, 0.25, 0.75, 2.75],
   "rows": [

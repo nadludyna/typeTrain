@@ -46,6 +46,7 @@ type Config struct {
 	Owned                 profile.WordParams // the words a typist owns
 	Time                  profile.TimeParams // forgetting, warm-up, tiredness
 	Checkin               Checkin
+	Masteries             []int // the accuracies, in %, a typist may pick for a mastered letter; 0 keeps Engine.AccMaster
 }
 
 // Checkin is Learn's first visit: one question sets the first letters.
@@ -91,6 +92,7 @@ func Default() Config {
 		ConsistencyMinSeconds: 5,
 		ConfusionMin:          3,
 		Laps:                  engine.LapParams{StepWPM: 10, MaxWPM: 200},
+		Masteries:             []int{85, 90, 95},
 		Checkin:               Checkin{SomeLetters: 10},
 		ConfusionShown:        6,
 		GuestDays:             365,

@@ -114,6 +114,39 @@ func TestLearnCheckin(t *testing.T) {
 	}
 }
 
+func TestLearnMastery(t *testing.T) {
+	h := newApp(t)
+	if _, out := call(t, h, "GET", "/api/learn/stats", ""); out["mastery"] != 90.0 {
+		t.Fatalf("the usual mastery: %v", out["mastery"])
+	}
+	if code, _ := call(t, h, "POST", "/api/learn/mastery", `{"mastery":95}`); code != 200 {
+		t.Fatalf("mastery 95: %d", code)
+	}
+	if _, out := call(t, h, "GET", "/api/learn/stats", ""); out["mastery"] != 95.0 {
+		t.Fatalf("the picked mastery: %v", out["mastery"])
+	}
+	for _, bad := range []string{`{"mastery":0}`, `{"mastery":42}`, `{}`} {
+		if code, _ := call(t, h, "POST", "/api/learn/mastery", bad); code != 400 {
+			t.Fatalf("%s: %d, want 400", bad, code)
+		}
+	}
+	// a mistake in 60 presses, about 94% with the prior: not mastered at 95, mastered at 85
+	keys := presses("asdfjk", 60)
+	wrong := strings.Replace(keys, `"errors":0`, `"errors":1`, 6)
+	call(t, h, "POST", "/api/learn/results", result(wrong, ""))
+	mastered := func() bool {
+		_, out := call(t, h, "GET", "/api/learn/stats", "")
+		return get(out, "letters").([]any)[0].(map[string]any)["mastered"] == true
+	}
+	if mastered() {
+		t.Fatal("mastered at 95")
+	}
+	call(t, h, "POST", "/api/learn/mastery", `{"mastery":85}`)
+	if !mastered() {
+		t.Fatal("not mastered at 85")
+	}
+}
+
 func TestLearnRejects(t *testing.T) {
 	h := newApp(t)
 	for _, body := range []string{

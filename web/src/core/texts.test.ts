@@ -1,0 +1,43 @@
+import { describe, expect, it } from "vitest";
+import { en } from "./texts/en";
+import { pl } from "./texts/pl";
+import { ru } from "./texts/ru";
+import { T, useLang } from "./texts.svelte";
+
+describe("texts", () => {
+  it("has every English text in Polish and Russian", () => {
+    for (const table of [pl, ru]) expect(Object.keys(table).sort()).toEqual(Object.keys(en).sort());
+  });
+
+  it("picks the form for a number by the language's rules", () => {
+    useLang("en");
+    expect([1, 2, 5].map(T.footer.rounds)).toEqual(["round", "rounds", "rounds"]);
+    useLang("pl");
+    expect([1, 2, 5, 22].map(T.footer.rounds)).toEqual(["runda", "rundy", "rund", "rundy"]);
+    useLang("ru");
+    expect([1, 3, 5, 21].map(T.footer.rounds)).toEqual(["раунд", "раунда", "раундов", "раунд"]);
+    expect(T.len("words-30")).toBe("30 слов");
+    expect(T.len("time-15")).toBe("15 с");
+  });
+
+  it("fills the gaps, with letters in capitals", () => {
+    useLang("en");
+    expect(T.stats.bring("e", 90, "k")).toBe("Hit 90% on E to unlock K");
+    expect(T.letter.home("f", true)).toBe(
+      "F is a home key — rest your finger right here. Feel the bump without looking.",
+    );
+    expect(T.letter.reach("up", "d")).toBe("Reach up from D, then snap back home.");
+  });
+
+  it("knows the idea's bright word in every language", () => {
+    for (const [lang, word] of [
+      ["en", "thought"],
+      ["pl", "myśl"],
+      ["ru", "мысль"],
+    ] as const) {
+      useLang(lang);
+      expect(T.idea.split(" ")[T.ideaBright]).toBe(word);
+      expect(T.idea).not.toContain("*");
+    }
+  });
+});

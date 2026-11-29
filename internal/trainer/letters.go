@@ -6,6 +6,7 @@ package trainer
 
 import (
 	"math"
+	"slices"
 
 	"typingtrainer/internal/engine"
 	"typingtrainer/internal/storage"
@@ -23,6 +24,30 @@ type Learned struct {
 func (t *Trainer) Params(lap int) engine.Params {
 	return t.Cfg.Engine.ForLap(lap, t.Cfg.Laps)
 }
+
+// ParamsOf is the model's numbers for a typist: their speed goal step, and
+// the accuracy they picked for a mastered letter. The slip line moves with
+// it, the same distance under.
+func (t *Trainer) ParamsOf(p storage.Progress) engine.Params {
+	out := t.Params(p.Lap)
+	if p.Mastery > 0 {
+		gap := out.AccMaster - out.AccSlip
+		out.AccMaster = float64(p.Mastery) / 100
+		out.AccSlip = out.AccMaster - gap
+	}
+	return out
+}
+
+// Mastery is the accuracy in % a typist's letters are mastered at.
+func (t *Trainer) Mastery(p storage.Progress) int {
+	if p.Mastery > 0 {
+		return p.Mastery
+	}
+	return int(math.Round(100 * t.Cfg.Engine.AccMaster))
+}
+
+// ValidMastery is whether a typist may pick this accuracy, in %, for a mastered letter.
+func (t *Trainer) ValidMastery(n int) bool { return slices.Contains(t.Cfg.Masteries, n) }
 
 func (t *Trainer) LastLap() int { return t.Cfg.Engine.LastLap(t.Cfg.Laps) }
 
@@ -43,7 +68,7 @@ func (t *Trainer) Learn(user string, samples []engine.Sample, reinforce bool) (L
 	if len(samples) == 0 {
 		return out, nil
 	}
-	params := t.Params(p.Lap)
+	params := t.ParamsOf(p)
 	before := p.Unlocked
 	p.Letters = engine.Apply(p.Letters, samples, params.ForStage(before, all))
 	if !reinforce {
@@ -77,7 +102,7 @@ type Letter struct {
 // Letters is every letter in the order they open.
 func (t *Trainer) Letters(p storage.Progress, open int) []Letter {
 	gen := t.Words.Gen
-	params := t.Params(p.Lap).ForStage(open, len(gen.Order()))
+	params := t.ParamsOf(p).ForStage(open, len(gen.Order()))
 	out := make([]Letter, 0, len(gen.Order()))
 	for i, c := range gen.Order() {
 		st := p.Letters[c]

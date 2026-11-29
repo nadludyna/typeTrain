@@ -103,7 +103,7 @@ func inTx(db *sql.DB, f func(tx *sql.Tx) error) error {
 func (p *PostgresStore) Progress(user string) (Progress, error) {
 	var letters []byte
 	out := Progress{Letters: map[string]engine.KeyStat{}}
-	err := p.db.QueryRow(`SELECT letters, unlocked, lap FROM progress WHERE user_id = $1`, user).Scan(&letters, &out.Unlocked, &out.Lap)
+	err := p.db.QueryRow(`SELECT letters, unlocked, lap, mastery FROM progress WHERE user_id = $1`, user).Scan(&letters, &out.Unlocked, &out.Lap, &out.Mastery)
 	if errors.Is(err, sql.ErrNoRows) {
 		return out, nil
 	}
@@ -135,9 +135,9 @@ func saveProgress(tx *sql.Tx, user string, pr Progress) error {
 	if err != nil {
 		return err
 	}
-	_, err = tx.Exec(`INSERT INTO progress (user_id, letters, unlocked, lap) VALUES ($1, $2, $3, $4)
-		ON CONFLICT (user_id) DO UPDATE SET letters = EXCLUDED.letters, unlocked = EXCLUDED.unlocked, lap = EXCLUDED.lap`,
-		user, letters, pr.Unlocked, pr.Lap)
+	_, err = tx.Exec(`INSERT INTO progress (user_id, letters, unlocked, lap, mastery) VALUES ($1, $2, $3, $4, $5)
+		ON CONFLICT (user_id) DO UPDATE SET letters = EXCLUDED.letters, unlocked = EXCLUDED.unlocked, lap = EXCLUDED.lap, mastery = EXCLUDED.mastery`,
+		user, letters, pr.Unlocked, pr.Lap, pr.Mastery)
 	return err
 }
 

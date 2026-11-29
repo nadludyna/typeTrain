@@ -1,0 +1,262 @@
+// Every text the page shows, in each language of the site. The words live in
+// one flat table per language (texts/); a language without a text falls back
+// to English. Here they are put in the shape the page reads: plain texts, and
+// functions for texts with something filled in or with forms for numbers
+// (chosen by the language's own rules). T is reactive: a new language redraws
+// only the words.
+
+import { kept } from "./stored";
+import { en, type Key, type Table } from "./texts/en";
+import { pl } from "./texts/pl";
+import { ru } from "./texts/ru";
+
+export const LANGS = ["en", "pl", "ru"] as const;
+export type Lang = (typeof LANGS)[number];
+
+const tables: Record<Lang, Table> = { en, pl, ru };
+
+const up = (s: string) => s.toUpperCase();
+
+/** words reads a language's texts: s(key, fill, count) is the text with its gaps filled, in the form for count. */
+function words(lang: Lang) {
+  const rules = new Intl.PluralRules(lang);
+  const order = lang === "en" ? ["one", "other"] : ["one", "few", "many"];
+  return (key: Key, fill: Record<string, string | number> = {}, count?: number) => {
+    const text = tables[lang][key] ?? en[key];
+    const forms = text.split(" | ");
+    const form = count === undefined ? 0 : Math.max(0, order.indexOf(rules.select(count)));
+    return (forms[Math.min(form, forms.length - 1)] ?? text).replace(/\{(\w+)\}/g, (m, name: string) =>
+      name in fill ? String(fill[name]) : m,
+    );
+  };
+}
+
+function build(lang: Lang) {
+  const s = words(lang);
+  const idea = s("idea");
+  return {
+    nav: {
+      welcome: s("nav.welcome"),
+      learn: s("nav.learn"),
+      reinforce: s("nav.reinforce"),
+      freetype: s("nav.freetype"),
+      stats: s("nav.stats"),
+      settings: s("nav.settings"),
+      theme: s("nav.theme"),
+      language: s("nav.language"),
+    },
+    /** idea: the site's idea, plain; ideaBright: which of its words is the bright one */
+    idea: idea.replace(/\*/g, ""),
+    ideaBright: Math.max(
+      0,
+      idea.split(" ").findIndex((w) => w.startsWith("*")),
+    ),
+    goalDone: { title: s("goalDone.title"), text: s("goalDone.text"), keep: s("goalDone.keep") },
+    footer: {
+      today: s("footer.today"),
+      goal: s("footer.goal"),
+      goalOff: s("footer.goalOff"),
+      goalMin: (n: number) => s("footer.goalMin", { n }),
+      todayTip: s("footer.todayTip"),
+      rounds: (n: number) => s("footer.rounds", {}, n),
+      newRound: s("footer.newRound"),
+      keyboard: s("footer.keyboard"),
+      github: s("footer.github"),
+    },
+    what: { learn: s("what.learn"), reinforce: s("what.reinforce"), freetype: s("what.freetype") },
+    live: { wpm: s("live.wpm"), acc: s("live.acc") },
+    len: (id: string) => {
+      const [kind, n = "0"] = id.split("-");
+      return kind === "time" ? s("len.time", { n }) : s("len.words", { n }, Number(n));
+    },
+    lenKind: { label: s("lenKind.label") },
+    kind: {
+      label: s("kind.label"),
+      "": s("kind.usual"),
+      weak: s("kind.weak"),
+      clean: s("kind.clean"),
+      sprint: s("kind.sprint"),
+      tip: {
+        "": s("kind.tip.usual"),
+        weak: s("kind.tip.weak"),
+        clean: s("kind.tip.clean"),
+        sprint: s("kind.tip.sprint"),
+      } as Record<string, string>,
+      noWeak: s("kind.noWeak"),
+    },
+    words: (n: number) => (n >= 1000 ? `${n / 1000}k` : `${n}`),
+    level: { label: s("level.label") },
+    goal: {
+      label: s("goal.label"),
+      down: s("goal.down"),
+      up: s("goal.up"),
+      wpm: (n: number) => s("goal.wpm", { n }),
+    },
+    standing: (u: number, of: number) => s("standing", { up: u, of }),
+    toNext: (left: number, w: string) => s("toNext", { left, words: w }, left),
+    list: s("list"),
+    picker: { hint: s("picker.hint") },
+    guide: {
+      modes: { title: s("guide.modes.title"), text: s("guide.modes.text") },
+      top: { title: s("guide.top.title"), text: s("guide.top.text") },
+      keyboard: { title: s("guide.keyboard.title"), text: s("guide.keyboard.text") },
+      day: { title: s("guide.day.title"), text: s("guide.day.text") },
+      keys: { title: s("guide.keys.title"), text: s("guide.keys.text") },
+      next: s("guide.next"),
+      back: s("guide.back"),
+      skip: s("guide.skip"),
+      done: s("guide.done"),
+    },
+    keyboard: { hands: s("keyboard.hands"), colors: s("keyboard.colors") },
+    letter: {
+      newTitle: s("letter.newTitle"),
+      hold: s("letter.hold"),
+      held: s("letter.held"),
+      soon: s("letter.soon"),
+      start: s("letter.start"),
+      openOf: (n: number, all: number) => s("letter.openOf", { n, all }),
+      home: (l: string, bump: boolean) => s("letter.home", { L: up(l) }) + (bump ? ` ${s("letter.bump")}` : ""),
+      reach: (dir: "up" | "down", home: string) => s("letter.reach", { dir: s(`letter.${dir}`), home: up(home) }),
+      next: s("letter.next"),
+      later: s("letter.later"),
+      accuracy: (p: number) => s("letter.accuracy", { p }),
+      mastery: s("letter.mastery"),
+    },
+    checkin: {
+      title: s("checkin.title"),
+      no: s("checkin.no"),
+      little: s("checkin.little"),
+      yes: s("checkin.yes"),
+      why: s("checkin.why"),
+      start: (n: number) => s("checkin.start", { n }, n),
+      calm: s("checkin.calm"),
+    },
+    finish: {
+      title: s("finish.title"),
+      took: (n: number, days: number, rounds: number) => s("finish.took", { n, days, rounds }, days),
+      next: s("finish.next"),
+      words: s("finish.words"),
+      speed: s("finish.speed"),
+      start: s("finish.start"),
+      stay: s("finish.stay"),
+    },
+    result: {
+      next: s("result.next"),
+      accuracy: s("result.accuracy"),
+      speed: s("result.speed"),
+      steadiness: s("result.steadiness"),
+      first: s("result.first"),
+      same: s("result.same"),
+      against: (n: number) => s("result.against", { n }, n),
+      lastRounds: s("result.lastRounds"),
+      words: s("result.words"),
+      slow: s("result.slow"),
+      fast: s("result.fast"),
+      best: s("result.best"),
+      built: s("result.built"),
+      correct: s("result.correct"),
+      wrong: s("result.wrong"),
+      extra: s("result.extra"),
+      missed: s("result.missed"),
+      why: {
+        pair: (x: string) => s("result.why.pair", { x }),
+        stumble: (x: string) => s("result.why.stumble", { x }),
+        finger: (x: string) => s("result.why.finger", { x }),
+        back: (x: string) => s("result.why.back", { x }),
+        focus: (x: string) => s("result.why.focus", { x }),
+        owned: () => s("result.why.owned"),
+      } as Record<string, (x: string) => string>,
+    },
+    stats: {
+      none: s("stats.none"),
+      next: { learn: s("stats.next.learn"), reinforce: s("stats.next.reinforce"), freetype: s("stats.next.freetype") },
+      letters: s("stats.letters"),
+      allOpen: s("stats.allOpen"),
+      toReinforce: s("stats.toReinforce"),
+      oneStep: (c: string) => s("stats.oneStep", { L: up(c) }),
+      isNext: (c: string) => s("stats.isNext", { L: up(c) }),
+      bring: (l: string, at: number, next: string) => s("stats.bring", { L: up(l), at, N: up(next) }),
+      train: (l: string) => s("stats.train", { L: up(l) }),
+      topLevel: s("stats.topLevel"),
+      hold: (goal: number) => s("stats.hold", { goal }),
+      keepGoing: s("stats.keepGoing"),
+      stumble: (pair: string) => s("stats.stumble", { pair }),
+      even: s("stats.even"),
+      weakSpots: s("stats.weakSpots"),
+      keepEven: s("stats.keepEven"),
+      slips: (l: string) => s("stats.slips", { L: up(l) }),
+      up: (d: number) => s("stats.up", { d }),
+      down: (d: number) => s("stats.down", { d }),
+      steady: s("stats.steady"),
+      clean: s("stats.clean"),
+      record: s("stats.record"),
+      notYet: s("stats.notYet"),
+      best: (n: number) => s("stats.best", { n }),
+      bestTitle: s("stats.bestTitle"),
+      last20: s("stats.last20"),
+      stumbles: s("stats.stumbles"),
+      slowPairs: s("stats.slowPairs"),
+      back: s("stats.back"),
+    },
+    settings: {
+      title: s("settings.title"),
+      data: s("settings.data"),
+      export: s("settings.export"),
+      import: s("settings.import"),
+      restartLearn: s("settings.restartLearn"),
+      reset: s("settings.reset"),
+      confirmLearn: s("settings.confirmLearn"),
+      confirmReset: s("settings.confirmReset"),
+      cancel: s("settings.cancel"),
+      imported: (n: number) => s("settings.imported", { n }, n),
+      importFail: s("settings.importFail"),
+      first: s("settings.first"),
+      replayIntro: s("settings.replayIntro"),
+      replayGuide: s("settings.replayGuide"),
+    },
+    welcome: {
+      title: [0, 1, 2, 3, 4].map((i) => s(`welcome.title.${i}` as Key)),
+      text: [0, 1, 2, 3, 4].map((i) => s(`welcome.text.${i}` as Key)),
+      doneTitle: s("welcome.doneTitle"),
+      doneText: (n: number) => s("welcome.doneText", { n }, n),
+      skip: s("welcome.skip"),
+      start: s("welcome.start"),
+      next: s("welcome.next"),
+      back: s("welcome.back"),
+      finish: s("welcome.finish"),
+      again: s("welcome.again"),
+    },
+    warn: { caps: s("warn.caps"), layout: s("warn.layout") },
+    pause: s("pause"),
+    tired: s("tired"),
+    levelUp: (n: number) => s("levelUp", { n }),
+    levelDown: (n: number) => s("levelDown", { n }),
+    cleanOver: (n: number) => s("cleanOver", { n }, n),
+    save: { failed: s("save.failed"), again: s("save.again"), done: s("save.done") },
+    server: s("server"),
+    fingers: {
+      lp: s("fingers.lp"),
+      lr: s("fingers.lr"),
+      lm: s("fingers.lm"),
+      li: s("fingers.li"),
+      ri: s("fingers.ri"),
+      rm: s("fingers.rm"),
+      rr: s("fingers.rr"),
+      rp: s("fingers.rp"),
+      th: s("fingers.th"),
+    } as Record<string, string>,
+  };
+}
+
+/** storedLang is the language chosen before, else the browser's own if the site has it. */
+export function storedLang(): Lang {
+  const l = kept<unknown>("lang", globalThis.navigator?.language?.slice(0, 2));
+  return LANGS.includes(l as Lang) ? (l as Lang) : "en";
+}
+
+/** T is the texts of the language in use. */
+export const T = $state(build(storedLang()));
+
+export function useLang(lang: Lang) {
+  Object.assign(T, build(lang));
+}

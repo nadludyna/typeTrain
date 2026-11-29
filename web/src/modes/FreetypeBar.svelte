@@ -1,9 +1,11 @@
 <script lang="ts">
-  // Freetype's bar: the word list, the round's length (words or seconds) and
-  // the kind of round.
+  // Freetype's line over the text: the word list, the kind of round, and the
+  // round's length in words or seconds.
   import { app, keep } from "../core/state.svelte";
-  import { T } from "../core/texts";
-  import Ring from "../ui/Ring.svelte";
+  import { T } from "../core/texts.svelte";
+  import ControlLine from "../ui/ControlLine.svelte";
+  import Field from "../ui/Field.svelte";
+  import Picker from "../ui/Picker.svelte";
   import { refreshFreetype, setList } from "./freetype";
   import KindPicker from "./KindPicker.svelte";
 
@@ -11,7 +13,6 @@
   const SECONDS = [15, 30, 60];
 
   const s = $derived(app.freetype);
-  const kind = $derived(app.length.startsWith("time") ? "time" : "words");
 
   function setLength(id: string) {
     app.length = id;
@@ -25,35 +26,32 @@
 </script>
 
 {#if s}
-  <div class="flex w-full max-w-230 flex-wrap items-center justify-between gap-3">
-    <Ring
-      label={T.list}
-      value={app.list}
-      pick={pickList}
-      options={s.lists.map((n) => ({ value: n, label: T.words(n), tip: T.level.tip(n) }))}
-    />
-    <div class="flex items-center gap-3">
+  <ControlLine>
+    <Field label={T.list}>
+      <Picker
+        label={T.list}
+        value={app.list}
+        pick={pickList}
+        options={s.lists.map((n) => ({ value: n, label: T.words(n) }))}
+      />
+    </Field>
+    <Field label={T.kind.label}>
       <KindPicker mode="freetype" spots={s.weakSpots} />
-      {#if app.kind.freetype !== "sprint"}
-        <Ring
-          label="Length"
-          value={kind}
-          pick={(k) => setLength(k === "time" ? "time-30" : "words-30")}
-          options={[
-            { value: "words", label: T.lenKind.words },
-            { value: "time", label: T.lenKind.time },
-          ]}
-        />
-        <Ring
-          label="Length"
-          value={app.length}
-          pick={setLength}
-          options={(kind === "time" ? SECONDS : WORDS).map((n) => {
-            const id = `${kind}-${n}`;
-            return { value: id, label: `${n}`, tip: T.len(id) };
-          })}
-        />
-      {/if}
-    </div>
-  </div>
+    </Field>
+    {#if app.kind.freetype !== "sprint"}
+      <span class="ml-auto">
+        <Field label={T.lenKind.label}>
+          <Picker
+            label={T.lenKind.label}
+            value={app.length}
+            pick={setLength}
+            options={[
+              ...WORDS.map((n) => ({ value: `words-${n}`, label: T.len(`words-${n}`)})),
+              ...SECONDS.map((n) => ({ value: `time-${n}`, label: T.len(`time-${n}`)})),
+            ]}
+          />
+        </Field>
+      </span>
+    {/if}
+  </ControlLine>
 {/if}

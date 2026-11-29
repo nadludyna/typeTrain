@@ -117,6 +117,7 @@ export interface LearnStats {
   letters: Letter[];
   unlocked: number;
   mastery: number;
+  masteries: number[];
   history: History;
   profile: Profile;
   confusions: Confusion[];
@@ -182,6 +183,7 @@ export interface Progress {
   letters: Record<string, KeyStat>;
   unlocked: number;
   lap: number;
+  mastery: number;
 }
 
 export interface ReinforceResult {

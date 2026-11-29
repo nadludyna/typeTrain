@@ -1,13 +1,25 @@
 // Learn: accuracy. Letters open one at a time; a round is 30 words.
 
-import { get } from "../core/api";
+import { get, post } from "../core/api";
 import type { LearnResult, LearnStats } from "../core/api-types";
 import { app } from "../core/state.svelte";
+import { T } from "../core/texts.svelte";
+import { toast } from "../ui/messages.svelte";
 import { LetterStream, ROUND_WORDS } from "./letters";
 import type { Source } from "./source";
 
 export async function refreshLearn() {
   app.learn = await get<LearnStats>("/api/learn/stats");
+}
+
+/** setMastery picks the accuracy a letter is mastered at; the ring's mark moves to it. */
+export async function setMastery(mastery: number) {
+  try {
+    await post("/api/learn/mastery", { mastery });
+    await refreshLearn();
+  } catch {
+    toast(T.server);
+  }
 }
 
 export function learnSource(): Source {

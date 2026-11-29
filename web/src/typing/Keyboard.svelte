@@ -19,6 +19,7 @@
     lettersOnly = false,
     showPct = true,
     onhide,
+    hands = null,
   }: {
     layout: Layout;
     next?: string;
@@ -31,6 +32,8 @@
     lettersOnly?: boolean;
     showPct?: boolean;
     onhide?: () => void;
+    /** hands: whether the hands lie on the board, and how to switch them; null shows no switch */
+    hands?: { on: boolean; toggle: () => void } | null;
   } = $props();
 
   const U = 57; // px: a 52 px cap and its 5 px gap
@@ -147,15 +150,35 @@
       ? 'text-[#5d5f66] [text-shadow:0_1px_0_rgb(255_255_255/.07),0_-1px_0_rgb(0_0_0/.6)]'
       : 'text-[#9a9ca3] [text-shadow:0_1px_0_rgb(255_255_255/.55),0_-1px_0_rgb(0_0_0/.18)]'}">type<span class="text-[#8a7a3e]">Train</span></span
   >
+  {#if onhide || hands}
+    <!-- the keyboard's own options, on its bezel: hands on the keys, and hiding it -->
+    <span class="absolute top-[7px] right-4 flex items-center gap-1.5">
+  {#if hands}
+    <button
+      type="button"
+      aria-pressed={hands.on}
+      class="inline-flex h-6 items-center gap-1.5 rounded-[7px] px-2.5 text-[13px] leading-none font-medium {hands.on
+        ? 'bg-accent/15 text-accent-text shadow-[inset_0_0_0_1px_rgb(233_200_94/.35)]'
+        : dark
+          ? 'bg-white/5 text-[#a6a8af] shadow-[inset_0_0_0_1px_rgb(255_255_255/.06)] hover:text-ink'
+          : 'bg-black/5 text-[#55565c] shadow-[inset_0_0_0_1px_rgb(0_0_0/.08)] hover:text-ink'}"
+      onclick={hands.toggle}
+      ><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"
+        ><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11.5v-7a1.5 1.5 0 0 1 3 0V12M14 11.5V6a1.5 1.5 0 0 1 3 0v8a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7l-2.2-3.6a1.5 1.5 0 0 1 2.4-1.8L8 15" /></svg
+      >{T.keyboard.hands}</button
+    >
+  {/if}
   {#if onhide}
     <button
       type="button"
-      class="absolute top-[7px] right-4 inline-flex h-6 items-center gap-1.5 rounded-[7px] px-2.5 text-[13px] leading-none font-medium {dark
+      class="inline-flex h-6 items-center gap-1.5 rounded-[7px] px-2.5 text-[13px] leading-none font-medium {dark
         ? 'bg-white/5 text-[#a6a8af] shadow-[inset_0_0_0_1px_rgb(255_255_255/.06)] hover:text-ink'
         : 'bg-black/5 text-[#55565c] shadow-[inset_0_0_0_1px_rgb(0_0_0/.08)] hover:text-ink'}"
       aria-keyshortcuts="Alt+K"
       onclick={onhide}>{T.keyboard.hideShort}<span class="font-mono opacity-70">alt k</span></button
     >
+  {/if}
+    </span>
   {/if}
   <div class="flex flex-col gap-[5px] rounded-md p-1.5 {dark ? 'bg-[#0b0b0d] shadow-[inset_0_2px_6px_rgb(0_0_0/.85),0_1px_0_rgb(255_255_255/.06)]' : 'bg-[#a9a8a2] shadow-[inset_0_2px_6px_rgb(0_0_0/.25),0_1px_0_rgb(255_255_255/.6)]'}">
     {#each rows as row, r (r)}

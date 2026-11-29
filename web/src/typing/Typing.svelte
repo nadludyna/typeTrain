@@ -9,6 +9,7 @@
   import { T } from "../core/texts";
   import type { After, Piece, Source } from "../modes/source";
   import { toast } from "../ui/messages.svelte";
+  import HandsOnKeys from "../ui/HandsOnKeys.svelte";
   import Keyboard from "./Keyboard.svelte";
 
   let {
@@ -40,6 +41,7 @@
   let generation = 0;
 
   let box = $state<HTMLDivElement>();
+  let board = $state<HTMLDivElement>();
   let spans: HTMLSpanElement[] = $state([]);
   let caret = $state({ x: 0, y: 0, h: 0, scroll: 0 });
   // the text's line height and font size: read once, not on every key
@@ -333,7 +335,7 @@
 
 {#if app.layout && app.keyboard[source.mode]}
   <!-- a phone has no keys to show where they are -->
-  <div class="max-md:hidden">
+  <div bind:this={board} class="relative max-md:hidden {app.hands ? 'mb-24' : ''}">
   <Keyboard
     layout={app.layout}
     {next}
@@ -343,6 +345,14 @@
       app.keyboard[source.mode] = false;
       keep("keyboard", app.keyboard);
     }}
+    hands={{
+      on: app.hands,
+      toggle: () => {
+        app.hands = !app.hands;
+        keep("hands", app.hands);
+      },
+    }}
   />
+  {#if app.hands}<HandsOnKeys {board} target={next} />{/if}
   </div>
 {/if}

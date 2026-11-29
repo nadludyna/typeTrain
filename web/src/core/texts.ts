@@ -61,7 +61,7 @@ export const T = {
   standing: (up: number, of: number) => `${up} of ${of} rounds to the next level`,
   toNext: (left: number, words: string) => (left === 1 ? `1 round to ${words}` : `${left} rounds to ${words}`),
   list: "Word list",
-  keyboard: { show: "Show keyboard", hide: "Hide keyboard", hideShort: "hide", key: "alt+k" },
+  keyboard: { show: "Show keyboard", hide: "Hide keyboard", hideShort: "hide", hands: "hands", key: "alt+k" },
   letter: {
     newTitle: "New letter",
     finger: (name: string) => name.toLowerCase(),

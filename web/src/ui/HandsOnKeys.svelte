@@ -108,7 +108,7 @@
           />
         {/each}
         <path transform="translate(0 6) rotate(48 71 66)" d={THUMB} fill={hand?.finger === 4 ? "#e9e9ee" : skin} />
-        <path transform="translate(0 6)" d={PALM} fill={dark ? "#242429" : "#cfcdc5"} />
+        <path transform="translate(0 6)" d={PALM} fill={dark ? "#303037" : "#cfcdc5"} />
       </svg>
     </div>
   {/if}

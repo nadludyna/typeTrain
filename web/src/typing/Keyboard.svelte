@@ -106,9 +106,9 @@
       side = mix(top, "#000", 68);
       ink = "#f5f5f7";
     } else if (c.mod) {
-      [top, side, ink] = dark ? ["#25262b", "#1b1c20", "#8d8f97"] : ["#dedcd5", "#c4c2ba", "#6b6a70"];
+      [top, side, ink] = dark ? ["#131316", "#0b0b0d", "#7d7f87"] : ["#dedcd5", "#c4c2ba", "#6b6a70"];
     } else {
-      [top, side, ink] = dark ? ["#2d2e33", "#222327", "#c9cad0"] : ["#f4f3ef", "#d6d4cc", "#2a2a2e"];
+      [top, side, ink] = dark ? ["#18181b", "#101012", "#c9cad0"] : ["#f4f3ef", "#d6d4cc", "#2a2a2e"];
     }
     const ring =
       isNext || (mark !== "" && c.char === mark)
@@ -141,15 +141,9 @@
   bind:this={board}
   aria-label="Keyboard"
   class="relative inline-flex rounded-[18px] px-4 pt-[38px] pb-4 font-ui will-change-transform [contain:layout_paint] {dark
-    ? 'bg-[repeating-linear-gradient(0deg,rgb(255_255_255/.022)_0_1px,rgb(0_0_0/.05)_1px_2px),linear-gradient(180deg,#2f3035_0%,#232428_55%,#1b1c1f_100%)] shadow-[inset_0_1px_0_rgb(255_255_255/.16),inset_0_0_0_1px_rgb(255_255_255/.05),inset_0_-3px_0_rgb(0_0_0/.35),0_1px_0_#09090b,0_24px_48px_rgb(0_0_0/.6)]'
+    ? 'bg-[repeating-linear-gradient(0deg,rgb(255_255_255/.022)_0_1px,rgb(0_0_0/.05)_1px_2px),linear-gradient(180deg,#19191c_0%,#121214_55%,#0c0c0e_100%)] shadow-[inset_0_1px_0_rgb(255_255_255/.16),inset_0_0_0_1px_rgb(255_255_255/.05),inset_0_-3px_0_rgb(0_0_0/.35),0_1px_0_#09090b,0_24px_48px_rgb(0_0_0/.6)]'
     : 'bg-[repeating-linear-gradient(0deg,rgb(255_255_255/.05)_0_1px,rgb(0_0_0/.035)_1px_2px),linear-gradient(180deg,#e2e3e7_0%,#c9cbd0_55%,#b4b6bc_100%)] shadow-[inset_0_1px_0_#fff,inset_0_0_0_1px_rgb(255_255_255/.35),inset_0_-3px_0_rgb(0_0_0/.18),0_1px_0_#7d8087,0_24px_48px_rgb(0_0_0/.25)]'}"
 >
-  <span
-    aria-hidden="true"
-    class="absolute top-3 left-[22px] text-sm leading-none font-bold tracking-[0.02em] {dark
-      ? 'text-[#5d5f66] [text-shadow:0_1px_0_rgb(255_255_255/.07),0_-1px_0_rgb(0_0_0/.6)]'
-      : 'text-[#9a9ca3] [text-shadow:0_1px_0_rgb(255_255_255/.55),0_-1px_0_rgb(0_0_0/.18)]'}">type<span class="text-[#8a7a3e]">Train</span></span
-  >
   {#if onhide || hands}
     <!-- the keyboard's own options, on its bezel: hands on the keys, and hiding it -->
     <span class="absolute top-[7px] right-4 flex items-center gap-1.5">
@@ -180,7 +174,7 @@
   {/if}
     </span>
   {/if}
-  <div class="flex flex-col gap-[5px] rounded-md p-1.5 {dark ? 'bg-[#0b0b0d] shadow-[inset_0_2px_6px_rgb(0_0_0/.85),0_1px_0_rgb(255_255_255/.06)]' : 'bg-[#a9a8a2] shadow-[inset_0_2px_6px_rgb(0_0_0/.25),0_1px_0_rgb(255_255_255/.6)]'}">
+  <div class="flex flex-col gap-[5px] rounded-md p-1.5 {dark ? 'bg-[#050506] shadow-[inset_0_2px_6px_rgb(0_0_0/.85),0_1px_0_rgb(255_255_255/.06)]' : 'bg-[#a9a8a2] shadow-[inset_0_2px_6px_rgb(0_0_0/.25),0_1px_0_rgb(255_255_255/.6)]'}">
     {#each rows as row, r (r)}
       <div class="flex gap-[5px]" style:padding-left="{pads[r] ?? 0}px">
         {#each row as c (c.id)}

@@ -3,6 +3,7 @@
   // itself, flies up to its place in the header, the idea types after it,
   // and the page rises in under it. Any key or click jumps to the end. With
   // reduced motion the page only fades in.
+  import { layer } from "../core/route.svelte";
   import { onMount } from "svelte";
   import { app } from "../core/state.svelte";
   import { T } from "../core/texts.svelte";
@@ -82,15 +83,12 @@
     await wait(150);
     finish();
   }
+  layer((e) => {
+    e.preventDefault();
+    finish();
+  });
 </script>
 
-<svelte:window
-  onkeydowncapture={(e) => {
-    e.preventDefault();
-    e.stopImmediatePropagation();
-    finish();
-  }}
-/>
 
 <!-- the cover fades, the logo over it stays: it is already where the header's own one stands -->
 <!-- svelte-ignore a11y_click_events_have_key_events -->

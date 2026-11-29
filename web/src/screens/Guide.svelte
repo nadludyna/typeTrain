@@ -4,6 +4,7 @@
   // it; while it is open no key reaches the page. A part not on the screen
   // (the keyboard hidden, a narrow window) is left out.
   import { onMount } from "svelte";
+  import { layer } from "../core/route.svelte";
   import { app } from "../core/state.svelte";
   import { T } from "../core/texts.svelte";
 
@@ -54,18 +55,15 @@
     if (n >= parts.length) close();
     else if (n >= 0) at = n;
   }
-</script>
-
-<svelte:window
-  onresize={measure}
-  onkeydowncapture={(e) => {
+  layer((e) => {
     e.preventDefault();
-    e.stopImmediatePropagation();
     if (e.key === "Escape") close();
     else if (e.key === "Enter" || e.key === "ArrowRight" || e.key === " ") go(1);
     else if (e.key === "ArrowLeft") go(-1);
-  }}
-/>
+  });
+</script>
+
+<svelte:window onresize={measure} />
 
 {#if part && step}
   <!-- the page under it takes no clicks while the guide is open -->

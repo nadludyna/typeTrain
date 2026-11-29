@@ -2,6 +2,7 @@
   // A new letter opened: the letter on a big cap, its finger, where the finger
   // goes for it, and the keyboard with the key ringed. A line runs out in a few
   // seconds before the next round; any key starts at once, Esc holds it.
+  import { layer } from "../core/route.svelte";
   import { deep, fingerColor } from "../core/keys";
   import { app } from "../core/state.svelte";
   import { T } from "../core/texts.svelte";
@@ -28,22 +29,18 @@
     const t = setTimeout(done, SHOWN_MS);
     return () => clearTimeout(t);
   });
-</script>
-
-<svelte:window
-  onkeydowncapture={(e) => {
+  layer((e) => {
     if (e.key === "Escape") {
       // Esc holds the card here; it must not also open the settings
       e.preventDefault();
-      e.stopImmediatePropagation();
       held = true;
     } else if (e.key.length === 1 || e.key === "Enter") {
       e.preventDefault();
-      e.stopImmediatePropagation();
       done();
     }
-  }}
-/>
+  });
+</script>
+
 
 <!-- in the places of the typing screen: the letter where the text stands, the keyboard where it stands -->
 <div class="flex w-full flex-1 flex-col gap-7" role="status" aria-label="{T.letter.newTitle}: {letter}">

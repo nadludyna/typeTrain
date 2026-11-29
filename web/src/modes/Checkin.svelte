@@ -1,6 +1,7 @@
 <script lang="ts">
   // Learn's first visit: one question sets the first letters. Each answer
   // shows the letters it starts you with; 1, 2 or 3 answers from the keyboard.
+  import { keys } from "../core/route.svelte";
   import { post } from "../core/api";
   import type { Checkin } from "../core/api-types";
   import { deep, fingerColor } from "../core/keys";
@@ -20,18 +21,17 @@
     app.checkedIn = true;
     keep("checkedIn", true);
   }
-</script>
-
-<svelte:window
-  onkeydown={(e) => {
+  keys((e) => {
     const i = ["1", "2", "3"].indexOf(e.key);
     const a = ANSWERS[i];
     if (a) {
       e.preventDefault();
       answer(a);
+      return true;
     }
-  }}
-/>
+  });
+</script>
+
 
 <section class="flex w-full flex-col items-center gap-6 pt-6">
   <div class="flex flex-col items-center gap-2 text-center">

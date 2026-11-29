@@ -251,3 +251,18 @@ test("the language button goes round the languages and the choice stays", async 
   await page.reload();
   await expect(page.getByRole("button", { name: "Language" })).toHaveText("pl");
 });
+
+test("keys go to the layer on top: the guide over the stats takes Escape", async ({ page }) => {
+  await toLearn(page);
+  await page.keyboard.press("Backquote");
+  const stats = page.getByRole("region", { name: "Learn Stats" });
+  await expect(stats).toBeVisible();
+  await page.getByRole("banner").getByRole("button", { name: "Settings" }).click();
+  await page.getByRole("button", { name: "Show the guide again" }).click();
+  await expect(page.getByRole("dialog", { name: "Modes" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(stats).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(stats).toBeHidden();
+});

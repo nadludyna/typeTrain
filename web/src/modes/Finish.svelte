@@ -2,6 +2,7 @@
   // Learn's last letter is open: the whole board lit, how long it took, and
   // Reinforce as the next step with the numbers it starts from. Enter goes on;
   // Esc stays in Learn.
+  import { layer } from "../core/route.svelte";
   import { app } from "../core/state.svelte";
   import { T } from "../core/texts.svelte";
   import Board from "../typing/Board.svelte";
@@ -20,20 +21,17 @@
     return last.length ? Math.round(last.reduce((s, r) => s + r.wpm, 0) / last.length) : 0;
   });
   const words = $derived(app.reinforce?.wordLevels[0] ?? 200);
-</script>
-
-<svelte:window
-  onkeydowncapture={(e) => {
+  layer((e) => {
     if (e.key === "Enter") {
       e.preventDefault();
       app.go("reinforce");
     } else if (e.key === "Escape") {
       e.preventDefault();
-      e.stopImmediatePropagation();
       done();
     }
-  }}
-/>
+  });
+</script>
+
 
 <!-- in the places of the typing screen: the title and the way on where the text stands, the keyboard where it stands -->
 <section class="flex w-full flex-1 flex-col gap-7">

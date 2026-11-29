@@ -5,6 +5,7 @@
   import { get } from "./core/api";
   import type { Layout } from "./core/api-types";
   import { app, keep, type Mode } from "./core/state.svelte";
+  import { keys } from "./core/route.svelte";
   import { T } from "./core/texts.svelte";
   import { saved, todayKey } from "./core/today";
   import { refreshFreetype } from "./modes/freetype";
@@ -43,25 +44,24 @@
     }
   });
 
-  function onKey(e: KeyboardEvent) {
-    if (app.settingsOpen) return;
+  // the page's own keys; a layer over the page (stats, settings, a card) takes them instead
+  keys((e) => {
     if (mode && e.altKey && e.code === "KeyK") {
       e.preventDefault();
       app.toggleKeyboard(mode);
-    } else if (mode && !app.statsOpen && e.code === "Backquote") {
+    } else if (mode && e.code === "Backquote") {
       // the key left of 1, whatever the system layout prints on it (` or ё)
       e.preventDefault();
       app.statsOpen = true;
-    } else if (e.key === "Escape" && !app.statsOpen) {
+    } else if (e.key === "Escape") {
       e.preventDefault(); // else the same Escape closes the dialog it opens
       app.settingsOpen = true;
     }
-  }
+  });
 </script>
 
 <!-- a button clicked with the mouse lets go of the focus, so the next Space or Enter goes to the text, not to it -->
 <svelte:window
-  onkeydown={onKey}
   onclick={(e) => {
     if (e.detail > 0 && e.target instanceof Element) e.target.closest("button")?.blur();
   }}

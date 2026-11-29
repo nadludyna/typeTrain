@@ -3,6 +3,7 @@
   // your last 10 rounds with this one in the accent; then every word shaded
   // by its speed (red only for a mistake), and why the round's words came.
   // Tab or Enter goes on.
+  import { keys } from "../core/route.svelte";
   import type { Round } from "../core/api-types";
   import { app } from "../core/state.svelte";
   import { T } from "../core/texts.svelte";
@@ -59,16 +60,15 @@
       return T.result.why[kind]?.(what) ?? "";
     }),
   );
-</script>
-
-<svelte:window
-  onkeydown={(e) => {
+  keys((e) => {
     if (e.key === "Enter" || e.key === "Tab") {
       e.preventDefault();
       done();
+      return true;
     }
-  }}
-/>
+  });
+</script>
+
 
 <section class="flex min-h-0 w-full flex-col gap-3" aria-label="Result">
   {#if before.length}<p class="text-center text-[15px] font-medium text-sub">{T.result.against(before.length)}</p>{/if}

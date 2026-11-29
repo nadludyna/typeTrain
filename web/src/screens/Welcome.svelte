@@ -12,6 +12,7 @@
   import { FIRST, line as freshLine, STEPS } from "../core/basics";
   import { deep, fingerColor } from "../core/keys";
   import { app, keep } from "../core/state.svelte";
+  import { keys } from "../core/route.svelte";
   import { T } from "../core/texts.svelte";
   import Board from "../typing/Board.svelte";
 
@@ -53,8 +54,8 @@
     app.go("learn");
   }
 
+  keys(onKey);
   function onKey(e: KeyboardEvent) {
-    if (app.settingsOpen) return;
     if (e.key === "Enter" || e.key === "ArrowRight") {
       e.preventDefault();
       if (!finished) go(stage + 1);
@@ -92,7 +93,6 @@
   }
 </script>
 
-<svelte:window onkeydown={onKey} />
 
 <!-- the same places as a mode's screen: the line on top, the text, the line of the round, the keyboard -->
 <div class="flex h-[72px] w-full flex-none flex-col justify-between gap-2 max-md:h-auto">

@@ -1,20 +1,18 @@
 <script lang="ts">
   // The daily goal is reached: said once, between rounds. Practice goes on
   // the moment you want it to.
+  import { layer } from "../core/route.svelte";
   import { T } from "../core/texts.svelte";
 
   let { done }: { done: () => void } = $props();
-</script>
-
-<svelte:window
-  onkeydowncapture={(e) => {
+  layer((e) => {
     if (e.key === "Enter" || e.key === " " || e.key === "Tab") {
       e.preventDefault();
-      e.stopImmediatePropagation();
       done();
     }
-  }}
-/>
+  });
+</script>
+
 
 <section class="card flex w-full max-w-[640px] flex-col items-center gap-4 self-center px-8 py-8 text-center" role="status">
   <span class="grid size-14 place-items-center rounded-full bg-good/15 text-3xl text-good">✓</span>

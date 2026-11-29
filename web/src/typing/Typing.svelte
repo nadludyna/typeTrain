@@ -6,6 +6,7 @@
   import { ApiError } from "../core/api";
   import { Mark, Round } from "../core/round";
   import { app } from "../core/state.svelte";
+  import { keys } from "../core/route.svelte";
   import { T } from "../core/texts.svelte";
   import type { After, Piece, Source } from "../modes/source";
   import { toast } from "../ui/messages.svelte";
@@ -188,8 +189,9 @@
     if (id === generation) await load();
   }
 
+  keys(onKey);
   function onKey(e: KeyboardEvent) {
-    if (app.statsOpen || app.settingsOpen || e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+    if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
     if (e.key === "Tab") {
       e.preventDefault();
       if (!busy) load();
@@ -284,7 +286,6 @@
   }
 </script>
 
-<svelte:window onkeydown={onKey} />
 
 <!-- The text on the page, no box round it, in the keyboard's column: the
      words are what the eye is for. Under it a thin line for the round and

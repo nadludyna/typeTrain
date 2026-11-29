@@ -16,6 +16,7 @@ type Progress struct {
 	Letters  map[string]engine.KeyStat `json:"letters"`
 	Unlocked int                       `json:"unlocked"` // Learn's open letters
 	Lap      int                       `json:"lap"`      // Reinforce's speed goal step
+	Mastery  int                       `json:"mastery"`  // the accuracy in % a letter is mastered at, 0 for the usual
 }
 
 // Round is one finished round of any mode, with every press it was typed with.

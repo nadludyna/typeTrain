@@ -37,6 +37,8 @@ async function toLearn(page: Page) {
   await page.getByRole("button", { name: "Learn", exact: true }).click();
   await page.keyboard.press("1"); // the first question: No
   await expect(page.locator("[data-text]")).toBeVisible();
+  // the answer reloads Learn's stats and with them the round: type only into the settled one
+  await page.waitForLoadState("networkidle");
 }
 
 /** spinTo steps a picker with the arrow keys until it shows the wanted value. */

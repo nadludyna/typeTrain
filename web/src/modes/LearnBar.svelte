@@ -3,11 +3,15 @@
   // mark where the next letter opens; beside it every letter by keyboard row,
   // the way typing courses name them, as one strip coloured the way the
   // keyboard is: open ones in their finger's colour, the newest ringed, the
-  // next one dashed. Each row is its own card.
+  // next one dashed. Each row is its own card. The ring's mark is the
+  // accuracy that opens the next letter: the wheel over it, or its arrows,
+  // move it among the choices.
   import { deep, fingerColor } from "../core/keys";
   import { app } from "../core/state.svelte";
   import { T } from "../core/texts";
   import Gauge from "../ui/Gauge.svelte";
+  import Picker from "../ui/Picker.svelte";
+  import { setMastery } from "./learn";
 
   const stats = $derived(app.learn);
   const newest = $derived(stats ? stats.letters[stats.unlocked - 1] : undefined);
@@ -56,13 +60,18 @@
 </script>
 
 {#if stats && newest}
-  <div
-    class="flex w-full items-center gap-4"
-  >
-    <Gauge letter={newest.char} value={level} mark={stats.mastery} color={fingerColor(newest.char)} />
+  <div class="flex w-full items-center gap-3">
+    <Picker
+      label={T.letter.mastery}
+      value={stats.mastery}
+      pick={setMastery}
+      options={stats.masteries.map((m) => ({ value: m, label: `${m}%` }))}
+    >
+      <Gauge letter={newest.char} value={level} mark={stats.mastery} color={fingerColor(newest.char)} />
+    </Picker>
     <div
       bind:this={strip}
-      class="relative flex flex-1 justify-between gap-1.5 will-change-transform max-md:flex-wrap"
+      class="relative flex flex-1 justify-between gap-1 will-change-transform max-md:flex-wrap"
     >
       <!-- one ring that moves to the letter just typed and fades: green right, red wrong -->
       <span
@@ -71,7 +80,7 @@
         class="pointer-events-none absolute top-0 left-0 size-8 rounded-[9px] border-[3px] opacity-0 will-change-[transform,opacity]"
       ></span>
       {#each rows as r (r.label)}
-        <div class="flex flex-col gap-1.5 rounded-xl bg-surface px-2.5 pt-2 pb-2.5 shadow-[inset_0_0_0_1px_var(--line)]">
+        <div class="flex flex-col gap-1.5 rounded-xl bg-surface px-2 pt-2 pb-2.5 shadow-[inset_0_0_0_1px_var(--line)]">
           <span class="caption text-[11px] whitespace-nowrap text-dim">{r.label}</span>
           <div class="flex gap-[3px]">
             {#each r.letters as c (c)}

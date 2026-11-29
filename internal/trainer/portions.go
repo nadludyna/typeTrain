@@ -70,7 +70,7 @@ func (t *Trainer) LetterPortions(user string, req PortionRequest, reinforce bool
 	if reinforce {
 		open = all
 	}
-	p := t.Params(now.Lap).ForStage(open, all)
+	p := t.ParamsOf(now.Progress).ForStage(open, all)
 	typed := 0
 	if reinforce {
 		gen, typed = t.Words.Levels[req.Level-1], math.MaxInt32

@@ -61,6 +61,7 @@ const en = {
   standing: (up: number, of: number) => `${up} of ${of} rounds to the next level`,
   toNext: (left: number, words: string) => (left === 1 ? `1 round to ${words}` : `${left} rounds to ${words}`),
   list: "Word list",
+  picker: { hint: "scroll or use the arrows" },
   keyboard: { hands: "Hand" },
   letter: {
     newTitle: "New letter",
@@ -76,6 +77,7 @@ const en = {
     next: "Next letter",
     later: "not open yet",
     accuracy: (p: number) => `${p}% right`,
+    mastery: "Accuracy that opens the next letter",
   },
   rows: { home: "Home row", top: "Top row", bottom: "Bottom row" },
   checkin: {

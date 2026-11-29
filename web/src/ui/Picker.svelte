@@ -1,12 +1,22 @@
 <script lang="ts" generics="T extends string | number">
   // A choice from many, in place: the value shown as a chip and stepped through
   // with the mouse wheel over it, the arrows beside it or the arrow keys. No list
-  // drops open over the page.
+  // drops open over the page. With children it shows them instead of the
+  // label chip (Learn's ring), keeping the arrows beside them.
+  import type { Snippet } from "svelte";
+  import { T } from "../core/texts";
+
   interface Option {
     value: T;
     label: string;
   }
-  let { label, options, value, pick }: { label: string; options: Option[]; value: T; pick: (v: T) => void } = $props();
+  let {
+    label,
+    options,
+    value,
+    pick,
+    children,
+  }: { label: string; options: Option[]; value: T; pick: (v: T) => void; children?: Snippet } = $props();
 
   const at = $derived(Math.max(0, options.findIndex((o) => o.value === value)));
 
@@ -42,8 +52,10 @@
   aria-valuemin={0}
   aria-valuemax={options.length - 1}
   aria-valuetext={options[at]?.label}
-  title={label}
-  class="inline-flex h-[30px] cursor-ns-resize items-center gap-1 rounded-lg bg-raised pr-1 pl-2.5 font-mono text-[13px] font-semibold whitespace-nowrap text-ink hover:text-accent-text"
+  title="{label}: {T.picker.hint}"
+  class="inline-flex cursor-ns-resize items-center gap-1 {children
+    ? ''
+    : 'h-[30px] rounded-lg bg-raised pr-1 pl-2.5 font-mono text-[13px] font-semibold whitespace-nowrap text-ink hover:text-accent-text'}"
   onkeydown={(e) => {
     if (e.key === "ArrowUp" || e.key === "ArrowRight") step(1);
     else if (e.key === "ArrowDown" || e.key === "ArrowLeft") step(-1);
@@ -51,7 +63,7 @@
     e.preventDefault();
   }}
 >
-  {options[at]?.label}
+  {#if children}{@render children()}{:else}{options[at]?.label}{/if}
   <span class="flex flex-col">
     <button type="button" tabindex="-1" aria-label="next" class={arrow} disabled={at >= options.length - 1} onclick={() => step(1)}
       ><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" aria-hidden="true"

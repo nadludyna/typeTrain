@@ -3,6 +3,7 @@
 // Svelte redraws exactly what reads a changed field.
 
 import type { FreetypeStats, Layout, LearnStats, ReinforceStats } from "./api-types";
+import { type Lang, storedLang, useLang } from "./texts";
 
 export type Mode = "learn" | "reinforce" | "freetype";
 export type Screen = "welcome" | Mode;
@@ -46,6 +47,8 @@ class State {
   checkedIn = $state<boolean>(kept("checkedIn", false)); // Learn's first question is answered
   welcomed = $state<boolean>(kept("welcomed", false));
   theme = $state<Theme>(kept("theme", "dark"));
+  /** lang: the language of the site; the page is drawn again in it when it changes */
+  lang = $state<Lang>(storedLang());
   /** hands: the hands lie on the keyboard in every mode, the finger for the next key reaching to it */
   hands = $state<boolean>(kept("hands", true));
   /** goal: minutes to practise a day, 0 for none; goalDay: the day it was last reached */
@@ -62,6 +65,13 @@ class State {
     this.theme = theme;
     keep("theme", theme);
     document.documentElement.dataset.theme = theme;
+  }
+
+  setLang(lang: Lang) {
+    useLang(lang);
+    this.lang = lang;
+    keep("lang", lang);
+    document.documentElement.lang = lang;
   }
 
   go(screen: Screen) {

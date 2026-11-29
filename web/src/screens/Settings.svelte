@@ -1,16 +1,15 @@
 <script lang="ts">
-  // The few things that concern the whole site: the keyboard of this mode,
-  // and the progress data (export, import, start Learn over, reset).
+  // The few things that concern the whole site: the progress data (export,
+  // import, start Learn over, reset).
   import { get, post } from "../core/api";
   import type { File, Imported } from "../core/api-types";
-  import { app, keep, type Mode } from "../core/state.svelte";
-  import { T } from "../core/texts";
+    import { T } from "../core/texts";
   import { refreshFreetype } from "../modes/freetype";
   import { refreshLearn } from "../modes/learn";
   import { refreshReinforce } from "../modes/reinforce";
   import { toast } from "../ui/messages.svelte";
 
-  let { mode, close }: { mode: Mode | null; close: () => void } = $props();
+  let { close }: { close: () => void } = $props();
   let dialog = $state<HTMLDialogElement>();
   let asking = $state<"learn" | "all" | null>(null);
 
@@ -47,31 +46,21 @@
     close();
   }
 
-  function toggleKeyboard(m: Mode) {
-    app.keyboard[m] = !app.keyboard[m];
-    keep("keyboard", app.keyboard);
-  }
 </script>
 
 <dialog
   bind:this={dialog}
-  class="m-auto w-96 rounded-2xl bg-paper p-6 text-ink shadow-2xl backdrop:bg-ink/30"
+  class="m-auto w-96 rounded-2xl border border-line bg-surface p-6 text-ink shadow-[var(--rim-glow)] backdrop:bg-black/60"
   onclose={close}
   aria-label={T.settings.title}
 >
   <div class="flex flex-col gap-5">
     <h2 class="text-xl font-semibold">{T.settings.title}</h2>
-    {#if mode}
-      <label class="flex items-center justify-between">
-        <span>{T.keyboard.show} · {T.nav[mode]}</span>
-        <input type="checkbox" class="size-5 accent-accent" checked={app.keyboard[mode]} onchange={() => toggleKeyboard(mode)} />
-      </label>
-    {/if}
     <div class="flex flex-col gap-2">
       <span class="text-sm text-sub">{T.settings.data}</span>
       <div class="flex gap-2">
-        <button type="button" class="rounded-lg bg-track px-3 py-2" onclick={exportFile}>{T.settings.export}</button>
-        <label class="cursor-pointer rounded-lg bg-track px-3 py-2"
+        <button type="button" class="rounded-lg bg-raised px-3 py-2 hover:text-accent-text" onclick={exportFile}>{T.settings.export}</button>
+        <label class="cursor-pointer rounded-lg bg-raised px-3 py-2 hover:text-accent-text"
           >{T.settings.import}<input type="file" accept="application/json" class="hidden" onchange={importFile} /></label
         >
       </div>
@@ -80,7 +69,7 @@
       <div class="flex flex-col gap-3 rounded-xl bg-bad-soft p-4">
         <span>{asking === "learn" ? T.settings.confirmLearn : T.settings.confirmReset}</span>
         <div class="flex gap-2">
-          <button type="button" class="rounded-lg bg-key px-3 py-2" onclick={() => (asking = null)}>{T.settings.cancel}</button>
+          <button type="button" class="rounded-lg bg-raised px-3 py-2" onclick={() => (asking = null)}>{T.settings.cancel}</button>
           <button type="button" class="rounded-lg bg-bad px-3 py-2 text-white" onclick={confirm}
             >{asking === "learn" ? T.settings.restartLearn : T.settings.reset}</button
           >
@@ -88,8 +77,8 @@
       </div>
     {:else}
       <div class="flex gap-2">
-        <button type="button" class="rounded-lg bg-track px-3 py-2" onclick={() => (asking = "learn")}>{T.settings.restartLearn}</button>
-        <button type="button" class="rounded-lg bg-track px-3 py-2 text-bad" onclick={() => (asking = "all")}>{T.settings.reset}</button>
+        <button type="button" class="rounded-lg bg-raised px-3 py-2 hover:text-accent-text" onclick={() => (asking = "learn")}>{T.settings.restartLearn}</button>
+        <button type="button" class="rounded-lg bg-raised px-3 py-2 hover:text-accent-text text-bad" onclick={() => (asking = "all")}>{T.settings.reset}</button>
       </div>
     {/if}
   </div>

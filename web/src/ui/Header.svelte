@@ -1,9 +1,9 @@
 <script lang="ts">
-  // The header: the logo with the site's idea under the name, the modes as
-  // one row of icons (the open one shows its name), and the page's own
-  // buttons: stats, theme, settings.
+  // The header: the logo with the site's idea after the name on the left;
+  // on the right the modes as one row of icons (the open one shows its name)
+  // and the page's own buttons: language, stats, theme, settings.
   import { app, type Mode, type Screen } from "../core/state.svelte";
-  import { T } from "../core/texts";
+  import { LANGS, T } from "../core/texts";
 
   let { mode }: { mode: Mode | null } = $props();
 
@@ -18,11 +18,14 @@
   const MOON = "M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z";
   const SUN =
     "M12 3v2M12 19v2M5 5l1.4 1.4M17.6 17.6 19 19M3 12h2M19 12h2M5 19l1.4-1.4M17.6 6.4 19 5M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z";
+  const GLOBE = "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9M12 3C9.5 5.5 8.2 8.5 8.2 12s1.3 6.5 3.8 9";
+  // the language goes round: en, pl, ru, en
+  const nextLang = $derived(LANGS[(LANGS.indexOf(app.lang) + 1) % LANGS.length] ?? "en");
   const icon = "grid size-10 place-items-center rounded-[10px] text-dim hover:text-ink";
 </script>
 
 <!-- the modes drop to a line of their own only on a narrow phone; a short screen keeps one slim line -->
-<header class="grid grid-cols-[1fr_auto_1fr] items-center gap-6 px-8 py-3 [@media(max-height:960px)]:py-2.5 [@media(max-height:620px)]:py-1.5 max-md:gap-3 max-md:px-4 max-[560px]:grid-cols-[auto_1fr]">
+<header class="grid grid-cols-[1fr_auto] items-center gap-6 px-8 py-3 [@media(max-height:960px)]:py-2.5 [@media(max-height:620px)]:py-1.5 max-md:gap-3 max-md:px-4 max-[560px]:grid-cols-[auto_1fr]">
   <a href="/" class="flex items-center gap-3.5 justify-self-start" aria-label="typeTrain">
     <span
       aria-hidden="true"
@@ -34,11 +37,12 @@
       <span class="text-[28px] leading-none font-bold tracking-[-0.03em] whitespace-nowrap"
         >type<span class="text-accent-text">Train</span></span
       >
-      <span class="text-base leading-none tracking-[0.02em] whitespace-nowrap text-sub opacity-85 max-xl:hidden">{T.idea}</span>
+      <span class="text-[28px] leading-none font-medium tracking-[-0.03em] whitespace-nowrap text-muted max-xl:hidden">{T.idea}</span>
     </span>
   </a>
 
-  <nav aria-label="Modes" class="flex gap-1 justify-self-center rounded-2xl border border-line bg-surface p-1 max-[560px]:order-last max-[560px]:col-span-full">
+  <div class="flex items-center gap-4 justify-self-end max-[560px]:contents">
+  <nav aria-label="Modes" class="flex gap-1 rounded-2xl border border-line bg-surface p-1 max-[560px]:order-last max-[560px]:col-span-full">
     {#each TABS as t (t.id)}
       {@const on = app.screen === t.id}
       {@const color = app.theme === "light" ? t.light : t.color}
@@ -71,6 +75,16 @@
   </nav>
 
   <div class="flex items-center gap-1 justify-self-end">
+    <button
+      type="button"
+      class="flex h-10 items-center gap-1.5 rounded-[10px] px-2.5 font-mono text-[13px] font-semibold text-dim uppercase hover:text-ink"
+      aria-label={T.nav.language}
+      title={T.nav.language}
+      onclick={() => app.setLang(nextLang)}
+    >
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d={GLOBE} /></svg>
+      {app.lang}
+    </button>
     {#if mode}
       <button
         type="button"
@@ -113,5 +127,6 @@
         /></svg
       >
     </button>
+  </div>
   </div>
 </header>

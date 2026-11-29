@@ -1,8 +1,8 @@
-// Every text the page shows, in one place. Short labels: the screen itself
-// shows what is going on (bars, colour, position); a sentence is kept only
-// where a consequence must be said.
+// Every text the page shows, in one place, in each language of the site.
+// English is the whole table; another language lists only what it has
+// written, and the rest stays English until it is.
 
-export const T = {
+const en = {
   nav: {
     welcome: "Basics",
     learn: "Learn",
@@ -11,6 +11,7 @@ export const T = {
     stats: "Stats",
     settings: "Settings",
     theme: "Theme",
+    language: "Language",
   },
   idea: "until just thoughts remain",
   goalDone: {
@@ -62,7 +63,6 @@ export const T = {
   standing: (up: number, of: number) => `${up} of ${of} rounds to the next level`,
   toNext: (left: number, words: string) => (left === 1 ? `1 round to ${words}` : `${left} rounds to ${words}`),
   list: "Word list",
-  keyboard: { show: "Show keyboard" },
   letter: {
     newTitle: "New letter",
     finger: (name: string) => name.toLowerCase(),
@@ -214,3 +214,40 @@ export const T = {
     th: "thumb",
   } as Record<string, string>,
 } as const;
+
+type Texts = typeof en;
+type Part<V> = V extends (...a: never[]) => unknown ? V : V extends object ? { [K in keyof V]?: Part<V[K]> } : V;
+
+export const LANGS = ["en", "pl", "ru"] as const;
+export type Lang = (typeof LANGS)[number];
+
+const tables: Record<Lang, Part<Texts>> = { en: {}, pl: {}, ru: {} };
+
+function merge(base: unknown, over: unknown): unknown {
+  if (over === undefined) return base;
+  if (typeof base !== "object" || base === null || Array.isArray(base) || typeof over !== "object" || over === null)
+    return over;
+  const out: Record<string, unknown> = {};
+  for (const k of Object.keys(base))
+    out[k] = merge((base as Record<string, unknown>)[k], (over as Record<string, unknown>)[k]);
+  return out;
+}
+
+/** T is the texts of the language in use; useLang fills it again for another one. */
+export const T = {} as Texts;
+
+export function useLang(lang: Lang) {
+  Object.assign(T, merge(en, tables[lang]));
+}
+
+/** storedLang is the language chosen before, else the browser's own if the site has it. */
+export function storedLang(): Lang {
+  let l: unknown;
+  try {
+    l = JSON.parse(localStorage.getItem("tt.lang") ?? "null");
+  } catch {}
+  if (typeof l !== "string") l = globalThis.navigator?.language?.slice(0, 2);
+  return LANGS.includes(l as Lang) ? (l as Lang) : "en";
+}
+
+useLang(storedLang());

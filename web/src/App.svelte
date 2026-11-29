@@ -65,7 +65,7 @@
      (the mode's line, the text, the keyboard), so nothing moves between
      screens; a window too small for the frame scales it down whole, the same
      for every screen (ui/fit.ts). -->
-<div class="flex h-dvh flex-col overflow-hidden">
+{#key app.lang}<div class="flex h-dvh flex-col overflow-hidden">
   <Header {mode} />
 
   <main class="flex min-h-0 flex-1 flex-col items-center px-8 pt-1 pb-2 max-md:px-4">
@@ -84,6 +84,6 @@
 </div>
 
 {#if app.settingsOpen}
-  <Settings {mode} close={() => (app.settingsOpen = false)} />
-{/if}
+  <Settings close={() => (app.settingsOpen = false)} />
+{/if}{/key}
 <Toasts />

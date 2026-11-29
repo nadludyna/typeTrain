@@ -39,7 +39,7 @@
       <KindPicker mode="freetype" spots={s.weakSpots} />
     </Field>
     {#if app.kind.freetype !== "sprint"}
-      <span class="ml-auto">
+      <span class="ml-auto max-md:contents">
         <Field label={T.lenKind.label}>
           <Picker
             label={T.lenKind.label}

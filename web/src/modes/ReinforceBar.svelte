@@ -49,7 +49,7 @@
     <Field label={T.kind.label}>
       <KindPicker mode="reinforce" spots={s.weakSpots} />
     </Field>
-    <span class="ml-auto">
+    <span class="ml-auto max-md:contents">
       <Field label={T.goal.label}>
         <span class="flex items-center gap-0.5" role="group" aria-label={T.goal.label}>
           <button type="button" class={stepper} aria-label={T.goal.down} disabled={s.step === 0} onclick={() => step(-1)}>−</button>

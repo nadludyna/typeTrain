@@ -43,7 +43,7 @@
       {@const color = app.theme === "light" ? t.light : t.color}
       <button
         type="button"
-        class="flex h-10 items-center rounded-xl px-3 transition-[background-color,box-shadow,color] duration-200 ease-out {on
+        class="flex h-10 items-center justify-center rounded-xl px-3 transition-[background-color,box-shadow,color] duration-200 ease-out max-[560px]:flex-auto {on
           ? ''
           : 'text-dim hover:text-ink'}"
         style:background={on ? `color-mix(in srgb, ${t.color} 18%, transparent)` : "transparent"}
@@ -96,10 +96,10 @@
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d={GLOBE} /></svg>
       {app.lang}
     </button>
-    <!-- Basics has no stats: the button keeps its place unseen, so nothing beside it moves -->
+    <!-- Basics has no stats: the button keeps its place unseen, so nothing beside it moves; on a phone, where the row has room to spare, it goes -->
     <button
         type="button"
-        class="{icon} {app.statsOpen ? 'bg-raised text-ink' : ''} {mode ? '' : 'invisible'}"
+        class="{icon} {app.statsOpen ? 'bg-raised text-ink' : ''} {mode ? '' : 'invisible max-md:hidden'}"
         disabled={!mode}
         aria-label={T.nav.stats}
         aria-pressed={app.statsOpen}

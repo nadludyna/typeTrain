@@ -17,7 +17,7 @@
   }: { label: string; options: Option[]; value: T; pick: (v: T) => void; color?: string; mono?: boolean } = $props();
 </script>
 
-<div class="flex gap-[3px]" role="group" aria-label={label}>
+<div class="flex flex-wrap gap-[3px]" role="group" aria-label={label}>
   {#each options as o (o.value)}
     {@const on = o.value === value}
     <button

@@ -77,12 +77,13 @@
 
   <main class="flex min-h-0 flex-1 flex-col items-center px-8 pt-1 pb-2 max-md:px-4 {app.shown ? 'rise' : 'opacity-0'}">
     <div class="flex min-h-0 w-full flex-1 items-center justify-center {app.statsOpen ? 'hidden' : ''}">
-      <div use:fit class="flex h-[656px] w-[894px] flex-col gap-7 max-md:h-auto max-md:w-full">
-        {#if app.screen === "welcome"}
-          <Welcome />
-        {:else}
-          {#key app.screen}<ModeScreen mode={app.screen} />{/key}
-        {/if}
+      <div use:fit class="flex h-[656px] w-[894px] flex-col max-md:h-auto max-md:w-full">
+        <!-- a new screen comes in at once, the old one simply goes: switching fast never waits on a motion -->
+        {#key app.screen}
+          <div class="enter flex min-h-0 w-full flex-1 flex-col gap-7">
+            {#if app.screen === "welcome"}<Welcome />{:else}<ModeScreen mode={app.screen} />{/if}
+          </div>
+        {/key}
       </div>
     </div>
     {#if app.statsOpen && mode}<div class="flex min-h-0 w-full flex-1 justify-center overflow-y-auto"><Stats {mode} /></div>{/if}

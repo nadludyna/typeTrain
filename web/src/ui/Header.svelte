@@ -1,6 +1,7 @@
 <script lang="ts">
   // The header: the logo with the site's idea after the name on the left;
-  // on the right the modes as one row of icons (the open one shows its name)
+  // on the right the modes as one row of icons (the open one shows its name,
+  // opening as the one you leave closes)
   // and the page's own buttons: language, stats, theme, settings.
   import { app, type Mode, type Screen } from "../core/state.svelte";
   import { LANGS, T } from "../core/texts.svelte";
@@ -22,6 +23,9 @@
   const GLOBE = "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9M12 3C9.5 5.5 8.2 8.5 8.2 12s1.3 6.5 3.8 9";
   // the language goes round: en, pl, ru, en
   const nextLang = $derived(LANGS[(LANGS.indexOf(app.lang) + 1) % LANGS.length] ?? "en");
+  // the open tab is as wide as the longest name, so switching never moves the row; measured in the language in use
+  let names = $state<number[]>([]);
+  const widest = $derived(Math.max(0, ...names));
   const icon = "grid size-10 place-items-center rounded-[10px] text-dim hover:text-ink";
 </script>
 
@@ -32,14 +36,17 @@
   </a>
 
   <div class="flex items-center gap-4 justify-self-end max-[560px]:contents">
-  <nav aria-label="Modes" class="flex gap-1 rounded-2xl border border-line bg-surface p-1 max-[560px]:order-last max-[560px]:col-span-full">
+  <nav aria-label="Modes" class="relative flex gap-1 rounded-2xl border border-line bg-surface p-1 max-[560px]:order-last max-[560px]:col-span-full">
     {#each TABS as t (t.id)}
       {@const on = app.screen === t.id}
       {@const color = app.theme === "light" ? t.light : t.color}
       <button
         type="button"
-        class="flex h-10 items-center gap-2 overflow-hidden rounded-xl {on ? 'px-4 pl-3.5 font-semibold' : 'w-11 justify-center text-dim hover:text-ink'}"
-        style:background={on ? `color-mix(in srgb, ${t.color} 18%, transparent)` : undefined}
+        class="flex h-10 items-center rounded-xl px-3 transition-[background-color,box-shadow,color] duration-200 ease-out {on
+          ? ''
+          : 'text-dim hover:text-ink'}"
+        style:background={on ? `color-mix(in srgb, ${t.color} 18%, transparent)` : "transparent"}
+        style:box-shadow={on ? `inset 0 0 0 1px color-mix(in srgb, ${color} 55%, #000)` : "inset 0 0 0 1px transparent"}
         style:color={on ? color : undefined}
         aria-current={on ? "page" : undefined}
         aria-label={T.nav[t.id]}
@@ -59,9 +66,22 @@
           class="flex-none"
           style:color={color}><path d={t.icon} /></svg
         >
-        {#if on}<span class="text-[15px] whitespace-nowrap">{T.nav[t.id]}</span>{/if}
+        <!-- the name opens on the tab you go to and closes on the one you leave: the row keeps its place -->
+        <span
+          class="grid overflow-hidden transition-[grid-template-columns,opacity] duration-200 ease-out {on
+            ? 'grid-cols-[minmax(0,1fr)] opacity-100'
+            : 'grid-cols-[minmax(0,0fr)] opacity-0'}"
+          aria-hidden="true"
+          ><span class="overflow-hidden pl-2 text-center text-[15px] font-semibold whitespace-nowrap" style:width={widest ? `${widest}px` : undefined}
+            >{T.nav[t.id]}</span
+          ></span
+        >
       </button>
     {/each}
+    <!-- every name once, unseen, to measure the widest -->
+    <span aria-hidden="true" class="invisible absolute flex text-[15px] font-semibold whitespace-nowrap">
+      {#each TABS as t, i (t.id)}<span class="pl-2" bind:offsetWidth={names[i]}>{T.nav[t.id]}</span>{/each}
+    </span>
   </nav>
 
   <div class="flex items-center gap-1 justify-self-end" data-guide="top">
@@ -75,10 +95,11 @@
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d={GLOBE} /></svg>
       {app.lang}
     </button>
-    {#if mode}
-      <button
+    <!-- Basics has no stats: the button keeps its place unseen, so nothing beside it moves -->
+    <button
         type="button"
-        class="{icon} {app.statsOpen ? 'bg-raised text-ink' : ''}"
+        class="{icon} {app.statsOpen ? 'bg-raised text-ink' : ''} {mode ? '' : 'invisible'}"
+        disabled={!mode}
         aria-label={T.nav.stats}
         aria-pressed={app.statsOpen}
         aria-keyshortcuts="`"
@@ -89,7 +110,6 @@
           ><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg
         >
       </button>
-    {/if}
     <button
       type="button"
       class={icon}

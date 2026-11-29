@@ -1,4 +1,19 @@
-# typeTrainer
+<p align="center">
+  <img src="web/public/favicon.svg" width="72" alt="">
+</p>
+
+<h1 align="center">typeTrainer</h1>
+
+<p align="center">
+  until only thought remains<br><br>
+  <a href="https://nadludyna.github.io/typeTrainer/"><b>Start typing</b></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/nadludyna/typeTrainer/actions/workflows/tests.yml"><img src="https://github.com/nadludyna/typeTrainer/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
+  <a href="https://github.com/nadludyna/typeTrainer/actions/workflows/pages.yml"><img src="https://github.com/nadludyna/typeTrainer/actions/workflows/pages.yml/badge.svg" alt="Deploy"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue" alt="License: GPL-3.0"></a>
+</p>
 
 An adaptive touch-typing trainer on real words. A first lesson, then three modes, each with its own loop:
 

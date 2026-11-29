@@ -38,8 +38,8 @@
 />
 
 <!-- in the places of the typing screen: the title and the way on where the text stands, the keyboard where it stands -->
-<section class="flex w-full flex-col gap-5">
-  <div class="flex h-[134px] flex-none flex-col justify-between">
+<section class="flex w-full flex-1 flex-col gap-7">
+  <div class="flex h-[140px] flex-none flex-col justify-between">
     <div class="flex items-baseline gap-4">
       <h2 class="text-[28px] leading-tight font-bold">{T.finish.title}</h2>
       <p class="font-mono text-sm text-sub">{T.finish.took(letters.length, days, app.learn?.history.count ?? 0)}</p>
@@ -61,15 +61,15 @@
     </div>
   </div>
 
-  {#if app.layout}
-    <div bind:this={board} class="relative max-md:hidden">
-      <Keyboard layout={app.layout} open={all} />
-      {#if app.hands}<HandsOnKeys {board} />{/if}
-    </div>
-  {/if}
-
   <span class="flex items-center gap-6 text-sm font-medium text-sub">
     <span class="flex items-center gap-1.5"><kbd class="kbd">enter</kbd>{T.finish.start}</span>
     <span class="flex items-center gap-1.5"><kbd class="kbd">esc</kbd>{T.finish.stay}</span>
   </span>
+
+  {#if app.layout}
+    <div bind:this={board} class="relative mt-auto max-md:hidden">
+      <Keyboard layout={app.layout} open={all} />
+      {#if app.hands}<HandsOnKeys {board} />{/if}
+    </div>
+  {/if}
 </section>

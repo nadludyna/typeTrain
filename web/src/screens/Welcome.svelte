@@ -86,7 +86,7 @@
 <svelte:window onkeydown={onKey} />
 
 <!-- the same places as a mode's screen: the line on top, the text, the line of the round, the keyboard -->
-<div class="flex h-16 w-full flex-none flex-col justify-between">
+<div class="flex h-[72px] w-full flex-none flex-col justify-between">
   <!-- how far through the lesson: a segment a step, each opens its step again -->
   <div class="flex items-center gap-4">
     <div class="flex flex-1 gap-1.5">
@@ -118,7 +118,7 @@
 </div>
 
 <section class="flex w-full flex-none flex-col gap-2.5" aria-label="Line to type">
-  <div class="flex h-[3.1em] items-start font-mono text-[28px] leading-[1.55]">
+  <div class="flex h-[3.1em] items-start font-mono text-[30px] leading-[1.55]">
     {#if finished}
       <!-- the way into Learn, or round again -->
       <div class="flex items-center gap-6 font-ui">
@@ -168,7 +168,7 @@
 
 <!-- the keyboard and the hand, the same through the whole lesson -->
 {#if app.layout}
-  <div bind:this={board} class="relative max-md:hidden">
+  <div bind:this={board} class="relative mt-auto max-md:hidden">
     <Keyboard layout={app.layout} {next} open={typed} />
     <HandsOnKeys {board} target={next} />
   </div>

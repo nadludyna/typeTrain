@@ -48,8 +48,8 @@
 />
 
 <!-- in the places of the typing screen: the letter where the text stands, the keyboard where it stands -->
-<div class="flex w-full flex-col gap-5" role="status" aria-label="{T.letter.newTitle}: {letter}">
-  <div class="flex h-[134px] flex-none items-center gap-7">
+<div class="flex w-full flex-1 flex-col gap-7" role="status" aria-label="{T.letter.newTitle}: {letter}">
+  <div class="flex h-[140px] flex-none items-center gap-7">
     <span
       class="relative grid size-[92px] flex-none place-items-center rounded-[18px] text-[46px] font-semibold text-[#f5f5f7] uppercase [text-shadow:0_2px_2px_rgb(0_0_0/.35)]"
       style:background="linear-gradient(180deg, color-mix(in srgb, {deep(color)} 92%, #fff), {deep(color)} 45%, color-mix(in srgb, {deep(color)} 90%, #000))"
@@ -66,13 +66,6 @@
     </div>
   </div>
 
-  {#if app.layout}
-    <div bind:this={board} class="relative max-md:hidden">
-      <Keyboard layout={app.layout} next={letter} {open} />
-      {#if app.hands}<HandsOnKeys {board} target={letter} />{/if}
-    </div>
-  {/if}
-
   <div class="flex items-center gap-6 text-sm font-medium text-sub">
     <span class="flex items-center gap-3">
       <span class="h-1 w-40 overflow-hidden rounded-full bg-track">
@@ -86,6 +79,13 @@
     <span class="flex items-center gap-1.5"><kbd class="kbd">any key</kbd>{T.letter.start}</span>
     {#if !held}<span class="flex items-center gap-1.5"><kbd class="kbd">esc</kbd>{T.letter.hold}</span>{/if}
   </div>
+
+  {#if app.layout}
+    <div bind:this={board} class="relative mt-auto max-md:hidden">
+      <Keyboard layout={app.layout} next={letter} {open} />
+      {#if app.hands}<HandsOnKeys {board} target={letter} />{/if}
+    </div>
+  {/if}
 </div>
 
 <style>

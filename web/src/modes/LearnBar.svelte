@@ -3,7 +3,7 @@
   // mark where the next letter opens; beside it every letter by keyboard row,
   // the way typing courses name them, as one strip coloured the way the
   // keyboard is: open ones in their finger's colour, the newest ringed, the
-  // next one dashed.
+  // next one dashed. Each row is its own card.
   import { deep, fingerColor } from "../core/keys";
   import { app } from "../core/state.svelte";
   import { T } from "../core/texts";
@@ -62,7 +62,7 @@
     <Gauge letter={newest.char} value={level} mark={stats.mastery} color={fingerColor(newest.char)} />
     <div
       bind:this={strip}
-      class="relative flex flex-1 items-end justify-between gap-4 rounded-xl bg-surface will-change-transform px-4 pt-2 pb-2.5 shadow-[inset_0_0_0_1px_var(--line)] max-md:flex-wrap"
+      class="relative flex flex-1 justify-between gap-1.5 will-change-transform max-md:flex-wrap"
     >
       <!-- one ring that moves to the letter just typed and fades: green right, red wrong -->
       <span
@@ -70,9 +70,8 @@
         aria-hidden="true"
         class="pointer-events-none absolute top-0 left-0 size-8 rounded-[9px] border-[3px] opacity-0 will-change-[transform,opacity]"
       ></span>
-      {#each rows as r, ri (r.label)}
-        {#if ri > 0}<span class="mb-0.5 h-[26px] w-px self-end bg-line max-md:hidden"></span>{/if}
-        <div class="flex flex-col gap-1.5">
+      {#each rows as r (r.label)}
+        <div class="flex flex-col gap-1.5 rounded-xl bg-surface px-2.5 pt-2 pb-2.5 shadow-[inset_0_0_0_1px_var(--line)]">
           <span class="caption text-[11px] whitespace-nowrap text-dim">{r.label}</span>
           <div class="flex gap-[3px]">
             {#each r.letters as c (c)}

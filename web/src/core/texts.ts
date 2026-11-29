@@ -183,6 +183,7 @@ const en = {
     skip: "Skip to Learn",
     start: "Start Learn",
     next: "next step",
+    back: "step back",
     finish: "finish",
     again: "Go through again",
   },

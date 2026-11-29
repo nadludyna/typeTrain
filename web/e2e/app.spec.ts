@@ -49,27 +49,35 @@ async function spinTo(page: Page, name: string, value: string) {
   await expect(picker).toHaveAttribute("aria-valuetext", value);
 }
 
-test("Basics repeats a step as long as you like, Enter goes on, and it ends in Learn", async ({ page }) => {
+test("Basics: five lines a step, then the next opens by itself; arrows go back and on; it ends in Learn", async ({
+  page,
+}) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Find home" })).toBeVisible();
+  const step = (name: string) => expect(page.getByRole("heading", { name })).toBeVisible();
+  await step("Find home");
   await page.keyboard.press("j"); // wrong: F comes first
-  await expect(page.getByRole("heading", { name: "Find home" })).toBeVisible();
+  await step("Find home");
   const shown = page.locator("main p[aria-label]");
-  const lines = ["fj", "asdf jkl;", "fjf jfj dkd kdk sls lsl", "ded kik frf juj", "sad lad fed led all fall sale deal"];
-  for (const [i, line] of lines.entries()) {
-    await expect(shown).toHaveAttribute("aria-label", line);
+  await expect(shown).toHaveAttribute("aria-label", "fj");
+  // five lines of the same keys, each a fresh one, then the second step
+  for (let n = 0; n < 5; n++) {
+    const line = (await shown.getAttribute("aria-label")) ?? "";
+    expect(line).toMatch(/^[fj ]+$/);
     for (const ch of line) await page.keyboard.press(ch === " " ? "Space" : ch);
-    if (i === 0) {
-      // the step stays, with a fresh line of the same keys
-      await expect(shown).not.toHaveAttribute("aria-label", line);
-      await expect(page.getByRole("heading", { name: "Find home" })).toBeVisible();
-      await expect(shown).toHaveAttribute("aria-label", /^[fj ]+$/);
-    }
-    await page.keyboard.press("Enter");
+    if (n < 4) await expect(shown).not.toHaveAttribute("aria-label", line);
   }
-  await expect(page.getByRole("heading", { name: "You typed your first words" })).toBeVisible();
+  await step("Rest every finger");
+  await expect(shown).toHaveAttribute("aria-label", "asdf jkl;");
+  await page.keyboard.press("ArrowLeft");
+  await step("Find home");
+  await page.keyboard.press("ArrowRight");
+  await step("Rest every finger");
+  await page.getByRole("button", { name: "Your first words" }).click();
+  await expect(shown).toHaveAttribute("aria-label", "sad lad fed led all fall sale deal");
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("heading", { name: "Have you learned touch typing before?" })).toBeVisible();
+  await step("You typed your first words");
+  await page.keyboard.press("Enter");
+  await step("Have you learned touch typing before?");
   await page.keyboard.press("3"); // Yes
   await expect(page.locator("[data-text]")).toBeVisible();
   const stats = await page.request.get("/api/learn/stats").then((r) => r.json());

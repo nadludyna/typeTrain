@@ -3,11 +3,12 @@
   // keyboard and the hand stay put; only the instruction and the line to type
   // change, and each step stands on the one before: find home (F and J), rest
   // every finger, keep a rhythm on the home row, reach up and come back, type
-  // the first words. Nobody hurries you: a finished line shows a tick and a
-  // fresh one of the same step follows, as long as you like; Enter goes on to
-  // the next step, and any step can be opened again from the bar. The keys
-  // typed so far keep their finger's colour, so the board fills up as you go.
-  // Nothing here goes into the stats.
+  // the first words. A step is five lines: each finished line shows a tick
+  // and fills a dot, and after the fifth the next step opens by itself. The
+  // arrow keys (or the buttons under the line) go a step back or on, and the
+  // numbered bar opens any step again, so you can stay on one as long as you
+  // like. The keys typed so far keep their finger's colour, so the board
+  // fills up as you go. Nothing here goes into the stats.
   import { FIRST, line as freshLine, STEPS } from "../core/basics";
   import { deep, fingerColor } from "../core/keys";
   import { app, keep } from "../core/state.svelte";
@@ -16,12 +17,14 @@
   import HandsOnKeys from "../ui/HandsOnKeys.svelte";
 
   const PAUSE = 700; // ms the tick shows before the next line
+  const REPS = 5; // lines a step, then the next step opens
 
   let stage = $state(0);
   let line = $state(FIRST[0] ?? "");
   let at = $state(0);
   let miss = $state(false);
   let ticked = $state(false);
+  let reps = $state(0); // lines typed through in this visit of the step
   let board = $state<HTMLElement>();
   let typed = $state(new Set<string>());
   let done = $state(new Set<number>()); // the steps with a line typed through
@@ -39,7 +42,8 @@
     ticked = false;
     miss = false;
     at = 0;
-    stage = step;
+    reps = 0;
+    stage = Math.max(0, step);
     if (step >= STEPS) return;
     line = opened.has(step) ? freshLine(step) : (FIRST[step] ?? "");
     opened.add(step);
@@ -53,10 +57,16 @@
 
   function onKey(e: KeyboardEvent) {
     if (app.settingsOpen) return;
-    if (e.key === "Enter") {
+    if (e.key === "Enter" || e.key === "ArrowRight") {
       e.preventDefault();
-      if (finished) start();
-      else go(stage + 1);
+      if (finished) {
+        if (e.key === "Enter") start();
+      } else go(stage + 1);
+      return;
+    }
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      if (stage > 0) go(stage - 1);
       return;
     }
     if (finished || e.key.length !== 1 || ticked) return;
@@ -72,10 +82,12 @@
       at++;
       return;
     }
-    // the line is done: a tick, then a fresh line of the same step
+    // the line is done: a tick, then a fresh line of the same step, or after the fifth the next step
     ticked = true;
+    reps++;
     done = new Set([...done, stage]);
     pending = setTimeout(() => {
+      if (reps >= REPS) return go(stage + 1);
       ticked = false;
       at = 0;
       line = freshLine(stage);
@@ -87,7 +99,7 @@
 
 <!-- the same places as a mode's screen: the line on top, the text, the line of the round, the keyboard -->
 <div class="flex h-[72px] w-full flex-none flex-col justify-between">
-  <!-- how far through the lesson: a segment a step, each opens its step again -->
+  <!-- how far through the lesson: a numbered tab a step, each opens its step again -->
   <div class="flex items-center gap-4">
     <div class="flex flex-1 gap-1.5">
       {#each FIRST as _, i (i)}
@@ -95,11 +107,13 @@
           type="button"
           aria-label={T.welcome.title[i]}
           aria-current={i === stage ? "step" : undefined}
-          class="group h-3 flex-1 py-[3px]"
-          onclick={() => go(i)}
-          ><span
-            class="block h-full rounded-full transition-colors group-hover:opacity-80 {i === stage ? 'bg-accent' : done.has(i) ? 'bg-good' : 'bg-track'}"
-          ></span></button
+          title={T.welcome.title[i]}
+          class="h-6 flex-1 rounded-md font-mono text-xs font-semibold transition-colors {i === stage
+            ? 'bg-accent text-on-accent'
+            : done.has(i)
+              ? 'bg-good/25 text-good hover:bg-good/35'
+              : 'bg-track text-dim hover:bg-raised hover:text-ink'}"
+          onclick={() => go(i)}>{i + 1}</button
         >
       {/each}
     </div>
@@ -155,12 +169,32 @@
       style:scale="{finished ? 1 : ticked ? 1 : at / Math.max(1, line.length)} 1"
     ></div>
   </div>
-  <div class="flex h-6 items-baseline justify-end font-mono text-sm text-dim">
+  <div class="flex h-7 items-center justify-between text-[13px] text-dim">
     {#if finished}
-      <span><b class="text-ink">enter</b> {T.welcome.start}</span>
+      <span></span>
+      <span class="flex items-center gap-1.5"><kbd class="kbd">enter</kbd>{T.welcome.start}</span>
     {:else}
-      <button type="button" class="hover:text-ink" onclick={() => go(stage + 1)}
-        ><b class="text-ink">enter</b> {stage + 1 < STEPS ? T.welcome.next : T.welcome.finish}</button
+      <button
+        type="button"
+        class="flex h-7 items-center gap-1.5 rounded-lg px-2 hover:text-ink {stage > 0 ? '' : 'invisible'}"
+        onclick={(e) => {
+          go(stage - 1);
+          e.currentTarget.blur();
+        }}><kbd class="kbd">←</kbd>{T.welcome.back}</button
+      >
+      <!-- the lines of this step: a dot fills for each one typed through -->
+      <span class="flex gap-1.5" role="img" aria-label="{reps} / {REPS}">
+        {#each { length: REPS } as _, i (i)}
+          <span class="size-2.5 rounded-full transition-colors {i < reps ? 'bg-good' : 'bg-track'}"></span>
+        {/each}
+      </span>
+      <button
+        type="button"
+        class="flex h-7 items-center gap-1.5 rounded-lg px-2 hover:text-ink"
+        onclick={(e) => {
+          go(stage + 1);
+          e.currentTarget.blur();
+        }}>{stage + 1 < STEPS ? T.welcome.next : T.welcome.finish}<kbd class="kbd">→</kbd></button
       >
     {/if}
   </div>

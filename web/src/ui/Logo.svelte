@@ -4,15 +4,13 @@
 
 <script lang="ts">
   // The logo: the key mark, the name, and under it the site's idea in the
-  // typing text's font, typeTrain until just thoughts remain. The idea fades
-  // word by word as the keys stop mattering; "thoughts" stays bright and the
-  // last word dissolves into the page. The intro types it: name and idea show
+  // typing text's font, typeTrain until just thoughts remain. The words are
+  // quiet and "thoughts" is bright. The intro types it: name and idea show
   // their first letters only, the rest keeps its room so nothing moves.
   import { T } from "../core/texts.svelte";
 
   const SPLIT = 4; // "type", then "Train" in the accent
-  // how much of the ink each word of the idea keeps; the last one fades out along itself
-  const FADE = [42, 26, 100];
+  const SHADE = [42, 26, 100, 42]; // how much of the ink each word of the idea keeps
   let { name = NAME.length, idea = Infinity }: { name?: number; idea?: number } = $props();
 
   // the idea's words, each with where its letters start, so the intro types across them
@@ -36,21 +34,8 @@
     >{#each NAME as ch, i (i)}<span class="{i >= SPLIT ? 'text-accent-text' : ''} {i < name ? '' : 'opacity-0'}">{ch}</span>{/each}</span
   >
   <span class="font-mono text-xs leading-none tracking-[0.02em] whitespace-nowrap [@media(max-height:620px)]:hidden"
-    >{#each words as { w, at }, wi (wi)}{#if wi > 0}{" "}{/if}<span
-        class={wi === words.length - 1 && at + w.length <= idea ? "fade-out" : ""}
-        style:color="color-mix(in srgb, var(--ink) {FADE[wi] ?? 32}%, transparent)"
+    >{#each words as { w, at }, wi (wi)}{#if wi > 0}{" "}{/if}<span style:color="color-mix(in srgb, var(--ink) {SHADE[wi] ?? 42}%, transparent)"
         >{#each w as ch, i (i)}<span class={at + i < idea ? "" : "opacity-0"}>{ch}</span>{/each}</span
       >{/each}</span
   >
 </span>
-
-<style>
-  /* the last word of the idea runs out into the page, once it is typed (the clip would show letters not typed yet) */
-  .fade-out {
-    background: linear-gradient(90deg, color-mix(in srgb, var(--ink) 32%, transparent), transparent);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent !important;
-    padding-right: 2px;
-  }
-</style>

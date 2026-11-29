@@ -82,7 +82,6 @@ function build(lang: Lang) {
         clean: s("kind.tip.clean"),
         sprint: s("kind.tip.sprint"),
       } as Record<string, string>,
-      noWeak: s("kind.noWeak"),
     },
     words: (n: number) => (n >= 1000 ? `${n / 1000}k` : `${n}`),
     level: { label: s("level.label") },

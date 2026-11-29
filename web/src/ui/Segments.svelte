@@ -5,7 +5,6 @@
     value: T;
     label: string;
     tip?: string;
-    disabled?: boolean;
   }
   let {
     label,
@@ -22,7 +21,7 @@
     {@const on = o.value === value}
     <button
       type="button"
-      class="h-[30px] rounded-lg text-sm font-semibold whitespace-nowrap transition-[background-color,color,box-shadow] duration-150 disabled:opacity-40 {mono ? 'px-1.5 font-mono text-[13px]' : 'px-2'} {on
+      class="h-[30px] rounded-lg text-sm font-semibold whitespace-nowrap transition-[background-color,color,box-shadow] duration-150 {mono ? 'px-1.5 font-mono text-[13px]' : 'px-2'} {on
         ? ''
         : 'text-sub hover:text-ink'}"
       style:background={on ? `color-mix(in srgb, ${color} 14%, transparent)` : undefined}
@@ -30,7 +29,6 @@
       style:box-shadow={on ? `inset 0 0 0 1px color-mix(in srgb, ${color} 34%, transparent)` : undefined}
       aria-pressed={on}
       title={o.tip}
-      disabled={o.disabled}
       onclick={() => pick(o.value)}>{o.label}</button
     >
   {/each}

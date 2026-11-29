@@ -13,7 +13,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { type Browser, chromium } from "@playwright/test";
-import { returning } from "./seed";
+import { returning } from "./seed.ts";
 
 const args: Record<string, string> = Object.fromEntries(
   process.argv

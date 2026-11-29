@@ -2,7 +2,7 @@
 // new browser, so a new guest with no rounds.
 
 import { expect, type Page, test } from "@playwright/test";
-import { returning } from "./seed";
+import { returning } from "./seed.ts";
 
 // Every test here starts after the intro and the guide (first-visit.spec.ts has those).
 test.beforeEach(({ page }) => returning(page));

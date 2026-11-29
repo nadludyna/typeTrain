@@ -98,7 +98,14 @@
         style:filter="drop-shadow(0 6px 8px rgb(0 0 0/.55)) drop-shadow(0 1px 1px rgb(0 0 0/.4))"
       >
         {#each PATHS as d, i (i)}
-          <path {d} fill={COLOR[hand?.right ? 7 - i : i]} opacity={hand?.finger === i ? 0.92 : 0.45} />
+          <!-- an edge in the board's own dark, so a finger never melts into a key of its colour -->
+          <path
+            {d}
+            fill={COLOR[hand?.right ? 7 - i : i]}
+            opacity={hand?.finger === i ? 0.92 : 0.45}
+            stroke={dark ? "#0e0e10" : "#ffffff"}
+            stroke-width="1.8"
+          />
         {/each}
         <path transform="translate(0 6) rotate(48 71 66)" d={THUMB} fill={hand?.finger === 4 ? "#e9e9ee" : skin} />
         <path transform="translate(0 6)" d={PALM} fill={dark ? "#242429" : "#cfcdc5"} />

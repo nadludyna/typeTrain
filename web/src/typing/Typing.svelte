@@ -395,7 +395,7 @@
         >{/each}
       <span
         aria-hidden="true"
-        class="absolute top-0 left-0 w-[3px] rounded-sm bg-accent transition-[translate] duration-[70ms] ease-out will-change-transform {started
+        class="absolute top-0 left-0 w-[3px] rounded-sm bg-accent will-change-transform {started
           ? ''
           : 'animate-pulse'}"
         style:height="{caret.h}px"

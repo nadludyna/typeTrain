@@ -100,11 +100,11 @@
         <g
           style:transform={f.move}
           style:fill={COLOR[f.f]}
-          style:opacity={active < 0 || f.on ? 1 : 0.5}
+          style:opacity={active < 0 || f.on ? 0.9 : 0.42}
           class="transition-[transform,opacity] duration-200 ease-out"><path transform="translate(0 6) {f.rot}" d={f.path} /></g
         >
       {/each}
-      <path transform="translate(0 6) rotate(48 71 66)" d={THUMB} fill={target === " " ? "#a3abb5" : skin} />
+      <path transform="translate(0 6) rotate(48 71 66)" d={THUMB} fill={target === " " ? "#e9e9ee" : skin} />
       <path transform="translate(0 6)" d={PALM} fill={dark ? "#242429" : "#cfcdc5"} />
     </svg>
   {/each}

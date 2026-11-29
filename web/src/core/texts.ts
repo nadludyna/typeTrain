@@ -170,43 +170,44 @@ export const T = {
     importFail: "Couldn't load this file. Use one made with Export.",
   },
   welcome: {
-    steps: ["Touch typing", "Home row", "Finger tour", "Back home", "Blind", "Start"],
+    steps: ["Touch typing", "Home row", "Finger zones", "Reach and return", "Blind", "Start"],
     s1: {
       title: "Type without looking",
-      text: "Each finger has its own keys, so your eyes can stay on the text.",
-      text2: "text",
-      keys: "keys",
-      posture: "Sit up, let your wrists float above the desk, and keep your eyes on the screen.",
+      text: "Every key belongs to one finger. Keep your eyes here — your hands will learn the map.",
+      hint: "Find the bumps on F and J. Rest both thumbs on Space.",
     },
     s2: {
-      title: "This is home",
-      text: "Rest your fingers on the home row. Feel the bumps on F and J, then press each home key once.",
-      press: "Press",
+      title: "Anchor on home row",
+      text: "Rest your fingers on A S D F and J K L ; — thumbs on Space. Press each key once to lock in.",
     },
     s3: {
-      title: "Finger tour",
-      text: "Each finger has a column of keys. Press each lit key with the finger that reaches for it.",
+      title: "Finger zones",
+      text: "Each finger covers a vertical lane. Reach up for the lit keys without moving your wrists.",
     },
     s4: {
-      title: "Back home",
-      text: "Reach for a key, then come straight back to the home row. Type the lines through.",
+      title: "Reach and return",
+      text: "Tap a key, snap back to the bumps. Keep a steady rhythm.",
     },
     s5: {
-      title: "Without looking",
-      text: "The keyboard is away. Press each letter by feel, from the home row.",
-      bumps: "your fingers find the bumps",
+      title: "Now without the map",
+      text: "Feel the bumps on F and J. Type each letter from memory.",
+      anchor: "F · J — your anchor",
       result: (n: number, all: number) =>
         n === all
-          ? "Every one by feel. Your hands know home."
+          ? "Every one from memory. Your hands know the map."
           : n >= all - 2
-            ? "Nearly all by feel. Learn will do the rest."
+            ? "Nearly all from memory. Learn will do the rest."
             : "It takes a while to feel. Learn starts slowly.",
     },
-    s6: { title: "Your fingers know their keys", text: (n: number) => `Learn starts you on these ${n} letters` },
+    s6: {
+      title: "Ready for real words",
+      text: (n: number) =>
+        `You'll start Learn with ${n} core letters — enough to build dozens of words. New keys unlock step by step as you master these.`,
+    },
     done: "done",
     start: "Start Learn",
+    nextStep: "Next",
     step: "step",
-    next: "next",
   },
   warn: {
     caps: "Caps Lock is on.",

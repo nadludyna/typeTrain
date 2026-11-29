@@ -1,10 +1,15 @@
 <script lang="ts">
   // Two flat hands seen from above, each finger in its colour once it is
   // shown; the finger to use now lifts along its own line. A soft shadow lays
-  // them over the page.
+  // them over the page. thumbs lights both thumbs: they press space.
   import { app } from "../core/state.svelte";
 
-  let { now = -1, done = 8, scale = 1 }: { now?: number; done?: number; scale?: number } = $props();
+  let {
+    now = -1,
+    done = 8,
+    scale = 1,
+    thumbs = false,
+  }: { now?: number; done?: number; scale?: number; thumbs?: boolean } = $props();
 
   const COLOR = ["#cd90e0", "#5db2f7", "#04c5b5", "#69c27e", "#e9c85e", "#e99355", "#ed86a4", "#a39ef9"];
   // finger shapes, pinky to index, and the thumb: [rotation, path]
@@ -54,7 +59,7 @@
           ><path transform="translate(0 6) {rot}" d={path} /></g
         >
       {/each}
-      <path transform="translate(0 6) rotate(48 71 66)" d={THUMB} fill={skin} />
+      <path transform="translate(0 6) rotate(48 71 66)" d={THUMB} fill={thumbs ? "#a3abb5" : skin} />
       <path transform="translate(0 6)" d={PALM} fill={dark ? "#242429" : "#cfcdc5"} />
     </svg>
   {/each}

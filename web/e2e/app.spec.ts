@@ -39,21 +39,18 @@ async function toLearn(page: Page) {
   await expect(page.locator("[data-text]")).toBeVisible();
 }
 
-test("Basics walks its six steps and the fingers, and Enter starts Learn with its question", async ({ page }) => {
+test("Basics walks its six steps, a task must be done before Enter goes on, and it ends in Learn", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Type without looking" })).toBeVisible();
-  await page.keyboard.press("ArrowRight");
-  await expect(page.getByRole("heading", { name: "This is home" })).toBeVisible();
   await page.keyboard.press("Enter");
-  await expect(page.getByText("left pinky", { exact: true })).toBeVisible();
-  for (const k of ["q", "a", "z"]) await page.keyboard.press(k);
-  await expect(page.getByText("left ring", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Anchor on home row" })).toBeVisible();
+  await page.keyboard.press("Enter"); // the task is not done: Enter stays
+  await expect(page.getByRole("heading", { name: "Anchor on home row" })).toBeVisible();
+  for (const k of ["a", "s", "d", "f", "Space", "j", "k", "l", ";"]) await page.keyboard.press(k);
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("heading", { name: "Back home" })).toBeVisible();
-  await page.keyboard.press("Enter");
-  await expect(page.getByRole("heading", { name: "Without looking" })).toBeVisible();
-  await page.keyboard.press("Enter");
-  await expect(page.getByRole("heading", { name: "Your fingers know their keys" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Finger zones" })).toBeVisible();
+  for (const k of ["ArrowRight", "ArrowRight", "ArrowRight"]) await page.keyboard.press(k);
+  await expect(page.getByRole("heading", { name: "Ready for real words" })).toBeVisible();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { name: "Have you learned touch typing before?" })).toBeVisible();
   await page.keyboard.press("3"); // Yes

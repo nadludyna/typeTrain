@@ -121,15 +121,23 @@ test("Reinforce: a word level is picked and a clean round ends at the third mist
   await page.goto("/");
   await page.getByRole("button", { name: "Reinforce" }).click();
   await spinTo(page, "Words", "500");
+  // each choice starts a new round: type only once the clean one at this level is on the page
+  const clean = page.waitForResponse((r) => {
+    const body = r.url().endsWith("/api/reinforce/portion") ? r.request().postDataJSON() : null;
+    return body?.start === true && body.kind === "clean" && body.level === 2;
+  });
   await page.getByRole("button", { name: "Clean" }).click();
+  const first: string = (await (await clean).json()).portions[0].words.join(" ");
+  await expect.poll(async () => (await untyped(page)).join("")).toMatch(new RegExp(`^${first}`));
   for (let i = 0; i < 3; i++) {
     const c = (await untyped(page))[0] ?? "";
     await page.keyboard.press(c === "x" ? "q" : "x");
     await page.waitForTimeout(DELAY);
   }
-  await expect.poll(() => counter(page)).toBe("0 / 30");
-  const stats = await page.request.get("/api/reinforce/stats").then((r) => r.json());
-  expect(stats.history.rounds[0]).toMatchObject({ kind: "clean", level: 2 });
+  // the third mistake ends the round and saves it
+  await expect
+    .poll(async () => (await page.request.get("/api/reinforce/stats").then((r) => r.json())).history.rounds[0])
+    .toMatchObject({ kind: "clean", level: 2 });
 });
 
 test("Freetype: a 10-word round ends on its result, and Enter goes on", async ({ page }) => {

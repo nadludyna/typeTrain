@@ -170,44 +170,18 @@ export const T = {
     importFail: "Couldn't load this file. Use one made with Export.",
   },
   welcome: {
-    steps: ["Touch typing", "Home row", "Finger zones", "Reach and return", "Blind", "Start"],
-    s1: {
-      title: "Type without looking",
-      text: "Every key belongs to one finger. Keep your eyes here — your hands will learn the map.",
-      hint: "Find the bumps on F and J. Rest both thumbs on Space.",
-    },
-    s2: {
-      title: "Anchor on home row",
-      text: "Rest your fingers on A S D F and J K L ; — thumbs on Space. Press each key once to lock in.",
-    },
-    s3: {
-      title: "Finger zones",
-      text: "Each finger covers a vertical lane. Reach up for the lit keys without moving your wrists.",
-    },
-    s4: {
-      title: "Reach and return",
-      text: "Tap a key, snap back to the bumps. Keep a steady rhythm.",
-    },
-    s5: {
-      title: "Now without the map",
-      text: "Feel the bumps on F and J. Type each letter from memory.",
-      anchor: "F · J — your anchor",
-      result: (n: number, all: number) =>
-        n === all
-          ? "Every one from memory. Your hands know the map."
-          : n >= all - 2
-            ? "Nearly all from memory. Learn will do the rest."
-            : "It takes a while to feel. Learn starts slowly.",
-    },
-    s6: {
-      title: "Ready for real words",
-      text: (n: number) =>
-        `You'll start Learn with ${n} core letters — enough to build dozens of words. New keys unlock step by step as you master these.`,
-    },
-    done: "done",
+    title: ["Find home", "Rest every finger", "Keep a rhythm", "Reach up, come back", "Your first words"],
+    text: [
+      "Your index fingers find F and J by their bumps — you never need to look. Press F, then J.",
+      "From F and J the other fingers fall into place on A S D and K L ;. Your thumb takes Space.",
+      "Stay on the home row and keep an even beat, one hand, then the other.",
+      "Each finger moves up its own lane and comes straight back home.",
+      "These are made of the letters Learn starts with. Type them without looking.",
+    ],
+    doneTitle: "You typed your first words",
+    doneText: (n: number) => `Learn starts with these ${n} letters and opens new ones as you get them right.`,
+    skip: "Skip to Learn",
     start: "Start Learn",
-    nextStep: "Next",
-    step: "step",
   },
   warn: {
     caps: "Caps Lock is on.",

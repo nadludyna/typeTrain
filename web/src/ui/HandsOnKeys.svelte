@@ -10,13 +10,26 @@
 
   const FINGERS = ["lp", "lr", "lm", "li", "ri", "rm", "rr", "rp"];
   const COLOR = ["#cd90e0", "#5db2f7", "#04c5b5", "#69c27e", "#e9c85e", "#e99355", "#ed86a4", "#a39ef9"];
-  // the left hand of Basics, pinky to index: rotation, outline, and where the tip is drawn
-  const SHAPES = [
-    { rot: "rotate(-8 21 47)", path: "M14.8 60L15.9 25.1A5.1 5.1 0 0 1 26.1 25.1L27.2 60Z", tip: [17.5, 26] },
-    { rot: "rotate(-3 35.5 41)", path: "M28.5 54L29.8 12.7A5.7 5.7 0 0 1 41.2 12.7L42.5 54Z", tip: [34.3, 13] },
-    { rot: "", path: "M43.2 51.5L44.6 7.9A5.9 5.9 0 0 1 56.4 7.9L57.8 51.5Z", tip: [50, 8] },
-    { rot: "rotate(4 65.5 41)", path: "M58.5 54L59.8 15.2A5.7 5.7 0 0 1 71.2 15.2L72.5 54Z", tip: [67.2, 15] },
+  // the left hand of Basics, pinky to index: where the round of each fingertip is drawn (turned as the finger is)
+  const SHAPES = [{ tip: [17.95, 31.3] }, { tip: [34, 18.7] }, { tip: [50, 13.9] }, { tip: [67.3, 21.3] }] as const;
+  // where each finger joins the palm (the drawing's own base, turned as the finger is), and its
+  // half width there and at the tip: a finger is drawn from here to its tip, so it stays on the hand
+  const BASES = [
+    { base: [22.8, 66], half: 6.2, r: 5.1 },
+    { base: [36.2, 60], half: 7, r: 5.7 },
+    { base: [50.5, 57.5], half: 7.3, r: 5.9 },
+    { base: [64.6, 60], half: 7, r: 5.7 },
   ] as const;
+  /** finger draws a finger from its base on the palm to its tip, narrowing to a round tip. */
+  function finger(i: number, tip: [number, number]) {
+    const b = BASES[i] ?? BASES[2];
+    const [bx, by] = b.base;
+    const a = Math.atan2(by - tip[1], bx - tip[0]);
+    const nx = -Math.sin(a);
+    const ny = Math.cos(a);
+    const p = (x: number, y: number) => `${f1(x)} ${f1(y)}`;
+    return `M${p(bx + nx * b.half, by + ny * b.half)}L${p(tip[0] + nx * b.r, tip[1] + ny * b.r)}A${f1(b.r)} ${f1(b.r)} 0 0 1 ${p(tip[0] - nx * b.r, tip[1] - ny * b.r)}L${p(bx - nx * b.half, by - ny * b.half)}Z`;
+  }
   const THUMB = "M63.5 82L64.8 45.1A6.1 6.1 0 0 1 77.2 45.1L78.5 82Z";
   const PALM =
     "M14.5 50C14.5 43 20 39.5 28 38.8C34 38.2 39.5 37.8 44.5 37.8C49.5 37.8 55 38.2 61 38.8C69 39.5 74.5 43 74.5 50C74.5 60 71 68 66 74L64 84H25L23 74C18 68 14.5 60 14.5 50Z";
@@ -69,15 +82,10 @@
       const fingers = SHAPES.map((shape, i) => {
         const f = hand ? 7 - i : i;
         const goal = f === active && target ? at(target) : undefined;
-        // at rest a finger stays as the hand is drawn, inside its outline; reaching, its tip goes onto the key
-        let dx = 0;
-        let dy = 0;
-        if (goal) {
-          const [gx, gy] = unit(goal);
-          dx = gx - shape.tip[0];
-          dy = gy - shape.tip[1];
-        }
-        return { f, path: shape.path, rot: shape.rot, move: `translate(${f1(dx)}px, ${f1(dy)}px)`, on: f === active };
+        // at rest the tip is where the hand is drawn; reaching, it goes onto the key and the finger
+        // stretches and turns from its base, never leaving the hand
+        const tip: [number, number] = goal ? unit(goal) : [shape.tip[0], shape.tip[1]];
+        return { f, path: finger(i, tip), on: f === active };
       });
       return [{ hand, left, top, width: 100 * s, height: 96 * s, fingers }];
     });
@@ -97,12 +105,13 @@
       style:filter="drop-shadow(0 6px 8px rgb(0 0 0/.55)) drop-shadow(0 1px 1px rgb(0 0 0/.4))"
     >
       {#each h.fingers as f (f.f)}
-        <g
-          style:transform={f.move}
-          style:fill={COLOR[f.f]}
-          style:opacity={active < 0 || f.on ? 0.9 : 0.42}
-          class="transition-[transform,opacity] duration-200 ease-out"><path transform="translate(0 6) {f.rot}" d={f.path} /></g
-        >
+        <path
+          d={f.path}
+          style:d={`path("${f.path}")`}
+          fill={COLOR[f.f]}
+          opacity={active < 0 || f.on ? 0.92 : 0.45}
+          class="transition-[d,opacity] duration-200 ease-out"
+        />
       {/each}
       <path transform="translate(0 6) rotate(48 71 66)" d={THUMB} fill={target === " " ? "#e9e9ee" : skin} />
       <path transform="translate(0 6)" d={PALM} fill={dark ? "#242429" : "#cfcdc5"} />

@@ -39,18 +39,17 @@ async function toLearn(page: Page) {
   await expect(page.locator("[data-text]")).toBeVisible();
 }
 
-test("Basics walks its six steps, a task must be done before Enter goes on, and it ends in Learn", async ({ page }) => {
+test("Basics flows line by line into Learn, and a wrong key holds the line", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Type without looking" })).toBeVisible();
-  await page.keyboard.press("Enter");
-  await expect(page.getByRole("heading", { name: "Anchor on home row" })).toBeVisible();
-  await page.keyboard.press("Enter"); // the task is not done: Enter stays
-  await expect(page.getByRole("heading", { name: "Anchor on home row" })).toBeVisible();
-  for (const k of ["a", "s", "d", "f", "Space", "j", "k", "l", ";"]) await page.keyboard.press(k);
-  await page.keyboard.press("Enter");
-  await expect(page.getByRole("heading", { name: "Finger zones" })).toBeVisible();
-  for (const k of ["ArrowRight", "ArrowRight", "ArrowRight"]) await page.keyboard.press(k);
-  await expect(page.getByRole("heading", { name: "Ready for real words" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Find home" })).toBeVisible();
+  await page.keyboard.press("j"); // wrong: F comes first
+  await expect(page.getByRole("heading", { name: "Find home" })).toBeVisible();
+  const lines = ["fj", "asdf jkl;", "fjf jfj dkd kdk sls lsl", "ded kik frf juj", "sad lad fed led all fall sale deal"];
+  for (const line of lines) {
+    for (const ch of line) await page.keyboard.press(ch === " " ? "Space" : ch);
+    await page.waitForTimeout(900); // the tick, then the next line
+  }
+  await expect(page.getByRole("heading", { name: "You typed your first words" })).toBeVisible();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { name: "Have you learned touch typing before?" })).toBeVisible();
   await page.keyboard.press("3"); // Yes

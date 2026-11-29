@@ -5,6 +5,7 @@
   // reduced motion the page only fades in.
   import { browserKey, layer, Rank } from "../core/route.svelte";
   import { onMount } from "svelte";
+  import { EASE } from "../core/motion";
   import { app } from "../core/state.svelte";
   import { T } from "../core/texts.svelte";
   import Logo, { NAME } from "../ui/Logo.svelte";
@@ -36,7 +37,7 @@
     name = NAME.length;
     idea = T.idea.length;
     app.shown = true;
-    cover?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: OPEN_MS, easing: "ease-out", fill: "forwards" }).finished.then(end, end);
+    cover?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: OPEN_MS, easing: EASE, fill: "forwards" }).finished.then(end, end);
   }
 
   const end = () => app.see("logo");
@@ -75,7 +76,7 @@
     await wait(HOLD_MS);
     if (ended) return;
     logo.style.transform = "";
-    fly = logo.animate([{ transform: middle }, { transform: "none" }], { duration: FLY_MS, easing: "cubic-bezier(0.65, 0, 0.35, 1)" });
+    fly = logo.animate([{ transform: middle }, { transform: "none" }], { duration: FLY_MS, easing: EASE });
     await fly.finished.catch(() => {});
     for (let i = 1; i <= T.idea.length && !ended; i++) {
       idea = i;

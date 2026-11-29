@@ -24,12 +24,15 @@
   --color-white: #ffffff;
   --color-transparent: transparent;
 
+  --ease-out: var(--ease); /* the one easing (DESIGN.md, Motion) */
+
   --font-*: initial;
   --font-mono: "Geist Mono", ui-monospace, monospace;
   --font-ui: "Space Grotesk", system-ui, sans-serif;
 }
 
 :root {
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1); /* the one easing (DESIGN.md, Motion); core/motion.ts for script */
   color-scheme: dark;
   --paper: #0e0e10;
   --surface: #18181b;
@@ -183,12 +186,12 @@
 
 /* The page coming in: after the intro, and on every later visit. */
 @utility rise {
-  animation: rise 420ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  animation: rise 420ms var(--ease) backwards;
 }
 
 /* What stands round the text while you type: it fades out (slowly, so the eye is not pulled) and comes back quickly. */
 @utility calm {
-  transition: opacity 200ms ease-out;
+  transition: opacity 200ms var(--ease);
   &.away {
     opacity: 0;
     transition-duration: 600ms;
@@ -197,7 +200,7 @@
 
 /* Something that pops up in place: a card, a dialog, a new letter. */
 @utility pop {
-  animation: pop 200ms cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards;
+  animation: pop 200ms var(--ease) backwards;
 }
 
 @keyframes pop {
@@ -209,7 +212,7 @@
 
 /* A value that changed in place (a picker's choice): it slides in from below. */
 @utility tick {
-  animation: tick 160ms ease-out backwards;
+  animation: tick 160ms var(--ease) backwards;
 }
 
 @keyframes tick {
@@ -221,7 +224,7 @@
 
 /* A screen coming in when you switch to it: short, so switching fast never feels held. */
 @utility enter {
-  animation: enter 200ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  animation: enter 200ms var(--ease) backwards;
 }
 
 @keyframes enter {

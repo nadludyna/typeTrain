@@ -6,6 +6,7 @@
 // simply made.
 
 import { flushSync } from "svelte";
+import { EASE } from "../core/motion";
 
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const KINDS = ["vt-circle", "vt-fade"];
@@ -39,7 +40,7 @@ export function swap(change: () => void, from?: HTMLElement) {
     .then(() =>
       root.animate(
         { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
-        { duration: 480, easing: "cubic-bezier(0.4, 0, 0.2, 1)", pseudoElement: "::view-transition-new(root)" },
+        { duration: 480, easing: EASE, pseudoElement: "::view-transition-new(root)" },
       ),
     )
     .catch(() => {}); // dropped for a newer change: nothing to draw

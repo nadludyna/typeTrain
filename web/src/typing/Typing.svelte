@@ -4,6 +4,7 @@
   // rules of a press are in core/round.ts.
   import { type Snippet, tick, untrack } from "svelte";
   import { fingerColor } from "../core/keys";
+  import { EASE } from "../core/motion";
   import { ApiError } from "../core/api";
   import { Mark, Round } from "../core/round";
   import { app } from "../core/state.svelte";
@@ -121,7 +122,7 @@
       if (id === generation) busy = false;
     }
     await tick();
-    textEl?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: "ease-out" }); // a new round fades in
+    textEl?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: EASE }); // a new round fades in
     place();
   }
 
@@ -156,7 +157,7 @@
           { translate: `${t.offsetLeft}px ${t.offsetTop}px`, opacity: 0.9 },
           { translate: `${t.offsetLeft}px ${t.offsetTop}px`, opacity: 0 },
         ],
-        { duration: 320, easing: "ease-out" },
+        { duration: 320, easing: EASE },
       );
     });
   }
@@ -307,7 +308,6 @@
   // opacity and a transform. A leaving keyboard is out of the flow at once, so the text moves
   // with it, and stays on the page until it has faded.
   const MOVE_MS = 240;
-  const EASE = "cubic-bezier(0.2, 0.7, 0.2, 1)";
   const kbShown = $derived(app.keyboard[source.mode]);
   let kbMounted = $state(untrack(() => app.keyboard[source.mode]));
   let section = $state<HTMLElement>();

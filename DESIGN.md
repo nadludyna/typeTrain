@@ -25,9 +25,26 @@ Every interface change is checked against this list before it is shown.
 
 ## Motion
 
-- Motion means something: something arrives, leaves, or the one key a screen waits for. Nothing blinks for decoration.
-- Opening and closing use the same motion, reversed.
-- With reduced motion set in the system, everything fades instead.
+- **Motion means something:** something arrives, leaves, or the one key a screen waits for. Nothing blinks for decoration.
+- **Only `transform` and `opacity` move**, never what lays the page out again. A view transition (the theme, the language) is drawn by the browser from pictures of the page, which counts as the same.
+- **Never per key.** While a round is typed nothing starts a motion on a key press: the caret, the hand and the lit key jump to their place. The flash over a typed letter is a box that is moved and faded, not a transition. A transition started per key costs a style recalculation per key.
+- **Fast switching never waits.** A screen, a card or a value comes in; the one it replaces goes at once. A motion asked again starts over instead of queuing.
+- **One easing:** `cubic-bezier(0.2, 0.7, 0.2, 1)`, quick out, soft landing. No bounce, no overshoot.
+- **How long:**
+
+  | what changes | how long |
+  |---|---|
+  | hover, press, a chosen option's tint | 150 ms |
+  | a value in place (a picker's choice), a toast | 160–180 ms |
+  | a screen, a card, a dialog, a Basics step, a mode tab | 200 ms |
+  | the keyboard shown or hidden, with the text gliding | 240 ms |
+  | a ring filling | 300–400 ms |
+  | the page around the text fading for focus / coming back | 600 ms / 200 ms |
+  | the page rising in, the theme's circle | 420–480 ms |
+  | the first visit's logo | about 3 s, any key ends it |
+
+- **What it looks like:** a screen or card rises 6 px and fades in; a dialog or a new letter's tile grows from 94 %; a value slides 5 px up; a toast drops 8 px; a leaving keyboard sinks 16 px and fades.
+- **Reduced motion:** with it set in the system nothing moves; every change is simply made.
 
 ## Words
 

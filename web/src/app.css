@@ -154,6 +154,13 @@
     background: var(--paper);
     color: var(--ink);
     font-family: var(--font-ui);
+    /* a trainer, not a document: a stray drag or ctrl+a must not paint the page blue */
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  input,
+  textarea {
+    user-select: text;
   }
   :focus-visible {
     outline: 2px solid var(--color-accent);

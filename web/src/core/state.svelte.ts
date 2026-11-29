@@ -42,15 +42,16 @@ class State {
   lang = $state<Lang>(storedLang());
   /** hands: the hands lie on the keyboard in every mode, the finger for the next key reaching to it */
   hands = $state<boolean>(kept("hands", true));
+  /** colors: the keyboard wears the fingers' colours and lights the next key; off, it is just there */
+  colors = $state<boolean>(kept("colors", true));
   /** goal: minutes to practise a day, 0 for none; goalDay: the day it was last reached */
   goal = $state<number>(kept("goal", 15));
   goalDay = $state<string>(kept("goalDay", ""));
   goalReached = $state(false);
   /** roundSeconds: the running round's time so far, so today's clock moves while you type */
   roundSeconds = $state(0);
-  /** liveLetters: this round's presses of each letter, [right, all]; lastPress: the last letter typed */
+  /** liveLetters: this round's presses of each letter, [right, all] */
   liveLetters = $state<Record<string, [number, number]>>({});
-  lastPress = $state<{ ch: string; ok: boolean; n: number } | null>(null);
 
   setTheme(theme: Theme) {
     this.theme = theme;
@@ -68,6 +69,11 @@ class State {
   toggleKeyboard(mode: Mode) {
     this.keyboard[mode] = !this.keyboard[mode];
     keep("keyboard", this.keyboard);
+  }
+
+  toggleColors() {
+    this.colors = !this.colors;
+    keep("colors", this.colors);
   }
 
   toggleHands() {

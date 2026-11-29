@@ -2,7 +2,8 @@
   // The typing screen every mode shares: the text, the caret, the live
   // numbers and the keyboard. Its words come from a Source (modes/); the
   // rules of a press are in core/round.ts.
-  import { tick, untrack } from "svelte";
+  import { type Snippet, tick, untrack } from "svelte";
+  import { fingerColor } from "../core/keys";
   import { ApiError } from "../core/api";
   import { Mark, Round } from "../core/round";
   import { app } from "../core/state.svelte";
@@ -16,11 +17,23 @@
     source,
     open = null,
     waiting = "",
+    focus = "",
     after,
-  }: { source: Source; open?: Set<string> | null; waiting?: string; after: (a: After) => Promise<void> } = $props();
+    lead,
+  }: {
+    source: Source;
+    open?: Set<string> | null;
+    waiting?: string;
+    /** focus: a letter the text marks wherever it comes (Learn's newest) */
+    focus?: string;
+    after: (a: After) => Promise<void>;
+    /** lead: what stands before the live numbers (Learn's ring) */
+    lead?: Snippet;
+  } = $props();
 
-  const LINES = 2;
-  const AHEAD = 12; // words shown past the one being typed, one at a time
+  // lines shown: two over the keyboard, three when the text has the room to itself
+  const lines = $derived(app.keyboard[source.mode] ? 2 : 3);
+  const AHEAD = 6; // words shown past the one being typed, one at a time, for each line shown
   const IDLE_MS = 10_000;
 
   let round: Round;
@@ -47,7 +60,7 @@
   let metrics: { lineH: number; fs: number } | null = null;
 
   const length = $derived(source.length());
-  const shownUpTo = $derived(source.oneAtATime ? typed + AHEAD : Number.POSITIVE_INFINITY);
+  const shownUpTo = $derived(source.oneAtATime ? typed + AHEAD * lines : Number.POSITIVE_INFINITY);
   const next = $derived(chars[pos] ?? "");
   const progress = $derived(
     length.kind === "words" ? Math.min(1, typed / length.n) : started ? 1 - left / length.n : 0,
@@ -125,9 +138,27 @@
       const line = Math.round(s.offsetTop / lineH);
       // a letter's box runs from the font's ascent to its descent; the caret
       // stands on the letters instead: from just over the capitals to just under the baseline
-      caret = { x: s.offsetLeft + (end ? s.offsetWidth : 0), y: s.offsetTop + fs * 0.24, h: fs * 0.87, scroll: Math.max(0, line - (LINES - 2)) * lineH };
+      caret = { x: s.offsetLeft + (end ? s.offsetWidth : 0), y: s.offsetTop + fs * 0.24, h: fs * 0.87, scroll: Math.max(0, line - (lines - 2)) * lineH };
+      // the letter just typed flashes where it stands: green right, red wrong; one of two boxes moves and fades
+      const h = hit;
+      hit = null;
+      const t = h && spans[h.i];
+      const ring = h?.ok ? good : bad;
+      if (!t || !ring) return;
+      ring.style.width = `${t.offsetWidth}px`;
+      ring.style.height = `${lineH}px`;
+      ring.animate(
+        [
+          { translate: `${t.offsetLeft}px ${t.offsetTop}px`, opacity: 0.9 },
+          { translate: `${t.offsetLeft}px ${t.offsetTop}px`, opacity: 0 },
+        ],
+        { duration: 320, easing: "ease-out" },
+      );
     });
   }
+  let good = $state<HTMLElement>();
+  let bad = $state<HTMLElement>();
+  let hit: { i: number; ok: boolean } | null = null;
 
   function press(ch: string, now: number) {
     if (busy || round.done) return;
@@ -148,7 +179,7 @@
       const ok = marks[at] === Mark.Right;
       const [right = 0, all = 0] = app.liveLetters[want] ?? [];
       app.liveLetters[want] = [right + (ok ? 1 : 0), all + 1]; // only what reads this letter redraws
-      app.lastPress = { ch: want, ok, n: (app.lastPress?.n ?? 0) + 1 };
+      hit = { i: at, ok };
     }
     if (out.portionDone >= 0) more(out.portionDone);
     if (out.roundDone || (source.maxMistakes && round.mistakes >= source.maxMistakes)) finish();
@@ -289,6 +320,7 @@
       if (!el || stoodAt < 0) return; // the first drawing: nothing moves
       const dy = stoodAt - el.offsetTop;
       if (Math.abs(dy) > 1) el.animate([{ translate: `0 ${dy}px` }, { translate: "0 0" }], { duration: MOVE_MS, easing: EASE });
+      place(); // the text shows more lines without the keyboard: the caret's line scrolls again
       const k = kbEl;
       if (!k) return;
       kbAnim?.cancel();
@@ -324,7 +356,7 @@
       case Mark.Skipped:
         return "text-muted underline decoration-bad decoration-2 underline-offset-4";
       default:
-        return "text-muted";
+        return chars[i] === focus ? "text-muted focus" : "text-muted";
     }
   }
 </script>
@@ -333,11 +365,13 @@
 <!-- The text on the page, no box round it, in the keyboard's column: the
      words are what the eye is for. Under it a thin line for the round and
      the live numbers. -->
-<section bind:this={section} class="flex w-full flex-col gap-2.5 {kbShown ? '' : 'my-auto'}" aria-label="Text to type" aria-busy={busy}>
+{#if !kbShown}<div class="flex-[2]"></div>{/if}
+<section bind:this={section} class="flex w-full flex-col gap-2.5" aria-label="Text to type" aria-busy={busy}>
   <div
     bind:this={box}
     class="relative overflow-hidden font-mono text-[30px] leading-[1.55] tracking-[0.01em] will-change-transform [contain:layout_paint] max-md:text-[24px]"
-    style:height="{LINES * 1.55}em"
+    style:height="{lines * 1.55}em"
+    style:--focus={focus ? fingerColor(focus) : undefined}
   >
     <div class="relative transition-transform duration-150" style:translate="0 {-caret.scroll}px" data-text>
       {#each chars as ch, i (i)}{#if extras[i]?.length}<span class="text-bad bg-bad-soft">{extras[i]?.join("")}</span
@@ -354,6 +388,8 @@
         style:height="{caret.h}px"
         style:translate="{caret.x - 1.5}px {caret.y}px"
       ></span>
+      <span bind:this={good} aria-hidden="true" class="flash bg-good/30 shadow-[0_0_12px_rgb(105_194_126/.5)]"></span>
+      <span bind:this={bad} aria-hidden="true" class="flash bg-bad/30 shadow-[0_0_12px_rgb(242_136_133/.5)]"></span>
     </div>
     {#if paused}
       <div class="absolute inset-0 flex items-center justify-center bg-paper/85 font-ui text-base text-sub">
@@ -366,10 +402,13 @@
     <!-- scaled, not widened: the bar moves on the compositor, nothing else is painted again -->
     <div class="h-[3px] origin-left rounded-full bg-accent transition-[scale] duration-300" style:scale="{progress} 1"></div>
   </div>
-  <div class="flex items-baseline justify-between font-mono text-sm text-dim" aria-live="off">
-    <span class="flex gap-5 tabular-nums transition-opacity {started ? 'opacity-100' : 'opacity-0'}">
+  <div class="flex items-center justify-between font-mono text-sm text-dim" aria-live="off">
+    <span class="flex items-center gap-5">
+    {@render lead?.()}
+    <span class="flex items-baseline gap-5 tabular-nums transition-opacity {started ? 'opacity-100' : 'opacity-0'}">
       <span><b class="text-base font-semibold text-ink">{live.wpm}</b> {T.live.wpm}</span>
       <span><b class="text-base font-semibold text-ink">{live.acc}%</b> {T.live.acc}</span>
+    </span>
     </span>
     <span class="tabular-nums">
       {#if length.kind === "time"}{started ? left : length.n} s{:else}{typed} / {length.n}{/if}
@@ -377,6 +416,24 @@
   </div>
 </section>
 
+{#if !kbShown}<div class="flex-[3]"></div>{/if}
 {#if kbMounted}<div bind:this={kbEl} class={kbShown ? "mt-auto" : "pointer-events-none absolute inset-x-0 bottom-0"}>
     <Board {next} {open} {waiting} />
   </div>{/if}
+
+<style>
+  /* the letter in focus, wherever it comes: a line in its finger's colour */
+  .focus {
+    box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--focus) 60%, transparent);
+  }
+  /* the box that flashes over a letter just typed */
+  .flash {
+    position: absolute;
+    top: 0;
+    left: 0;
+    border-radius: 5px;
+    opacity: 0;
+    pointer-events: none;
+    will-change: translate, opacity;
+  }
+</style>

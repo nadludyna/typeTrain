@@ -9,7 +9,7 @@
   import FreetypeResult from "../modes/FreetypeResult.svelte";
   import GoalDone from "../modes/GoalDone.svelte";
   import { freetypeSource } from "../modes/freetype";
-  import LearnBar from "../modes/LearnBar.svelte";
+  import LearnRing from "../modes/LearnRing.svelte";
   import { learnSource } from "../modes/learn";
   import NewLetter from "../modes/NewLetter.svelte";
   import ReinforceBar from "../modes/ReinforceBar.svelte";
@@ -46,6 +46,8 @@
   }
 
   const waiting = $derived(mode === "learn" && app.learn ? (app.learn.letters[app.learn.unlocked]?.char ?? "") : "");
+  // Learn's newest letter: the text marks it wherever it comes
+  const focus = $derived(mode === "learn" && app.learn ? (app.learn.letters[app.learn.unlocked - 1]?.char ?? "") : "");
   const open = $derived(
     mode === "learn" && app.learn ? new Set(app.learn.letters.filter((l) => l.open).map((l) => l.char)) : null,
   );
@@ -54,9 +56,9 @@
 {#if mode === "learn" && !app.checkedIn && app.learn && app.learn.history.count === 0}
   <Checkin />
 {:else}
-  <!-- the mode's line: the same room on every screen, so the text under it never moves -->
+  <!-- the mode's line: the same room on every screen, so the text under it never moves (Learn's is empty: its ring is under the text) -->
   <div class="flex h-[72px] w-full flex-none items-center max-md:h-auto">
-    {#if mode === "learn"}<LearnBar />{:else if mode === "reinforce"}<ReinforceBar />{:else}<FreetypeBar />{/if}
+    {#if mode === "reinforce"}<ReinforceBar />{:else if mode === "freetype"}<FreetypeBar />{/if}
   </div>
 
   {#if app.goalReached && !card}
@@ -76,6 +78,8 @@
   {/if}
 
   <div class={card || app.goalReached ? "hidden" : "contents"}>
-    <Typing {source} {open} {waiting} {after} />
+    <Typing {source} {open} {waiting} {focus} {after}>
+      {#snippet lead()}{#if mode === "learn"}<LearnRing />{/if}{/snippet}
+    </Typing>
   </div>
 {/if}

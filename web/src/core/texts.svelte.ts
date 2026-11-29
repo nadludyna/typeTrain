@@ -76,7 +76,7 @@ const en = {
     skip: "Skip",
     done: "Done",
   },
-  keyboard: { hands: "Hand" },
+  keyboard: { hands: "Hand", colors: "Colours" },
   letter: {
     newTitle: "New letter",
     finger: (name: string) => name.toLowerCase(),

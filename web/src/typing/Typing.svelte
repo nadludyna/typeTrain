@@ -261,6 +261,16 @@
     untrack(() => load());
   });
 
+  // The footer's "New round" button does what Tab does.
+  let again = app.again;
+  $effect(() => {
+    if (app.again === again) return;
+    again = app.again;
+    untrack(() => {
+      if (!busy) load();
+    });
+  });
+
   $effect(() => {
     const onResize = () => {
       metrics = null; // the font size changes on a phone

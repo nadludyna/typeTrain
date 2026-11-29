@@ -33,6 +33,8 @@ class State {
   freetype = $state<FreetypeStats | null>(null);
   statsOpen = $state(false);
   settingsOpen = $state(false);
+  /** again: counts the asks for a new round from outside the typing screen */
+  again = $state(0);
 
   /** keyboard: shown in each mode, by default only in Learn. */
   keyboard = $state<Record<Mode, boolean>>(kept("keyboard", { learn: true, reinforce: false, freetype: false }));

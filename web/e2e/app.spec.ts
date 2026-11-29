@@ -104,6 +104,25 @@ test("Tab starts the round again", async ({ page }) => {
   await expect(page.locator("[data-text] > span[data-m='1']")).toHaveCount(0);
 });
 
+test("the footer's keys are buttons that do what the keys do", async ({ page }) => {
+  await toLearn(page);
+  const footer = page.getByRole("contentinfo");
+  const typed = page.locator("[data-text] > span[data-m='1']");
+  await page.keyboard.press((await untyped(page)).join("")[0] ?? "a");
+  await expect(typed).toHaveCount(1);
+  await footer.getByRole("button", { name: /New round/ }).click();
+  await expect(typed).toHaveCount(0);
+  // the button gave the focus back, so the next key types
+  await page.keyboard.press((await untyped(page)).join("")[0] ?? "a");
+  await expect(typed).toHaveCount(1);
+  await footer.getByRole("button", { name: /Stats/ }).click();
+  await expect(page.getByRole("region", { name: "Learn Stats" })).toBeVisible();
+  await footer.getByRole("button", { name: /Stats/ }).click();
+  await expect(page.getByRole("region", { name: "Learn Stats" })).toBeHidden();
+  await footer.getByRole("button", { name: /Settings/ }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+});
+
 test("the text shows two lines and the caret one line tall", async ({ page }) => {
   await toLearn(page);
   const { lines, caret, line } = await page.evaluate(() => {

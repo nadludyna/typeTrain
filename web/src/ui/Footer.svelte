@@ -33,15 +33,28 @@
     keep("goal", n);
   }
 
-  const hints = $derived(
+  // A key of the page as a button: a click does what the key does. The button
+  // lets go of the focus at once, so the next Space or Enter goes to the text.
+  interface Hint {
+    keys: string[];
+    label: string;
+    shortcut: string;
+    run: () => void;
+  }
+  const settings: Hint = { keys: ["esc"], label: T.nav.settings, shortcut: "Escape", run: () => (app.settingsOpen = true) };
+  const hints: Hint[] = $derived(
     mode
       ? [
-          { keys: ["tab"], label: T.footer.newRound },
-          { keys: ["esc"], label: T.nav.settings },
-          { keys: ["~"], label: T.nav.stats },
+          { keys: ["tab"], label: T.footer.newRound, shortcut: "Tab", run: () => app.again++ },
+          settings,
+          { keys: ["~"], label: T.nav.stats, shortcut: "`", run: () => (app.statsOpen = !app.statsOpen) },
         ]
-      : [{ keys: ["esc"], label: T.nav.settings }],
+      : [settings],
   );
+  const press = (run: () => void) => (e: MouseEvent) => {
+    run();
+    (e.currentTarget as HTMLElement).blur();
+  };
 </script>
 
 <footer class="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-6 px-8 py-3 [@media(max-height:620px)]:py-1.5 text-[13px] text-dim max-md:grid-cols-[1fr_auto] max-md:gap-4 max-md:px-4">
@@ -71,19 +84,18 @@
     <span class="flex items-center gap-1.5"><b class="font-mono font-semibold text-ink">{day.rounds}</b>{T.footer.rounds(day.rounds)}</span>
   </div>
 
-  <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 max-md:hidden">
+  <div class="flex flex-wrap items-center justify-center gap-x-2 gap-y-2 max-md:hidden">
     {#each hints as h, i (h.label)}
-      <span class="flex items-center gap-1.5 whitespace-nowrap {i > 0 ? 'max-lg:hidden' : ''}">
-        {#each h.keys as k (k)}<kbd class="kbd">{k}</kbd>{/each}
-        <span>{h.label}</span>
-      </span>
+      <button type="button" class="{toggle(false)} {i > 0 ? 'max-lg:hidden' : ''}" aria-keyshortcuts={h.shortcut} onclick={press(h.run)}>
+        {#each h.keys as k (k)}<kbd class="kbd">{k}</kbd>{/each}{h.label}
+      </button>
     {/each}
     {#if mode}
-      <button type="button" class="{toggle(app.keyboard[mode])} max-lg:hidden" aria-pressed={app.keyboard[mode]} aria-keyshortcuts="Alt+K" onclick={toggleKeyboard}>
+      <button type="button" class="{toggle(app.keyboard[mode])} max-lg:hidden" aria-pressed={app.keyboard[mode]} aria-keyshortcuts="Alt+K" onclick={press(toggleKeyboard)}>
         <kbd class="kbd">alt</kbd><kbd class="kbd">k</kbd>{T.footer.keyboard}
       </button>
       {#if app.keyboard[mode]}
-        <button type="button" class="{toggle(app.hands)} max-lg:hidden" aria-pressed={app.hands} onclick={toggleHands}>{T.footer.hands}</button>
+        <button type="button" class="{toggle(app.hands)} max-lg:hidden" aria-pressed={app.hands} onclick={press(toggleHands)}>{T.footer.hands}</button>
       {/if}
     {/if}
   </div>

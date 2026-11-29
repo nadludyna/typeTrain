@@ -98,7 +98,7 @@
 <svelte:window onkeydown={onKey} />
 
 <!-- the same places as a mode's screen: the line on top, the text, the line of the round, the keyboard -->
-<div class="flex h-[72px] w-full flex-none flex-col justify-between">
+<div class="flex h-[72px] w-full flex-none flex-col justify-between gap-2 max-md:h-auto">
   <!-- how far through the lesson: a numbered tab a step, each opens its step again -->
   <div class="flex items-center gap-4">
     <div class="flex flex-1 gap-1.5">

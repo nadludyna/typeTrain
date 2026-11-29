@@ -55,7 +55,7 @@
   <Checkin />
 {:else}
   <!-- the mode's line: the same room on every screen, so the text under it never moves -->
-  <div class="flex h-[72px] w-full flex-none items-center">
+  <div class="flex h-[72px] w-full flex-none items-center max-md:h-auto">
     {#if mode === "learn"}<LearnBar />{:else if mode === "reinforce"}<ReinforceBar />{:else}<FreetypeBar />{/if}
   </div>
 

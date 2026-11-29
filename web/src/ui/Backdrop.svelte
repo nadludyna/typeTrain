@@ -1,9 +1,11 @@
 <script lang="ts" module>
   // The page's quiet backdrop, for cosiness: small things strewn over the
-  // whole page, so the screen sits on a field rather than in a frame. Keys
-  // with letters lie only out at the sides; over the middle, where the text
-  // and the keyboard stand, there are only dots and sparks, at half strength,
-  // so nothing competes with the text. The header and the footer get the same
+  // whole page, so the screen sits on a field rather than in a frame. Strewn
+  // the way things fall, not laid out: thicker in a few patches, thin between
+  // them, keys of different sizes, a different number at each side, some
+  // over the window's edge. Keys with letters lie only out at the sides; over
+  // the middle, where the text and the keyboard stand, there are only dots
+  // and sparks, at half strength, so nothing competes with the text. The header and the footer get the same
   // small things in their empty stretches (between the name and the modes;
   // either side of the footer's keys), where no button or word stands at any
   // width. Thin lines in the accent, faint, laid out once from a fixed seed
@@ -46,24 +48,38 @@
     };
   }
 
+  const SEED = 1475; // a seed with a different number of keys at each side, one over each edge, none in a column
   const WIDE = 2.1; // how much wider than tall the field is, so spacing looks even
   const SIDE = 34; // how far from the middle (in % of the width) letter keys may lie
 
-  /** field strews things over the page (x, y in %), never two too close. */
-  function field(seed: number, count: number, gap: number) {
+  /** field strews things over the page (x, y in %): thick in a few patches, thin between them, never two too close. */
+  function field(seed: number, count: number) {
     const r = seeded(seed);
-    const out: Thing[] = [];
-    for (let tries = 0; out.length < count && tries < 5000; tries++) {
-      const x = 2 + r() * 96;
+    const patches = Array.from({ length: 5 }, () => ({ x: r() * 100, y: r() * 100, size: 14 + r() * 22 }));
+    // how thick the strewing is at a spot, from 0.15 between the patches to 1 in them
+    const thick = (x: number, y: number) =>
+      Math.min(1, 0.15 + patches.reduce((sum, p) => sum + Math.exp(-(((x - p.x) * WIDE) ** 2 + (y - p.y) ** 2) / p.size ** 2), 0));
+    const out: (Thing & { gap: number })[] = [];
+    for (let tries = 0; out.length < count && tries < 20000; tries++) {
+      const x = 0.5 + r() * 99; // at most half a key over the window's edge
       const y = 3 + r() * 94;
-      if (!out.every((o) => Math.hypot((o.x - x) * WIDE, o.y - y) > gap)) continue;
+      const t = thick(x, y);
+      if (r() > t) continue;
+      const gap = 6 + (1 - t) * 10;
+      if (!out.every((o) => Math.hypot((o.x - x) * WIDE, o.y - y) > Math.max(gap, o.gap))) continue;
       const side = Math.abs(x - 50) > SIDE;
-      out.push(
-        side
-          ? thing(r, x, y, [["key", 0.3], ["cap", 0.45], ["plus", 0.7], ["dot", 1]], 1)
-          : thing(r, x, y, [["plus", 0.4], ["dot", 1]], 0.5),
-      );
+      out.push({
+        gap,
+        ...(side
+          ? thing(r, x, y, [["key", 0.28], ["cap", 0.45], ["plus", 0.7], ["dot", 1]], 1)
+          : thing(r, x, y, [["plus", 0.4], ["dot", 1]], 0.5)),
+      });
     }
+    // no two keys with the same label
+    const labels = [...LABELS].sort(() => r() - 0.5);
+    out.filter((t) => t.kind === "key").forEach((t, i) => {
+      t.label = labels[i % labels.length] ?? "Q";
+    });
     return out;
   }
 
@@ -84,7 +100,7 @@
   // the empty stretches, the same at every width from 1200 px up (measured at 1280, 1366 and 1920)
   const TOP = band(11, [[25, 57, 9]], 74);
   const BOTTOM = band(19, [[26.5, 30.5, 1], [71, 93, 6]], 54);
-  const FIELD = field(913, 46, 12); // a seed whose keys are spread top to bottom at each side, never in a column
+  const FIELD = field(SEED, 50);
 </script>
 
 <script lang="ts">
@@ -94,13 +110,14 @@
 {#snippet item(b: Thing)}
   {#if b.kind === "key"}
     {@const w = b.label.length > 1 ? 44 + b.label.length * 4 : 36}
+    {@const z = 0.8 + (b.s - 1) * 0.4}
     <!-- a key seen from above: its body, and the top it is pressed on -->
     <svg
       class="absolute -translate-x-1/2 -translate-y-1/2 overflow-visible"
       style:left="{b.x.toFixed(2)}%"
       style:top="{b.y.toFixed(2)}%"
-      width={w}
-      height="36"
+      width={(w * z).toFixed(1)}
+      height={(36 * z).toFixed(1)}
       viewBox="0 0 {w} 36"
       fill="none"
       stroke="currentColor"

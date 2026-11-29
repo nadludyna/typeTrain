@@ -1,33 +1,49 @@
 <script lang="ts">
-  // Basics: one lesson that flows, a minute long, ending in Learn's first
-  // letters. The keyboard and the hands stay put; only the instruction and
-  // the line to type change, and each stage stands on the one before:
-  // find home (F and J), rest every finger, keep a rhythm on the home row,
-  // reach up and come back, type the first real words. A finished line shows
-  // a tick and the next one follows by itself. The keys typed so far keep
-  // their finger's colour, so the board fills up as you go. Nothing here goes
-  // into the stats.
+  // Basics: one lesson in steps, ending in Learn's first letters. The
+  // keyboard and the hand stay put; only the instruction and the line to type
+  // change, and each step stands on the one before: find home (F and J), rest
+  // every finger, keep a rhythm on the home row, reach up and come back, type
+  // the first words. Nobody hurries you: a finished line shows a tick and a
+  // fresh one of the same step follows, as long as you like; Enter goes on to
+  // the next step, and any step can be opened again from the bar. The keys
+  // typed so far keep their finger's colour, so the board fills up as you go.
+  // Nothing here goes into the stats.
+  import { FIRST, line as freshLine, STEPS } from "../core/basics";
   import { deep, fingerColor } from "../core/keys";
   import { app, keep } from "../core/state.svelte";
   import { T } from "../core/texts";
   import Keyboard from "../typing/Keyboard.svelte";
   import HandsOnKeys from "../ui/HandsOnKeys.svelte";
 
-  const LINES = ["fj", "asdf jkl;", "fjf jfj dkd kdk sls lsl", "ded kik frf juj", "sad lad fed led all fall sale deal"];
   const PAUSE = 700; // ms the tick shows before the next line
 
   let stage = $state(0);
+  let line = $state(FIRST[0] ?? "");
   let at = $state(0);
   let miss = $state(false);
   let ticked = $state(false);
   let board = $state<HTMLElement>();
   let typed = $state(new Set<string>());
+  let done = $state(new Set<number>()); // the steps with a line typed through
+  const opened = new Set<number>([0]); // the steps whose first line was shown
+  let pending: ReturnType<typeof setTimeout> | undefined;
 
-  const line = $derived(LINES[stage] ?? "");
-  const finished = $derived(stage >= LINES.length);
+  const finished = $derived(stage >= STEPS);
   const next = $derived(finished || ticked ? "" : (line[at] ?? ""));
   const firstLetters = $derived((app.learn?.letters ?? []).slice(0, app.learn?.unlocked ?? 6).map((l) => l.char));
   const marker = (ch: string) => (ch === " " ? "#a3abb5" : fingerColor(ch));
+
+  /** go opens a step (STEPS is the end): its first line the first time, a fresh one after. */
+  function go(step: number) {
+    clearTimeout(pending);
+    ticked = false;
+    miss = false;
+    at = 0;
+    stage = step;
+    if (step >= STEPS) return;
+    line = opened.has(step) ? freshLine(step) : (FIRST[step] ?? "");
+    opened.add(step);
+  }
 
   function start() {
     app.welcomed = true;
@@ -37,14 +53,13 @@
 
   function onKey(e: KeyboardEvent) {
     if (app.settingsOpen) return;
-    if (finished) {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        start();
-      }
+    if (e.key === "Enter") {
+      e.preventDefault();
+      if (finished) start();
+      else go(stage + 1);
       return;
     }
-    if (e.key.length !== 1 || ticked) return;
+    if (finished || e.key.length !== 1 || ticked) return;
     e.preventDefault(); // space is a key of the lesson, not a page scroll
     const k = e.key.toLowerCase();
     if (k !== next) {
@@ -57,12 +72,13 @@
       at++;
       return;
     }
-    // the line is done: a tick, then the next line by itself
+    // the line is done: a tick, then a fresh line of the same step
     ticked = true;
-    setTimeout(() => {
+    done = new Set([...done, stage]);
+    pending = setTimeout(() => {
       ticked = false;
       at = 0;
-      stage++;
+      line = freshLine(stage);
     }, PAUSE);
   }
 </script>
@@ -72,10 +88,19 @@
 <section class="flex w-[900px] flex-col items-center gap-5 max-md:w-full">
   <!-- how far through the lesson: one bar, a segment a stage -->
   <div class="flex w-full items-center gap-4">
-    <div class="flex flex-1 gap-1.5" role="img" aria-label="{Math.min(stage, LINES.length)} of {LINES.length}">
-      {#each LINES as _, i (i)}
-        <span class="h-1.5 flex-1 rounded-full {i < stage || (i === stage && ticked) ? 'bg-good' : i === stage ? 'bg-accent' : 'bg-track'}"
-        ></span>
+    <div class="flex flex-1 gap-1.5">
+      {#each FIRST as _, i (i)}
+        <!-- a step: open it again any time -->
+        <button
+          type="button"
+          aria-label="{T.welcome.title[i]}"
+          aria-current={i === stage ? "step" : undefined}
+          class="group h-4 flex-1 py-1.5"
+          onclick={() => go(i)}
+          ><span
+            class="block h-full rounded-full transition-colors group-hover:opacity-80 {i === stage ? 'bg-accent' : done.has(i) ? 'bg-good' : 'bg-track'}"
+          ></span></button
+        >
       {/each}
     </div>
     <button
@@ -94,7 +119,7 @@
   </div>
 
   <!-- the line to type, or at the end the way into Learn -->
-  <div class="flex h-[84px] items-center justify-center">
+  <div class="relative flex h-[84px] w-full items-center justify-center">
     {#if finished}
       <div class="flex items-center gap-6">
         <div class="flex gap-2">
@@ -106,6 +131,7 @@
             >
           {/each}
         </div>
+        <button type="button" class="text-sm font-semibold text-sub hover:text-ink" onclick={() => go(0)}>{T.welcome.again}</button>
         <div class="flex flex-col items-center gap-1.5">
           <button type="button" class="primary" onclick={start}>{T.welcome.start}</button>
           <span class="text-sm font-medium text-sub">press <b class="font-mono text-ink">enter</b></span>
@@ -124,6 +150,13 @@
         {/each}
         <span class="ml-4 font-ui text-2xl text-good transition-opacity duration-200 {ticked ? 'opacity-100' : 'opacity-0'}">✓</span>
       </p>
+      <!-- the way on, whenever you want it -->
+      <button
+        type="button"
+        class="absolute right-0 bottom-0 text-sm font-medium text-sub hover:text-ink"
+        onclick={() => go(stage + 1)}
+        ><b class="font-mono text-ink">enter</b> {stage + 1 < STEPS ? T.welcome.next : T.welcome.finish}</button
+      >
     {/if}
   </div>
 

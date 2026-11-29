@@ -39,15 +39,23 @@ async function toLearn(page: Page) {
   await expect(page.locator("[data-text]")).toBeVisible();
 }
 
-test("Basics flows line by line into Learn, and a wrong key holds the line", async ({ page }) => {
+test("Basics repeats a step as long as you like, Enter goes on, and it ends in Learn", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Find home" })).toBeVisible();
   await page.keyboard.press("j"); // wrong: F comes first
   await expect(page.getByRole("heading", { name: "Find home" })).toBeVisible();
+  const shown = page.locator("main p[aria-label]");
   const lines = ["fj", "asdf jkl;", "fjf jfj dkd kdk sls lsl", "ded kik frf juj", "sad lad fed led all fall sale deal"];
-  for (const line of lines) {
+  for (const [i, line] of lines.entries()) {
+    await expect(shown).toHaveAttribute("aria-label", line);
     for (const ch of line) await page.keyboard.press(ch === " " ? "Space" : ch);
-    await page.waitForTimeout(900); // the tick, then the next line
+    if (i === 0) {
+      // the step stays, with a fresh line of the same keys
+      await expect(shown).not.toHaveAttribute("aria-label", line);
+      await expect(page.getByRole("heading", { name: "Find home" })).toBeVisible();
+      await expect(shown).toHaveAttribute("aria-label", /^[fj ]+$/);
+    }
+    await page.keyboard.press("Enter");
   }
   await expect(page.getByRole("heading", { name: "You typed your first words" })).toBeVisible();
   await page.keyboard.press("Enter");

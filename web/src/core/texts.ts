@@ -182,6 +182,9 @@ export const T = {
     doneText: (n: number) => `Learn starts with these ${n} letters and opens new ones as you get them right.`,
     skip: "Skip to Learn",
     start: "Start Learn",
+    next: "next step",
+    finish: "finish",
+    again: "Go through again",
   },
   warn: {
     caps: "Caps Lock is on.",

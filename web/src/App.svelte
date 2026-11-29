@@ -17,6 +17,7 @@
   import Welcome from "./screens/Welcome.svelte";
   import Guide from "./screens/Guide.svelte";
   import Intro from "./screens/Intro.svelte";
+  import Backdrop from "./ui/Backdrop.svelte";
   import Footer from "./ui/Footer.svelte";
   import { fit } from "./ui/fit";
   import Header from "./ui/Header.svelte";
@@ -77,6 +78,7 @@
      screens; a window too small for the frame scales it down whole, the same
      for every screen (ui/fit.ts). -->
 <div class="flex h-dvh flex-col overflow-hidden">
+  <Backdrop />
   <div class="calm {app.calm ? 'away' : ''}"><Header {mode} /></div>
 
   <main class="flex min-h-0 flex-1 flex-col items-center px-8 pt-1 pb-2 max-md:px-4 {app.shown ? 'rise' : 'opacity-0'}">

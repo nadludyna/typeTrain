@@ -26,14 +26,15 @@
   <a href="/" class="flex items-center gap-3.5 justify-self-start" aria-label="typeTrain">
     <span
       aria-hidden="true"
-      class="flex size-11 flex-none items-end justify-center rounded-xl bg-accent pb-3 shadow-[0_3px_0_var(--accent-edge)] max-md:size-10 max-md:rounded-[10px] max-md:pb-2.5 [@media(max-height:620px)]:size-8 [@media(max-height:620px)]:rounded-lg [@media(max-height:620px)]:pb-2"
+      class="flex size-10 flex-none items-end justify-center rounded-xl bg-accent pb-2.5 shadow-[0_3px_0_var(--accent-edge)] max-md:size-10 max-md:rounded-[10px] max-md:pb-2.5 [@media(max-height:620px)]:size-8 [@media(max-height:620px)]:rounded-lg [@media(max-height:620px)]:pb-2"
       ><span class="h-1 w-5 rounded-full bg-on-accent max-md:w-4"></span></span
     >
-    <span class="flex flex-col gap-1.5 max-md:hidden [@media(max-height:620px)]:hidden">
+    <!-- the name and the idea read as one line: typeTrain until just thoughts remain -->
+    <span class="flex items-baseline gap-3 max-md:hidden">
       <span class="text-[28px] leading-none font-bold tracking-[-0.03em] whitespace-nowrap"
         >type<span class="text-accent-text">Train</span></span
       >
-      <span class="pl-0.5 text-[13px] leading-none tracking-[0.02em] whitespace-nowrap text-sub opacity-85">{T.idea}</span>
+      <span class="text-base leading-none tracking-[0.02em] whitespace-nowrap text-sub opacity-85 max-xl:hidden">{T.idea}</span>
     </span>
   </a>
 

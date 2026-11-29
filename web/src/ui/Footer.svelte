@@ -1,9 +1,11 @@
 <script lang="ts">
   // The footer: how much you typed today against your daily goal (the ring
-  // fills as you type), the keys of the page, and the layout the trainer expects. In a narrow window only the first key stays.
+  // fills as you type), the keys of the page, the switches for the keyboard
+  // and the hand on it, and the layout the trainer expects. In a narrow window
+  // only the first key stays.
   import { app, keep, type Mode } from "../core/state.svelte";
   import { clock, saved } from "../core/today";
-  import Select from "./Select.svelte";
+  import Picker from "./Picker.svelte";
   import { T } from "../core/texts";
 
   let { mode }: { mode: Mode | null } = $props();
@@ -13,6 +15,19 @@
   const share = $derived(app.goal ? Math.min(1, seconds / (app.goal * 60)) : 0);
   const C = 2 * Math.PI * 9;
   const GOALS = [0, 5, 10, 15, 20, 30, 45, 60];
+  function toggleKeyboard() {
+    if (!mode) return;
+    app.keyboard[mode] = !app.keyboard[mode];
+    keep("keyboard", app.keyboard);
+  }
+  function toggleHands() {
+    app.hands = !app.hands;
+    keep("hands", app.hands);
+  }
+  // a switch: lit when on
+  const toggle = (on: boolean) =>
+    `flex h-7 items-center gap-1.5 rounded-lg px-2 whitespace-nowrap ${on ? "bg-raised text-ink" : "hover:text-ink"}`;
+
   function setGoal(n: number) {
     app.goal = n;
     keep("goal", n);
@@ -24,13 +39,12 @@
           { keys: ["tab"], label: T.footer.newRound },
           { keys: ["esc"], label: T.nav.settings },
           { keys: ["~"], label: T.nav.stats },
-          { keys: ["alt", "k"], label: T.footer.keyboard },
         ]
       : [{ keys: ["esc"], label: T.nav.settings }],
   );
 </script>
 
-<footer class="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-6 px-8 pt-4 pb-5 [@media(max-height:620px)]:py-1.5 text-[13px] text-dim max-md:grid-cols-[1fr_auto] max-md:gap-4 max-md:px-4">
+<footer class="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-6 px-8 py-3 [@media(max-height:620px)]:py-1.5 text-[13px] text-dim max-md:grid-cols-[1fr_auto] max-md:gap-4 max-md:px-4">
   <div class="flex items-center gap-4 whitespace-nowrap">
     <span class="flex items-center gap-2" title={T.footer.todayTip}>
       <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" class="-rotate-90">
@@ -48,7 +62,7 @@
       </svg>
       <b class="font-mono font-semibold text-ink tabular-nums">{clock(seconds)}</b>{#if app.goal}<span class="font-mono">/ {app.goal}:00</span>{:else}{T.footer.today}{/if}
     </span>
-    <Select
+    <Picker
       label={T.footer.goal}
       value={app.goal}
       pick={setGoal}
@@ -64,6 +78,14 @@
         <span>{h.label}</span>
       </span>
     {/each}
+    {#if mode}
+      <button type="button" class="{toggle(app.keyboard[mode])} max-lg:hidden" aria-pressed={app.keyboard[mode]} aria-keyshortcuts="Alt+K" onclick={toggleKeyboard}>
+        <kbd class="kbd">alt</kbd><kbd class="kbd">k</kbd>{T.footer.keyboard}
+      </button>
+      {#if app.keyboard[mode]}
+        <button type="button" class="{toggle(app.hands)} max-lg:hidden" aria-pressed={app.hands} onclick={toggleHands}>{T.footer.hands}</button>
+      {/if}
+    {/if}
   </div>
 
   <div class="flex items-center gap-3 justify-self-end">

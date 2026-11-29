@@ -70,21 +70,21 @@
   }}
 />
 
-<section class="flex w-full max-w-[1008px] flex-col gap-4" aria-label="Result">
+<section class="flex min-h-0 w-full flex-col gap-3" aria-label="Result">
   {#if before.length}<p class="text-center text-[15px] font-medium text-sub">{T.result.against(before.length)}</p>{/if}
   <div class="grid grid-cols-3 gap-4 max-md:grid-cols-1">
     {#each stats as s (s.label)}
       {@const c = chip(s)}
       {@const top = Math.max(s.value, ...s.past, 1)}
       {@const bottom = Math.min(s.value, ...s.past) * 0.9}
-      <div class="card flex flex-col items-center gap-3 p-5 text-center">
+      <div class="card flex flex-col items-center gap-2 p-4 text-center">
         <span class="caption" style:color={s.color}>{s.label}</span>
         <span class="flex flex-wrap items-baseline justify-center gap-x-2.5 gap-y-1.5">
-          <b class="font-mono text-[56px] leading-none font-semibold">{Math.round(s.value)}<span class="ml-1 text-xl text-sub">{s.unit}</span></b>
+          <b class="font-mono text-[44px] leading-none font-semibold">{Math.round(s.value)}<span class="ml-1 text-xl text-sub">{s.unit}</span></b>
           <span class="rounded-[7px] px-2.5 py-0.5 font-mono text-[15px] font-semibold {TONE[c.tone]}">{c.text}</span>
         </span>
         {#if s.past.length}
-          <div class="flex h-10 items-end gap-1 self-stretch" role="img" aria-label={T.result.lastRounds}>
+          <div class="flex h-8 items-end gap-1 self-stretch" role="img" aria-label={T.result.lastRounds}>
             {#each [...s.past, s.value] as v, i (i)}
               <div
                 class="flex-1 rounded-t-[3px] {i === s.past.length ? 'bg-accent' : 'bg-track'}"
@@ -97,16 +97,16 @@
     {/each}
   </div>
 
-  <div class="card flex flex-col gap-4 px-6 py-5">
+  <div class="card flex min-h-0 flex-col gap-3 px-5 py-4">
     <div class="flex items-center justify-between">
       <span class="caption text-ink">{T.result.words}</span>
       <span class="flex items-center gap-2 text-[15px] font-medium text-sub"
         >{T.result.slow}<span class="h-2.5 w-24 rounded-full bg-[linear-gradient(90deg,#e99355,#e9c85e,var(--raised))]"></span>{T.result.fast}</span
       >
     </div>
-    <p class="flex flex-wrap gap-x-2 gap-y-2.5">
+    <p class="flex min-h-0 flex-wrap gap-x-1.5 gap-y-1.5 overflow-y-auto">
       {#each result.words as w, i (i)}
-        <span class="rounded-md px-2 py-0.5 font-mono text-lg" style={wordStyle(w)} title={w.wpm ? `${w.wpm} ${T.live.wpm}` : ""}>{w.word}</span>
+        <span class="rounded-md px-1.5 py-0.5 font-mono text-base" style={wordStyle(w)} title={w.wpm ? `${w.wpm} ${T.live.wpm}` : ""}>{w.word}</span>
       {/each}
     </p>
     {#if reasons.length}
@@ -116,7 +116,7 @@
     {/if}
   </div>
 
-  <div class="flex flex-col items-center gap-2.5 text-sm font-medium text-sub">
+  <div class="flex items-center justify-center gap-6 text-sm font-medium text-sub">
     <button type="button" class="flex animate-pulse items-center gap-2 text-base font-semibold text-ink" onclick={done}
       ><kbd class="kbd bg-accent text-on-accent">tab</kbd>{T.result.next}</button
     >

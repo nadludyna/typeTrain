@@ -47,21 +47,22 @@
   }}
 />
 
-<div class="flex w-full max-w-[1008px] flex-col items-center gap-6" role="status" aria-label="{T.letter.newTitle}: {letter}">
-  <span class="flex items-center gap-2.5">
-    <span class="rounded-md bg-accent/15 px-2 py-0.5 text-sm font-semibold text-accent-text">{T.letter.newTitle}</span>
-    <span class="font-mono text-sm text-sub">{T.letter.openOf(open.size, app.learn?.letters.length ?? 26)}</span>
-  </span>
-  <div class="flex items-center gap-8">
+<!-- in the places of the typing screen: the letter where the text stands, the keyboard where it stands -->
+<div class="flex w-full flex-col gap-5" role="status" aria-label="{T.letter.newTitle}: {letter}">
+  <div class="flex h-[134px] flex-none items-center gap-7">
     <span
       class="relative grid size-[92px] flex-none place-items-center rounded-[18px] text-[46px] font-semibold text-[#f5f5f7] uppercase [text-shadow:0_2px_2px_rgb(0_0_0/.35)]"
       style:background="linear-gradient(180deg, color-mix(in srgb, {deep(color)} 92%, #fff), {deep(color)} 45%, color-mix(in srgb, {deep(color)} 90%, #000))"
       style:box-shadow="0 0 0 1px rgb(0 0 0/.5), 0 6px 0 color-mix(in srgb, {color} 35%, #000), 0 12px 24px rgb(0 0 0/.4)"
       >{letter}{#if letter === "f" || letter === "j"}<span class="absolute bottom-4 h-1 w-5 rounded-full bg-white/60"></span>{/if}</span
     >
-    <div class="flex flex-col gap-2">
-      <b class="text-[44px] leading-none font-bold" style:color>{key ? T.fingers[key.finger]?.replace(/^./, (c) => c.toUpperCase()) : ""}</b>
-      <span class="max-w-[460px] text-lg font-medium text-sub">{where}</span>
+    <div class="flex flex-col gap-1.5">
+      <span class="flex items-center gap-2.5">
+        <span class="rounded-md bg-accent/15 px-2 py-0.5 text-sm font-semibold text-accent-text">{T.letter.newTitle}</span>
+        <span class="font-mono text-sm text-sub">{T.letter.openOf(open.size, app.learn?.letters.length ?? 26)}</span>
+      </span>
+      <b class="text-[36px] leading-none font-bold" style:color>{key ? T.fingers[key.finger]?.replace(/^./, (c) => c.toUpperCase()) : ""}</b>
+      <span class="text-[15px] font-medium text-sub">{where}</span>
     </div>
   </div>
 
@@ -72,15 +73,16 @@
     </div>
   {/if}
 
-  <div class="flex items-center gap-3 text-sm font-medium text-sub">
-    <div class="h-1 w-48 overflow-hidden rounded-full bg-track">
-      {#if !held}
-        <div class="h-1 rounded-full bg-accent" style:animation="tt-run {SHOWN_MS}ms linear forwards"></div>
-      {/if}
-    </div>
-    {held ? T.letter.held : T.letter.soon}
-  </div>
-  <div class="flex gap-6 text-sm font-medium text-sub">
+  <div class="flex items-center gap-6 text-sm font-medium text-sub">
+    <span class="flex items-center gap-3">
+      <span class="h-1 w-40 overflow-hidden rounded-full bg-track">
+        {#if !held}
+          <span class="block h-1 rounded-full bg-accent" style:animation="tt-run {SHOWN_MS}ms linear forwards"></span>
+        {/if}
+      </span>
+      {held ? T.letter.held : T.letter.soon}
+    </span>
+    <span class="ml-auto"></span>
     <span class="flex items-center gap-1.5"><kbd class="kbd">any key</kbd>{T.letter.start}</span>
     {#if !held}<span class="flex items-center gap-1.5"><kbd class="kbd">esc</kbd>{T.letter.hold}</span>{/if}
   </div>

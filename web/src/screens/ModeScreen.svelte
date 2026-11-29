@@ -54,7 +54,10 @@
 {#if mode === "learn" && !app.checkedIn && app.learn && app.learn.history.count === 0}
   <Checkin />
 {:else}
-  {#if mode === "learn"}<LearnBar />{:else if mode === "reinforce"}<ReinforceBar />{:else}<FreetypeBar />{/if}
+  <!-- the mode's line: the same room on every screen, so the text under it never moves -->
+  <div class="flex h-16 w-full flex-none items-center">
+    {#if mode === "learn"}<LearnBar />{:else if mode === "reinforce"}<ReinforceBar />{:else}<FreetypeBar />{/if}
+  </div>
 
   {#if app.goalReached && !card}
     <GoalDone done={() => (app.goalReached = false)} />

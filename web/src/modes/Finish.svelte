@@ -37,10 +37,28 @@
   }}
 />
 
-<section class="flex w-full max-w-[1008px] flex-col items-center gap-6">
-  <div class="flex flex-col items-center gap-2 text-center">
-    <h2 class="text-[40px] leading-tight font-bold">{T.finish.title}</h2>
-    <p class="font-mono text-[15px] text-sub">{T.finish.took(letters.length, days, app.learn?.history.count ?? 0)}</p>
+<!-- in the places of the typing screen: the title and the way on where the text stands, the keyboard where it stands -->
+<section class="flex w-full flex-col gap-5">
+  <div class="flex h-[134px] flex-none flex-col justify-between">
+    <div class="flex items-baseline gap-4">
+      <h2 class="text-[28px] leading-tight font-bold">{T.finish.title}</h2>
+      <p class="font-mono text-sm text-sub">{T.finish.took(letters.length, days, app.learn?.history.count ?? 0)}</p>
+    </div>
+    <div class="card grid w-full grid-cols-[auto_1fr_1fr_auto] items-center gap-8 px-5 py-2.5 max-md:grid-cols-2">
+      <div class="flex flex-col">
+        <span class="caption text-xs text-accent-text">{T.finish.next}</span>
+        <b class="text-xl font-bold">{T.nav.reinforce}</b>
+      </div>
+      <div class="flex flex-col items-center text-center">
+        <b class="font-mono text-[22px] font-semibold">{words}</b>
+        <span class="text-sm font-medium text-sub">{T.finish.words}</span>
+      </div>
+      <div class="flex flex-col items-center text-center">
+        <b class="font-mono text-[22px] font-semibold text-accent-text">{speed}<span class="ml-1 text-sm text-sub">{T.live.wpm}</span></b>
+        <span class="text-sm font-medium text-sub">{T.finish.speed}</span>
+      </div>
+      <button type="button" class="primary" onclick={() => app.go("reinforce")}>{T.finish.start}</button>
+    </div>
   </div>
 
   {#if app.layout}
@@ -50,24 +68,8 @@
     </div>
   {/if}
 
-  <div class="card grid w-full grid-cols-[auto_1fr_1fr_auto] items-center gap-8 px-6 py-5 max-md:grid-cols-2">
-    <div class="flex flex-col gap-1">
-      <span class="caption text-accent-text">{T.finish.next}</span>
-      <b class="text-2xl font-bold">{T.nav.reinforce}</b>
-    </div>
-    <div class="flex flex-col items-center gap-1 text-center">
-      <b class="font-mono text-[26px] font-semibold">{words}</b>
-      <span class="text-sm font-medium text-sub">{T.finish.words}</span>
-    </div>
-    <div class="flex flex-col items-center gap-1 text-center">
-      <b class="font-mono text-[26px] font-semibold text-accent-text">{speed}<span class="ml-1 text-sm text-sub">{T.live.wpm}</span></b>
-      <span class="text-sm font-medium text-sub">{T.finish.speed}</span>
-    </div>
-    <div class="flex flex-col items-center gap-2">
-      <button type="button" class="primary" onclick={() => app.go("reinforce")}>{T.finish.start}</button>
-      <span class="text-sm font-medium text-sub">press <b class="font-mono text-ink">enter</b></span>
-    </div>
-  </div>
-
-  <span class="flex items-center gap-1.5 text-sm font-medium text-sub"><kbd class="kbd">esc</kbd>{T.finish.stay}</span>
+  <span class="flex items-center gap-6 text-sm font-medium text-sub">
+    <span class="flex items-center gap-1.5"><kbd class="kbd">enter</kbd>{T.finish.start}</span>
+    <span class="flex items-center gap-1.5"><kbd class="kbd">esc</kbd>{T.finish.stay}</span>
+  </span>
 </section>

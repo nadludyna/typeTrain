@@ -27,6 +27,7 @@ export const T = {
     rounds: (n: number) => (n === 1 ? "round" : "rounds"),
     newRound: "New round",
     keyboard: "Keyboard",
+    hands: "Hand",
     layoutTip: "The keyboard layout the trainer expects",
     github: "The code on GitHub",
   },
@@ -40,7 +41,7 @@ export const T = {
     const [kind, n] = id.split("-");
     return kind === "time" ? `${n} s` : `${n} words`;
   },
-  lenKind: { label: "Length", words: "Words", time: "Time" },
+  lenKind: { label: "Length" },
   kind: {
     label: "Round",
     "": "Usual",
@@ -61,7 +62,7 @@ export const T = {
   standing: (up: number, of: number) => `${up} of ${of} rounds to the next level`,
   toNext: (left: number, words: string) => (left === 1 ? `1 round to ${words}` : `${left} rounds to ${words}`),
   list: "Word list",
-  keyboard: { show: "Show keyboard", hide: "Hide keyboard", hideShort: "hide", hands: "hands", key: "alt+k" },
+  keyboard: { show: "Show keyboard" },
   letter: {
     newTitle: "New letter",
     finger: (name: string) => name.toLowerCase(),

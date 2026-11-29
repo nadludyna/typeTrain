@@ -85,17 +85,17 @@
 
 <svelte:window onkeydown={onKey} />
 
-<section class="flex w-[900px] flex-col items-center gap-5 max-md:w-full">
-  <!-- how far through the lesson: one bar, a segment a stage -->
-  <div class="flex w-full items-center gap-4">
+<!-- the same places as a mode's screen: the line on top, the text, the line of the round, the keyboard -->
+<div class="flex h-16 w-full flex-none flex-col justify-between">
+  <!-- how far through the lesson: a segment a step, each opens its step again -->
+  <div class="flex items-center gap-4">
     <div class="flex flex-1 gap-1.5">
       {#each FIRST as _, i (i)}
-        <!-- a step: open it again any time -->
         <button
           type="button"
-          aria-label="{T.welcome.title[i]}"
+          aria-label={T.welcome.title[i]}
           aria-current={i === stage ? "step" : undefined}
-          class="group h-4 flex-1 py-1.5"
+          class="group h-3 flex-1 py-[3px]"
           onclick={() => go(i)}
           ><span
             class="block h-full rounded-full transition-colors group-hover:opacity-80 {i === stage ? 'bg-accent' : done.has(i) ? 'bg-good' : 'bg-track'}"
@@ -109,40 +109,37 @@
       onclick={start}>{T.welcome.skip} →</button
     >
   </div>
-
-  <!-- what to do, and why: the same room on every stage -->
-  <div class="flex h-[96px] flex-col items-center gap-2 text-center">
-    <h1 class="text-[32px] leading-tight font-bold">{finished ? T.welcome.doneTitle : T.welcome.title[stage]}</h1>
-    <p class="max-w-[680px] text-lg leading-snug font-medium text-sub">
+  <div class="flex flex-col gap-0.5">
+    <h1 class="text-xl leading-tight font-bold">{finished ? T.welcome.doneTitle : T.welcome.title[stage]}</h1>
+    <p class="truncate text-[15px] leading-snug font-medium text-sub">
       {finished ? T.welcome.doneText(firstLetters.length) : T.welcome.text[stage]}
     </p>
   </div>
+</div>
 
-  <!-- the line to type, or at the end the way into Learn -->
-  <div class="relative flex h-[84px] w-full items-center justify-center">
+<section class="flex w-full flex-none flex-col gap-2.5" aria-label="Line to type">
+  <div class="flex h-[3.1em] items-start font-mono text-[28px] leading-[1.55]">
     {#if finished}
-      <div class="flex items-center gap-6">
+      <!-- the way into Learn, or round again -->
+      <div class="flex items-center gap-6 font-ui">
         <div class="flex gap-2">
           {#each firstLetters as c (c)}
             <span
-              class="grid size-12 place-items-center rounded-[10px] text-xl font-semibold text-[#f5f5f7] uppercase [text-shadow:0_1px_1px_rgb(0_0_0/.35)]"
+              class="grid size-11 place-items-center rounded-[10px] text-xl font-semibold text-[#f5f5f7] uppercase [text-shadow:0_1px_1px_rgb(0_0_0/.35)]"
               style:background={deep(fingerColor(c))}
               style:box-shadow="0 3px 0 color-mix(in srgb, {fingerColor(c)} 35%, #000)">{c}</span
             >
           {/each}
         </div>
+        <button type="button" class="primary" onclick={start}>{T.welcome.start}</button>
         <button type="button" class="text-sm font-semibold text-sub hover:text-ink" onclick={() => go(0)}>{T.welcome.again}</button>
-        <div class="flex flex-col items-center gap-1.5">
-          <button type="button" class="primary" onclick={start}>{T.welcome.start}</button>
-          <span class="text-sm font-medium text-sub">press <b class="font-mono text-ink">enter</b></span>
-        </div>
       </div>
     {:else}
-      <p class="flex items-center font-mono text-[34px]" aria-label={line}>
+      <p class="flex items-center" aria-label={line}>
         {#each line as ch, i (i)}
           {@const now = i === at && !ticked}
           <span
-            class="rounded px-[1px] whitespace-pre {i < at || ticked ? 'text-ink' : now ? '' : 'text-muted'} {now && miss ? 'bg-bad-soft' : ''}"
+            class="rounded whitespace-pre {i < at || ticked ? 'text-ink' : now ? '' : 'text-muted'} {now && miss ? 'bg-bad-soft' : ''}"
             style:color={now ? (miss ? "var(--bad)" : marker(ch)) : undefined}
             style:box-shadow={now ? `inset 0 -3px 0 ${miss ? "var(--bad)" : marker(ch)}` : undefined}
             >{ch === " " && now ? "␣" : ch}</span
@@ -150,21 +147,29 @@
         {/each}
         <span class="ml-4 font-ui text-2xl text-good transition-opacity duration-200 {ticked ? 'opacity-100' : 'opacity-0'}">✓</span>
       </p>
-      <!-- the way on, whenever you want it -->
-      <button
-        type="button"
-        class="absolute right-0 bottom-0 text-sm font-medium text-sub hover:text-ink"
-        onclick={() => go(stage + 1)}
-        ><b class="font-mono text-ink">enter</b> {stage + 1 < STEPS ? T.welcome.next : T.welcome.finish}</button
+    {/if}
+  </div>
+  <div class="h-[3px] rounded-full bg-track">
+    <div
+      class="h-[3px] origin-left rounded-full bg-accent transition-[scale] duration-300"
+      style:scale="{finished ? 1 : ticked ? 1 : at / Math.max(1, line.length)} 1"
+    ></div>
+  </div>
+  <div class="flex h-6 items-baseline justify-end font-mono text-sm text-dim">
+    {#if finished}
+      <span><b class="text-ink">enter</b> {T.welcome.start}</span>
+    {:else}
+      <button type="button" class="hover:text-ink" onclick={() => go(stage + 1)}
+        ><b class="text-ink">enter</b> {stage + 1 < STEPS ? T.welcome.next : T.welcome.finish}</button
       >
     {/if}
   </div>
-
-  <!-- the keyboard and the hands, the same through the whole lesson -->
-  {#if app.layout}
-    <div bind:this={board} class="relative max-md:hidden">
-      <Keyboard layout={app.layout} {next} open={typed} />
-      <HandsOnKeys {board} target={next} />
-    </div>
-  {/if}
 </section>
+
+<!-- the keyboard and the hand, the same through the whole lesson -->
+{#if app.layout}
+  <div bind:this={board} class="relative max-md:hidden">
+    <Keyboard layout={app.layout} {next} open={typed} />
+    <HandsOnKeys {board} target={next} />
+  </div>
+{/if}

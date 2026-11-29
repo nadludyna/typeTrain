@@ -57,7 +57,7 @@
 
 {#if stats && newest}
   <div
-    class="flex w-full max-w-[894px] items-center gap-4"
+    class="flex w-full items-center gap-4"
   >
     <Gauge letter={newest.char} value={level} mark={stats.mastery} color={fingerColor(newest.char)} />
     <div

@@ -5,7 +5,7 @@
   import { tick, untrack } from "svelte";
   import { ApiError } from "../core/api";
   import { Mark, Round } from "../core/round";
-  import { app, keep } from "../core/state.svelte";
+  import { app } from "../core/state.svelte";
   import { T } from "../core/texts";
   import type { After, Piece, Source } from "../modes/source";
   import { toast } from "../ui/messages.svelte";
@@ -19,7 +19,7 @@
     after,
   }: { source: Source; open?: Set<string> | null; waiting?: string; after: (a: After) => Promise<void> } = $props();
 
-  const LINES = 3;
+  const LINES = 2;
   const AHEAD = 12; // words shown past the one being typed, one at a time
   const IDLE_MS = 10_000;
 
@@ -110,7 +110,8 @@
   }
 
   // place puts the caret before the letter to type and scrolls the text so
-  // its line is the second of the three: only the caret and the scroll move.
+  // its line is the first of the two, the next one under it: only the caret
+  // and the scroll move.
   function place() {
     requestAnimationFrame(() => {
       const s = spans[Math.min(pos, spans.length - 1)];
@@ -125,7 +126,7 @@
       const line = Math.round(s.offsetTop / lineH);
       // a letter's box runs from the font's ascent to its descent; the caret
       // stands on the letters instead: from just over the capitals to just under the baseline
-      caret = { x: s.offsetLeft + (end ? s.offsetWidth : 0), y: s.offsetTop + fs * 0.24, h: fs * 0.87, scroll: Math.max(0, line - 1) * lineH };
+      caret = { x: s.offsetLeft + (end ? s.offsetWidth : 0), y: s.offsetTop + fs * 0.24, h: fs * 0.87, scroll: Math.max(0, line - (LINES - 2)) * lineH };
     });
   }
 
@@ -289,7 +290,7 @@
 <!-- The text on the page, no box round it, in the keyboard's column: the
      words are what the eye is for. Under it a thin line for the round and
      the live numbers. -->
-<section class="flex w-full max-w-[894px] flex-col gap-3" aria-label="Text to type">
+<section class="flex w-full flex-col gap-2.5" aria-label="Text to type">
   <div
     bind:this={box}
     class="relative overflow-hidden font-mono text-[28px] leading-[1.55] tracking-[0.01em] will-change-transform [contain:layout_paint] max-md:text-[24px]"
@@ -336,23 +337,7 @@
 {#if app.layout && app.keyboard[source.mode]}
   <!-- a phone has no keys to show where they are -->
   <div bind:this={board} class="relative max-md:hidden">
-  <Keyboard
-    layout={app.layout}
-    {next}
-    {open}
-    {waiting}
-    onhide={() => {
-      app.keyboard[source.mode] = false;
-      keep("keyboard", app.keyboard);
-    }}
-    hands={{
-      on: app.hands,
-      toggle: () => {
-        app.hands = !app.hands;
-        keep("hands", app.hands);
-      },
-    }}
-  />
-  {#if app.hands}<HandsOnKeys {board} target={next} />{/if}
+    <Keyboard layout={app.layout} {next} {open} {waiting} />
+    {#if app.hands}<HandsOnKeys {board} target={next} />{/if}
   </div>
 {/if}

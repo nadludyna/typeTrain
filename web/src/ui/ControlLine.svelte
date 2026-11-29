@@ -6,7 +6,7 @@
 </script>
 
 <div
-  class="flex min-h-8 w-full max-w-[894px] flex-wrap items-center gap-x-6 gap-y-2"
+  class="flex min-h-8 w-full flex-wrap items-center gap-x-6 gap-y-2"
 >
   {@render children()}
 </div>

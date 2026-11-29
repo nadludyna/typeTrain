@@ -5,7 +5,7 @@
   import { T } from "../core/texts";
   import ControlLine from "../ui/ControlLine.svelte";
   import Field from "../ui/Field.svelte";
-  import Select from "../ui/Select.svelte";
+  import Picker from "../ui/Picker.svelte";
   import { refreshFreetype, setList } from "./freetype";
   import KindPicker from "./KindPicker.svelte";
 
@@ -28,7 +28,7 @@
 {#if s}
   <ControlLine>
     <Field label={T.list}>
-      <Select
+      <Picker
         label={T.list}
         value={app.list}
         pick={pickList}
@@ -41,13 +41,13 @@
     {#if app.kind.freetype !== "sprint"}
       <span class="ml-auto">
         <Field label={T.lenKind.label}>
-          <Select
+          <Picker
             label={T.lenKind.label}
             value={app.length}
             pick={setLength}
             options={[
-              ...WORDS.map((n) => ({ value: `words-${n}`, label: T.len(`words-${n}`), group: T.lenKind.words })),
-              ...SECONDS.map((n) => ({ value: `time-${n}`, label: T.len(`time-${n}`), group: T.lenKind.time })),
+              ...WORDS.map((n) => ({ value: `words-${n}`, label: T.len(`words-${n}`)})),
+              ...SECONDS.map((n) => ({ value: `time-${n}`, label: T.len(`time-${n}`)})),
             ]}
           />
         </Field>

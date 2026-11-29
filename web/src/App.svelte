@@ -60,26 +60,25 @@
 
 <svelte:window onkeydown={onKey} />
 
-<!-- One screen: the page is as tall as the window and never scrolls; a
-     screen too big for its room is scaled down whole (ui/fit.ts). -->
+<!-- One screen: the page is as tall as the window and never scrolls. Every
+     screen lives in the same frame, one column of fixed size with fixed places
+     (the mode's line, the text, the keyboard), so nothing moves between
+     screens; a window too small for the frame scales it down whole, the same
+     for every screen (ui/fit.ts). -->
 <div class="flex h-dvh flex-col overflow-hidden">
   <Header {mode} />
 
-  <main class="flex min-h-0 flex-1 flex-col items-center gap-4 px-8 pt-1 pb-3 max-md:px-4">
-    {#if app.screen === "welcome"}
-      <div class="flex min-h-0 w-full flex-1 items-center justify-center">
-        <div use:fit class="flex w-[1008px] flex-col items-center max-md:w-full"><Welcome /></div>
+  <main class="flex min-h-0 flex-1 flex-col items-center px-8 pt-1 pb-2 max-md:px-4">
+    <div class="flex min-h-0 w-full flex-1 items-center justify-center {app.statsOpen ? 'hidden' : ''}">
+      <div use:fit class="flex h-[616px] w-[894px] flex-col gap-5 max-md:h-auto max-md:w-full">
+        {#if app.screen === "welcome"}
+          <Welcome />
+        {:else}
+          {#key app.screen}<ModeScreen mode={app.screen} />{/key}
+        {/if}
       </div>
-    {:else}
-      {#key app.screen}
-        <div class="flex min-h-0 w-full flex-1 items-center justify-center {app.statsOpen ? 'hidden' : ''}">
-          <div use:fit class="flex w-[1008px] flex-col items-center gap-6 max-md:w-full">
-            <ModeScreen mode={app.screen} />
-          </div>
-        </div>
-      {/key}
-      {#if app.statsOpen && mode}<div class="flex min-h-0 w-full flex-1 justify-center overflow-y-auto"><Stats {mode} /></div>{/if}
-    {/if}
+    </div>
+    {#if app.statsOpen && mode}<div class="flex min-h-0 w-full flex-1 justify-center overflow-y-auto"><Stats {mode} /></div>{/if}
   </main>
   <Footer {mode} />
 </div>

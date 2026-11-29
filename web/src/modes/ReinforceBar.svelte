@@ -7,7 +7,7 @@
   import { T } from "../core/texts";
   import ControlLine from "../ui/ControlLine.svelte";
   import Field from "../ui/Field.svelte";
-  import Select from "../ui/Select.svelte";
+  import Picker from "../ui/Picker.svelte";
   import KindPicker from "./KindPicker.svelte";
   import { refreshReinforce, setLevel } from "./reinforce";
 
@@ -27,7 +27,7 @@
 {#if s}
   <ControlLine>
     <Field label={T.level.label}>
-      <Select
+      <Picker
         label={T.level.label}
         value={app.level}
         pick={setLevel}

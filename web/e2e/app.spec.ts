@@ -39,6 +39,16 @@ async function toLearn(page: Page) {
   await expect(page.locator("[data-text]")).toBeVisible();
 }
 
+/** spinTo steps a picker with the arrow keys until it shows the wanted value. */
+async function spinTo(page: Page, name: string, value: string) {
+  const picker = page.getByRole("spinbutton", { name });
+  await picker.focus();
+  for (const key of ["ArrowDown", "ArrowUp"]) {
+    for (let i = 0; i < 12 && (await picker.getAttribute("aria-valuetext")) !== value; i++) await picker.press(key);
+  }
+  await expect(picker).toHaveAttribute("aria-valuetext", value);
+}
+
 test("Basics repeats a step as long as you like, Enter goes on, and it ends in Learn", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Find home" })).toBeVisible();
@@ -94,7 +104,7 @@ test("Tab starts the round again", async ({ page }) => {
   await expect(page.locator("[data-text] > span[data-m='1']")).toHaveCount(0);
 });
 
-test("the text shows three lines and the caret one line tall", async ({ page }) => {
+test("the text shows two lines and the caret one line tall", async ({ page }) => {
   await toLearn(page);
   const { lines, caret, line } = await page.evaluate(() => {
     const text = document.querySelector("[data-text]")?.parentElement as HTMLElement;
@@ -103,15 +113,14 @@ test("the text shows three lines and the caret one line tall", async ({ page }) 
     const caretEl = document.querySelector("[data-text] > span[aria-hidden]") as HTMLElement;
     return { lines: text.clientHeight / lineH, caret: caretEl.offsetHeight, line: lineH };
   });
-  expect(Math.round(lines)).toBe(3);
+  expect(Math.round(lines)).toBe(2);
   expect(caret).toBeLessThanOrEqual(line);
 });
 
 test("Reinforce: a word level is picked and a clean round ends at the third mistake", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Reinforce" }).click();
-  await page.getByRole("combobox", { name: "Words" }).selectOption("500");
-  await expect(page.getByRole("combobox", { name: "Words" })).toHaveValue("500");
+  await spinTo(page, "Words", "500");
   await page.getByRole("button", { name: "Clean" }).click();
   for (let i = 0; i < 3; i++) {
     const c = (await untyped(page))[0] ?? "";
@@ -126,7 +135,7 @@ test("Reinforce: a word level is picked and a clean round ends at the third mist
 test("Freetype: a 10-word round ends on its result, and Enter goes on", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Freetype" }).click();
-  await page.getByRole("combobox", { name: "Length" }).selectOption("10 words");
+  await spinTo(page, "Length", "10 words");
   await expect.poll(() => counter(page)).toBe("0 / 10");
   await expect(page.locator("[data-text] > span:not(.invisible)").filter({ hasText: /\S/ })).not.toHaveCount(0);
   await typeRound(page);
@@ -142,7 +151,7 @@ test("Freetype: a time round ends when its time is up", async ({ page }) => {
   test.setTimeout(60_000);
   await page.goto("/");
   await page.getByRole("button", { name: "Freetype" }).click();
-  await page.getByRole("combobox", { name: "Length" }).selectOption("15 s");
+  await spinTo(page, "Length", "15 s");
   const result = page.getByRole("region", { name: "Result" });
   const until = Date.now() + 25_000;
   while (!(await result.count()) && Date.now() < until) {
@@ -150,6 +159,20 @@ test("Freetype: a time round ends when its time is up", async ({ page }) => {
     await page.waitForTimeout(250);
   }
   await expect(result).toBeVisible();
+});
+
+test("the footer shows and hides the keyboard, and the wheel steps a picker", async ({ page }) => {
+  await toLearn(page);
+  const keyboard = page.getByRole("button", { name: /Keyboard/ });
+  await keyboard.click();
+  await expect(page.getByLabel("Keyboard", { exact: true })).toBeHidden();
+  await keyboard.click();
+  await expect(page.getByLabel("Keyboard", { exact: true })).toBeVisible();
+  const goal = page.getByRole("spinbutton", { name: "Daily goal" });
+  await expect(goal).toHaveAttribute("aria-valuetext", "15 min");
+  await goal.hover();
+  await page.mouse.wheel(0, -100);
+  await expect(goal).toHaveAttribute("aria-valuetext", "20 min");
 });
 
 test("stats open on the key left of 1, whatever the layout, and Escape closes them", async ({ page }) => {

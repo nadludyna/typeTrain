@@ -262,6 +262,49 @@
   });
 
 
+  // The keyboard comes and goes (alt+k): it slides and fades, and the text glides to its new
+  // place (under the mode's line with the keyboard, in the middle of the room without it).
+  // Both move on the compositor: the text by a transform from where it stood, the keyboard by
+  // opacity and a transform. A leaving keyboard is out of the flow at once, so the text moves
+  // with it, and stays on the page until it has faded.
+  const MOVE_MS = 240;
+  const EASE = "cubic-bezier(0.2, 0.7, 0.2, 1)";
+  const kbShown = $derived(app.keyboard[source.mode]);
+  let kbMounted = $state(untrack(() => app.keyboard[source.mode]));
+  let section = $state<HTMLElement>();
+  let kbEl = $state<HTMLElement>();
+  let kbAnim: Animation | undefined;
+  let stoodAt = -1;
+  $effect.pre(() => {
+    const show = kbShown;
+    untrack(() => {
+      if (section) stoodAt = section.offsetTop;
+      if (show) kbMounted = true;
+    });
+  });
+  $effect(() => {
+    const show = kbShown;
+    untrack(() => {
+      const el = section;
+      if (!el || stoodAt < 0) return; // the first drawing: nothing moves
+      const dy = stoodAt - el.offsetTop;
+      if (Math.abs(dy) > 1) el.animate([{ translate: `0 ${dy}px` }, { translate: "0 0" }], { duration: MOVE_MS, easing: EASE });
+      const k = kbEl;
+      if (!k) return;
+      kbAnim?.cancel();
+      const away = { opacity: 0, translate: "0 16px" };
+      const here = { opacity: 1, translate: "0 0" };
+      kbAnim = k.animate(show ? [away, here] : [here, away], { duration: show ? MOVE_MS : MOVE_MS * 0.75, easing: EASE, fill: show ? "none" : "forwards" });
+      if (!show)
+        kbAnim.finished.then(
+          () => {
+            if (!app.keyboard[source.mode]) kbMounted = false;
+          },
+          () => {},
+        );
+    });
+  });
+
   $effect(() => {
     const onResize = () => {
       metrics = null; // the font size changes on a phone
@@ -290,7 +333,7 @@
 <!-- The text on the page, no box round it, in the keyboard's column: the
      words are what the eye is for. Under it a thin line for the round and
      the live numbers. -->
-<section class="flex w-full flex-col gap-2.5" aria-label="Text to type" aria-busy={busy}>
+<section bind:this={section} class="flex w-full flex-col gap-2.5 {kbShown ? '' : 'my-auto'}" aria-label="Text to type" aria-busy={busy}>
   <div
     bind:this={box}
     class="relative overflow-hidden font-mono text-[30px] leading-[1.55] tracking-[0.01em] will-change-transform [contain:layout_paint] max-md:text-[24px]"
@@ -334,4 +377,6 @@
   </div>
 </section>
 
-{#if app.keyboard[source.mode]}<Board {next} {open} {waiting} />{/if}
+{#if kbMounted}<div bind:this={kbEl} class={kbShown ? "mt-auto" : "pointer-events-none absolute inset-x-0 bottom-0"}>
+    <Board {next} {open} {waiting} />
+  </div>{/if}

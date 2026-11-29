@@ -80,7 +80,7 @@
       <div use:fit class="flex h-[656px] w-[894px] flex-col max-md:h-auto max-md:w-full">
         <!-- a new screen comes in at once, the old one simply goes: switching fast never waits on a motion -->
         {#key app.screen}
-          <div class="enter flex min-h-0 w-full flex-1 flex-col gap-7">
+          <div class="enter relative flex min-h-0 w-full flex-1 flex-col gap-7">
             {#if app.screen === "welcome"}<Welcome />{:else}<ModeScreen mode={app.screen} />{/if}
           </div>
         {/key}

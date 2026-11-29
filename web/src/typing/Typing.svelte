@@ -335,7 +335,7 @@
 
 {#if app.layout && app.keyboard[source.mode]}
   <!-- a phone has no keys to show where they are -->
-  <div bind:this={board} class="relative max-md:hidden {app.hands ? 'mb-24' : ''}">
+  <div bind:this={board} class="relative max-md:hidden">
   <Keyboard
     layout={app.layout}
     {next}

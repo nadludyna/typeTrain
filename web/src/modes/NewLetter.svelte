@@ -6,6 +6,7 @@
   import { app } from "../core/state.svelte";
   import { T } from "../core/texts";
   import Keyboard from "../typing/Keyboard.svelte";
+  import HandsOnKeys from "../ui/HandsOnKeys.svelte";
 
   let { letter, done }: { letter: string; done: () => void } = $props();
 
@@ -22,6 +23,7 @@
       : T.letter.reach(row === 0 ? "up" : "down", home),
   );
   let held = $state(false);
+  let board = $state<HTMLElement>();
 
   $effect(() => {
     if (held) return;
@@ -63,7 +65,12 @@
     </div>
   </div>
 
-  {#if app.layout}<div class="max-md:hidden"><Keyboard layout={app.layout} next={letter} {open} /></div>{/if}
+  {#if app.layout}
+    <div bind:this={board} class="relative max-md:hidden">
+      <Keyboard layout={app.layout} next={letter} {open} />
+      {#if app.hands}<HandsOnKeys {board} target={letter} />{/if}
+    </div>
+  {/if}
 
   <div class="flex items-center gap-3 text-sm font-medium text-sub">
     <div class="h-1 w-48 overflow-hidden rounded-full bg-track">

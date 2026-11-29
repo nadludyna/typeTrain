@@ -45,7 +45,7 @@ class State {
   welcomed = $state<boolean>(kept("welcomed", false));
   theme = $state<Theme>(kept("theme", "dark"));
   /** hands: the hands lie on the keyboard in every mode, the finger for the next key reaching to it */
-  hands = $state<boolean>(kept("hands", false));
+  hands = $state<boolean>(kept("hands", true));
   /** goal: minutes to practise a day, 0 for none; goalDay: the day it was last reached */
   goal = $state<number>(kept("goal", 15));
   goalDay = $state<string>(kept("goalDay", ""));

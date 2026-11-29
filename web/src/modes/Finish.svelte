@@ -5,8 +5,10 @@
   import { app } from "../core/state.svelte";
   import { T } from "../core/texts";
   import Keyboard from "../typing/Keyboard.svelte";
+  import HandsOnKeys from "../ui/HandsOnKeys.svelte";
 
   let { done }: { done: () => void } = $props();
+  let board = $state<HTMLElement>();
 
   const letters = $derived(app.learn?.letters ?? []);
   const all = $derived(new Set(letters.map((l) => l.char)));
@@ -41,7 +43,12 @@
     <p class="font-mono text-[15px] text-sub">{T.finish.took(letters.length, days, app.learn?.history.count ?? 0)}</p>
   </div>
 
-  {#if app.layout}<div class="max-md:hidden"><Keyboard layout={app.layout} open={all} /></div>{/if}
+  {#if app.layout}
+    <div bind:this={board} class="relative max-md:hidden">
+      <Keyboard layout={app.layout} open={all} />
+      {#if app.hands}<HandsOnKeys {board} />{/if}
+    </div>
+  {/if}
 
   <div class="card grid w-full grid-cols-[auto_1fr_1fr_auto] items-center gap-8 px-6 py-5 max-md:grid-cols-2">
     <div class="flex flex-col gap-1">

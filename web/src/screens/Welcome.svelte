@@ -129,7 +129,7 @@
 
   <!-- the keyboard and the hands, the same through the whole lesson -->
   {#if app.layout}
-    <div bind:this={board} class="relative mb-24 max-md:hidden">
+    <div bind:this={board} class="relative max-md:hidden">
       <Keyboard layout={app.layout} {next} open={typed} />
       <HandsOnKeys {board} target={next} />
     </div>

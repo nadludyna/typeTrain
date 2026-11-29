@@ -1,45 +1,43 @@
 <script lang="ts">
-  // The hands of Basics (ui/Hands.svelte: the same fingers, palm and thumb),
-  // laid on the keyboard whole, the middle fingers over D and K and the thumbs
-  // by the space bar. The finger for the next
-  // key moves onto it in full colour; the rest wait half seen. Key positions
-  // are read from the board itself, so the hands follow any size.
+  // A small hand pinned to the next key: the hand of Basics that types it,
+  // each finger in its colour, the one for the key bright with its tip on it, the thumb on the
+  // space bar. Key positions are read from the board itself, so the hand
+  // follows any size. The drawing never changes shape: a key moves it whole,
+  // one transform, so a press costs the browser next to nothing.
   import { app } from "../core/state.svelte";
 
   let { board, target = "" }: { board: HTMLElement | undefined; target?: string } = $props();
 
   const FINGERS = ["lp", "lr", "lm", "li", "ri", "rm", "rr", "rp"];
   const COLOR = ["#cd90e0", "#5db2f7", "#04c5b5", "#69c27e", "#e9c85e", "#e99355", "#ed86a4", "#a39ef9"];
-  // the left hand of Basics, pinky to index: where the round of each fingertip is drawn (turned as the finger is)
-  const SHAPES = [{ tip: [17.95, 31.3] }, { tip: [34, 18.7] }, { tip: [50, 13.9] }, { tip: [67.3, 21.3] }] as const;
-  // where each finger joins the palm (the drawing's own base, turned as the finger is), and its
-  // half width there and at the tip: a finger is drawn from here to its tip, so it stays on the hand
-  const BASES = [
-    { base: [22.8, 66], half: 6.2, r: 5.1 },
-    { base: [36.2, 60], half: 7, r: 5.7 },
-    { base: [50.5, 57.5], half: 7.3, r: 5.9 },
-    { base: [64.6, 60], half: 7, r: 5.7 },
+  // the left hand, pinky to index: each finger's tip, where it joins the palm, and its half width
+  // at the base and the tip. A finger is drawn from its base to its tip, so it stays on the hand.
+  const SHAPE = [
+    { tip: [17.95, 31.3], base: [22.8, 66], half: 6.2, r: 5.1 },
+    { tip: [34, 18.7], base: [36.2, 60], half: 7, r: 5.7 },
+    { tip: [50, 13.9], base: [50.5, 57.5], half: 7.3, r: 5.9 },
+    { tip: [67.3, 21.3], base: [64.6, 60], half: 7, r: 5.7 },
   ] as const;
-  /** finger draws a finger from its base on the palm to its tip, narrowing to a round tip. */
-  function finger(i: number, tip: [number, number]) {
-    const b = BASES[i] ?? BASES[2];
-    const [bx, by] = b.base;
-    const a = Math.atan2(by - tip[1], bx - tip[0]);
-    const nx = -Math.sin(a);
-    const ny = Math.cos(a);
-    const p = (x: number, y: number) => `${f1(x)} ${f1(y)}`;
-    return `M${p(bx + nx * b.half, by + ny * b.half)}L${p(tip[0] + nx * b.r, tip[1] + ny * b.r)}A${f1(b.r)} ${f1(b.r)} 0 0 1 ${p(tip[0] - nx * b.r, tip[1] - ny * b.r)}L${p(bx - nx * b.half, by - ny * b.half)}Z`;
-  }
+  const THUMB_TIP = [86.5, 58] as const; // the round of the thumb's tip, as the thumb is turned below
   const THUMB = "M63.5 82L64.8 45.1A6.1 6.1 0 0 1 77.2 45.1L78.5 82Z";
   const PALM =
     "M14.5 50C14.5 43 20 39.5 28 38.8C34 38.2 39.5 37.8 44.5 37.8C49.5 37.8 55 38.2 61 38.8C69 39.5 74.5 43 74.5 50C74.5 60 71 68 66 74L64 84H25L23 74C18 68 14.5 60 14.5 50Z";
   const TOP = -12; // the drawing's viewBox starts here
-  const SCALE = 0.9; // the hands a little smaller than the keys would need, so they lie on the board whole
+  const SIZE = 0.5; // the hand at half the size the home row would give it: it points, it does not cover
+
+  const f1 = (n: number) => n.toFixed(1);
+  const p = (x: number, y: number) => `${f1(x)} ${f1(y)}`;
+  // each finger drawn once: a band from its base on the palm to its round tip
+  const PATHS = SHAPE.map(({ tip, base, half, r }) => {
+    const a = Math.atan2(base[1] - tip[1], base[0] - tip[0]);
+    const nx = -Math.sin(a);
+    const ny = Math.cos(a);
+    return `M${p(base[0] + nx * half, base[1] + ny * half)}L${p(tip[0] + nx * r, tip[1] + ny * r)}A${f1(r)} ${f1(r)} 0 0 1 ${p(tip[0] - nx * r, tip[1] - ny * r)}L${p(base[0] - nx * half, base[1] - ny * half)}Z`;
+  });
 
   const dark = $derived(app.theme === "dark");
   const skin = $derived(dark ? "#2e2e34" : "#dcdad3");
   const fingerOf = $derived(new Map(app.layout?.rows.flat().map((k) => [k.char, FINGERS.indexOf(k.finger)]) ?? []));
-  const active = $derived(target ? (fingerOf.get(target) ?? -1) : -1);
 
   // key centres in the board's own pixels (the screen round it may be scaled)
   let centres = $state<Map<string, [number, number]>>(new Map());
@@ -62,59 +60,49 @@
     return () => watch.disconnect();
   });
 
-  const f1 = (n: number) => n.toFixed(1);
+  // pixels per drawing unit, from the spread of the home row
+  const scale = $derived.by(() => {
+    const a = centres.get("a");
+    const f = centres.get("f");
+    return a && f ? (SIZE * (f[0] - a[0])) / (SHAPE[3].tip[0] - SHAPE[0].tip[0]) : 0;
+  });
 
-  const hands = $derived.by(() => {
-    const at = (c: string) => centres.get(c);
-    return [0, 1].flatMap((hand) => {
-      const keys = hand ? [";", "l", "k", "j"] : ["a", "s", "d", "f"]; // pinky to index
-      const pinky = at(keys[0] ?? "");
-      const middle = at(keys[2] ?? "");
-      const index = at(keys[3] ?? "");
-      if (!pinky || !middle || !index) return [];
-      // pixels per drawing unit: the tips spread over the four home keys, a little narrower
-      const s = (SCALE * Math.abs(index[0] - pinky[0])) / (SHAPES[3].tip[0] - SHAPES[0].tip[0]);
-      const mid = SHAPES[2].tip;
-      // the middle fingertip on its home key; the right hand is the left one mirrored
-      const left = hand ? middle[0] - (100 - mid[0]) * s : middle[0] - mid[0] * s;
-      const top = middle[1] - (mid[1] - TOP) * s;
-      const unit = (p: [number, number]): [number, number] => [hand ? 100 - (p[0] - left) / s : (p[0] - left) / s, (p[1] - top) / s + TOP];
-      const fingers = SHAPES.map((shape, i) => {
-        const f = hand ? 7 - i : i;
-        const goal = f === active && target ? at(target) : undefined;
-        // at rest the tip is where the hand is drawn; reaching, it goes onto the key and the finger
-        // stretches and turns from its base, never leaving the hand
-        const tip: [number, number] = goal ? unit(goal) : [shape.tip[0], shape.tip[1]];
-        return { f, path: finger(i, tip), on: f === active };
-      });
-      return [{ hand, left, top, width: 100 * s, height: 96 * s, fingers }];
-    });
+  // which hand, which finger (0 pinky .. 3 index, 4 the thumb) and where the hand stands
+  const hand = $derived.by(() => {
+    const key = target ? centres.get(target) : undefined;
+    if (!key || !scale) return undefined;
+    const f = target === " " ? 7 : (fingerOf.get(target) ?? -1); // space: the right thumb
+    if (f < 0) return undefined;
+    const right = f > 3;
+    const finger = target === " " ? 4 : right ? 7 - f : f;
+    const [tx, ty] = finger === 4 ? THUMB_TIP : (SHAPE[finger] ?? SHAPE[2]).tip;
+    // the tip on the key; the right hand is the left one mirrored
+    const x = key[0] - (right ? 100 - tx : tx) * scale;
+    const y = key[1] - (ty - TOP) * scale;
+    return { right, finger, move: `translate(${f1(x)}px, ${f1(y)}px)${right ? " scale(-1, 1)" : ""}` };
   });
 </script>
 
+<!-- One layer drawn once; a key only moves it and swaps which finger is lit. -->
 <div aria-hidden="true" class="pointer-events-none absolute inset-0 z-10">
-  {#each hands as h (h.hand)}
-    <svg
-      viewBox="0 {TOP} 100 96"
-      class="absolute overflow-visible [mask-image:linear-gradient(to_bottom,#000_78%,transparent)]"
-      style:left="{h.left}px"
-      style:top="{h.top}px"
-      style:width="{h.width}px"
-      style:height="{h.height}px"
-      style:scale={h.hand ? "-1 1" : undefined}
-      style:filter="drop-shadow(0 6px 8px rgb(0 0 0/.55)) drop-shadow(0 1px 1px rgb(0 0 0/.4))"
+  {#if scale}
+    <div
+      class="absolute top-0 left-0 origin-center will-change-transform {hand ? '' : 'invisible'}"
+      style:width="{100 * scale}px"
+      style:height="{96 * scale}px"
+      style:transform={hand?.move}
     >
-      {#each h.fingers as f (f.f)}
-        <path
-          d={f.path}
-          style:d={`path("${f.path}")`}
-          fill={COLOR[f.f]}
-          opacity={active < 0 || f.on ? 0.92 : 0.45}
-          class="transition-[d,opacity] duration-200 ease-out"
-        />
-      {/each}
-      <path transform="translate(0 6) rotate(48 71 66)" d={THUMB} fill={target === " " ? "#e9e9ee" : skin} />
-      <path transform="translate(0 6)" d={PALM} fill={dark ? "#242429" : "#cfcdc5"} />
-    </svg>
-  {/each}
+      <svg
+        viewBox="0 {TOP} 100 96"
+        class="size-full overflow-visible [mask-image:linear-gradient(to_bottom,#000_78%,transparent)]"
+        style:filter="drop-shadow(0 6px 8px rgb(0 0 0/.55)) drop-shadow(0 1px 1px rgb(0 0 0/.4))"
+      >
+        {#each PATHS as d, i (i)}
+          <path {d} fill={COLOR[hand?.right ? 7 - i : i]} opacity={hand?.finger === i ? 0.92 : 0.45} />
+        {/each}
+        <path transform="translate(0 6) rotate(48 71 66)" d={THUMB} fill={hand?.finger === 4 ? "#e9e9ee" : skin} />
+        <path transform="translate(0 6)" d={PALM} fill={dark ? "#242429" : "#cfcdc5"} />
+      </svg>
+    </div>
+  {/if}
 </div>

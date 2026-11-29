@@ -6,6 +6,7 @@
   import { app, type Mode, type Screen } from "../core/state.svelte";
   import { LANGS, T } from "../core/texts.svelte";
   import Logo from "./Logo.svelte";
+  import { swap } from "./swap";
 
   let { mode }: { mode: Mode | null } = $props();
 
@@ -90,7 +91,7 @@
       class="flex h-10 items-center gap-1.5 rounded-[10px] px-2.5 font-mono text-[13px] font-semibold text-dim uppercase hover:text-ink"
       aria-label={T.nav.language}
       title={T.nav.language}
-      onclick={() => app.setLang(nextLang)}
+      onclick={() => swap(() => app.setLang(nextLang))}
     >
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d={GLOBE} /></svg>
       {app.lang}
@@ -115,7 +116,7 @@
       class={icon}
       aria-label={T.nav.theme}
       title={T.nav.theme}
-      onclick={() => app.setTheme(app.theme === "dark" ? "light" : "dark")}
+      onclick={(e) => swap(() => app.setTheme(app.theme === "dark" ? "light" : "dark"), e.currentTarget)}
     >
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
         ><path d={app.theme === "dark" ? MOON : SUN} /></svg

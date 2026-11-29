@@ -1,0 +1,33 @@
+// A change of the whole page's look, drawn as a motion: the browser takes a
+// picture of the page before and after and moves between them on the
+// compositor, so nothing is laid out again per frame. A new language
+// cross-fades; a new theme opens as a circle from the button that asked for it.
+// Without the browser's support, or with reduced motion, the change is
+// simply made.
+
+import { flushSync } from "svelte";
+
+const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+export function swap(change: () => void, from?: HTMLElement) {
+  if (!document.startViewTransition || reduced()) {
+    change();
+    return;
+  }
+  const root = document.documentElement;
+  const kind = from ? "vt-circle" : "vt-fade";
+  root.classList.add(kind);
+  const t = document.startViewTransition(() => flushSync(change));
+  t.finished.finally(() => root.classList.remove(kind));
+  if (!from) return;
+  const b = from.getBoundingClientRect();
+  const x = b.left + b.width / 2;
+  const y = b.top + b.height / 2;
+  const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  t.ready.then(() =>
+    root.animate(
+      { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+      { duration: 480, easing: "cubic-bezier(0.4, 0, 0.2, 1)", pseudoElement: "::view-transition-new(root)" },
+    ),
+  );
+}

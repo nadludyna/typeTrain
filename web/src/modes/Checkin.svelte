@@ -5,7 +5,7 @@
   import type { Checkin } from "../core/api-types";
   import { deep, fingerColor } from "../core/keys";
   import { app, keep } from "../core/state.svelte";
-  import { T } from "../core/texts";
+  import { T } from "../core/texts.svelte";
   import { refreshLearn } from "./learn";
 
   const ANSWERS = ["no", "little", "yes"] as const;

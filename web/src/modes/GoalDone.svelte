@@ -1,7 +1,7 @@
 <script lang="ts">
   // The daily goal is reached: said once, between rounds. Practice goes on
   // the moment you want it to.
-  import { T } from "../core/texts";
+  import { T } from "../core/texts.svelte";
 
   let { done }: { done: () => void } = $props();
 </script>

@@ -13,6 +13,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { type Browser, chromium } from "@playwright/test";
+import { returning } from "./seed";
 
 const args: Record<string, string> = Object.fromEntries(
   process.argv
@@ -68,12 +69,11 @@ async function oneRun(browser: Browser, cpu: number) {
     ([mode, kb]) => {
       localStorage.setItem("tt.screen", JSON.stringify(mode));
       localStorage.setItem("tt.checkedIn", "true");
-      localStorage.setItem("tt.introSeen", "true"); // the first visit's intro and guide would take the keys
-      localStorage.setItem("tt.guideSeen", "true");
       localStorage.setItem("tt.keyboard", JSON.stringify(kb));
     },
     [opt.mode, keyboard] as const,
   );
+  await returning(ctx);
   const page = await ctx.newPage();
   await page.goto("/");
   await page.waitForFunction((n) => document.querySelectorAll("[data-text] > span[data-m]").length > n, opt.keys + 1);

@@ -5,7 +5,7 @@
   // Tab or Enter goes on.
   import type { Round } from "../core/api-types";
   import { app } from "../core/state.svelte";
-  import { T } from "../core/texts";
+  import { T } from "../core/texts.svelte";
   import type { Shown } from "./source";
 
   let { result, done }: { result: Shown; done: () => void } = $props();

@@ -4,7 +4,7 @@
   import { get, post } from "../core/api";
   import type { File, Imported } from "../core/api-types";
     import { app } from "../core/state.svelte";
-  import { T } from "../core/texts";
+  import { T } from "../core/texts.svelte";
   import { refreshFreetype } from "../modes/freetype";
   import { refreshLearn } from "../modes/learn";
   import { refreshReinforce } from "../modes/reinforce";
@@ -60,8 +60,8 @@
     <div class="flex flex-col gap-2">
       <span class="text-sm text-sub">{T.settings.data}</span>
       <div class="flex gap-2">
-        <button type="button" class="rounded-lg bg-raised px-3 py-2 hover:text-accent-text" onclick={exportFile}>{T.settings.export}</button>
-        <label class="cursor-pointer rounded-lg bg-raised px-3 py-2 hover:text-accent-text"
+        <button type="button" class="btn" onclick={exportFile}>{T.settings.export}</button>
+        <label class="cursor-pointer btn"
           >{T.settings.import}<input type="file" accept="application/json" class="hidden" onchange={importFile} /></label
         >
       </div>
@@ -69,15 +69,15 @@
     <div class="flex flex-col gap-2">
       <span class="text-sm text-sub">{T.settings.first}</span>
       <div class="flex gap-2">
-        <button type="button" class="rounded-lg bg-raised px-3 py-2 hover:text-accent-text" onclick={() => app.replay("logo")}>{T.settings.replayIntro}</button>
-        <button type="button" class="rounded-lg bg-raised px-3 py-2 hover:text-accent-text" onclick={() => app.replay("guide")}>{T.settings.replayGuide}</button>
+        <button type="button" class="btn" onclick={() => app.replay("logo")}>{T.settings.replayIntro}</button>
+        <button type="button" class="btn" onclick={() => app.replay("guide")}>{T.settings.replayGuide}</button>
       </div>
     </div>
     {#if asking}
       <div class="flex flex-col gap-3 rounded-xl bg-bad-soft p-4">
         <span>{asking === "learn" ? T.settings.confirmLearn : T.settings.confirmReset}</span>
         <div class="flex gap-2">
-          <button type="button" class="rounded-lg bg-raised px-3 py-2" onclick={() => (asking = null)}>{T.settings.cancel}</button>
+          <button type="button" class="btn" onclick={() => (asking = null)}>{T.settings.cancel}</button>
           <button type="button" class="rounded-lg bg-bad px-3 py-2 text-white" onclick={confirm}
             >{asking === "learn" ? T.settings.restartLearn : T.settings.reset}</button
           >
@@ -85,8 +85,8 @@
       </div>
     {:else}
       <div class="flex gap-2">
-        <button type="button" class="rounded-lg bg-raised px-3 py-2 hover:text-accent-text" onclick={() => (asking = "learn")}>{T.settings.restartLearn}</button>
-        <button type="button" class="rounded-lg bg-raised px-3 py-2 hover:text-accent-text text-bad" onclick={() => (asking = "all")}>{T.settings.reset}</button>
+        <button type="button" class="btn" onclick={() => (asking = "learn")}>{T.settings.restartLearn}</button>
+        <button type="button" class="btn text-bad" onclick={() => (asking = "all")}>{T.settings.reset}</button>
       </div>
     {/if}
   </div>

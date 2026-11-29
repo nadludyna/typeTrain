@@ -1,6 +1,9 @@
 // Every text the page shows, in one place, in each language of the site.
 // English is the whole table; another language lists only what it has
-// written, and the rest stays English until it is.
+// written, and the rest stays English until it is. T is reactive: a new
+// language redraws only the words.
+
+import { kept } from "./stored";
 
 const en = {
   nav: {
@@ -249,21 +252,15 @@ function merge(base: unknown, over: unknown): unknown {
   return out;
 }
 
-/** T is the texts of the language in use; useLang fills it again for another one. */
-export const T = {} as Texts;
+/** storedLang is the language chosen before, else the browser's own if the site has it. */
+export function storedLang(): Lang {
+  const l = kept<unknown>("lang", globalThis.navigator?.language?.slice(0, 2));
+  return LANGS.includes(l as Lang) ? (l as Lang) : "en";
+}
+
+/** T is the texts of the language in use. */
+export const T = $state(merge(en, tables[storedLang()]) as Texts);
 
 export function useLang(lang: Lang) {
   Object.assign(T, merge(en, tables[lang]));
 }
-
-/** storedLang is the language chosen before, else the browser's own if the site has it. */
-export function storedLang(): Lang {
-  let l: unknown;
-  try {
-    l = JSON.parse(localStorage.getItem("tt.lang") ?? "null");
-  } catch {}
-  if (typeof l !== "string") l = globalThis.navigator?.language?.slice(0, 2);
-  return LANGS.includes(l as Lang) ? (l as Lang) : "en";
-}
-
-useLang(storedLang());

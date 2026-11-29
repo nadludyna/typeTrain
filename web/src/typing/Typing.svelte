@@ -6,11 +6,10 @@
   import { ApiError } from "../core/api";
   import { Mark, Round } from "../core/round";
   import { app } from "../core/state.svelte";
-  import { T } from "../core/texts";
+  import { T } from "../core/texts.svelte";
   import type { After, Piece, Source } from "../modes/source";
   import { toast } from "../ui/messages.svelte";
-  import HandsOnKeys from "../ui/HandsOnKeys.svelte";
-  import Keyboard from "./Keyboard.svelte";
+  import Board from "./Board.svelte";
 
   let {
     source,
@@ -41,7 +40,6 @@
   let generation = 0;
 
   let box = $state<HTMLDivElement>();
-  let board = $state<HTMLDivElement>();
   let spans: HTMLSpanElement[] = $state([]);
   let caret = $state({ x: 0, y: 0, h: 0, scroll: 0 });
   // the text's line height and font size: read once, not on every key
@@ -148,7 +146,7 @@
     if (want !== " " && want !== "") {
       const ok = marks[at] === Mark.Right;
       const [right = 0, all = 0] = app.liveLetters[want] ?? [];
-      app.liveLetters = { ...app.liveLetters, [want]: [right + (ok ? 1 : 0), all + 1] };
+      app.liveLetters[want] = [right + (ok ? 1 : 0), all + 1]; // only what reads this letter redraws
       app.lastPress = { ch: want, ok, n: (app.lastPress?.n ?? 0) + 1 };
     }
     if (out.portionDone >= 0) more(out.portionDone);
@@ -261,15 +259,6 @@
     untrack(() => load());
   });
 
-  // The footer's "New round" button does what Tab does.
-  let again = app.again;
-  $effect(() => {
-    if (app.again === again) return;
-    again = app.again;
-    untrack(() => {
-      if (!busy) load();
-    });
-  });
 
   $effect(() => {
     const onResize = () => {
@@ -300,7 +289,7 @@
 <!-- The text on the page, no box round it, in the keyboard's column: the
      words are what the eye is for. Under it a thin line for the round and
      the live numbers. -->
-<section class="flex w-full flex-col gap-2.5" aria-label="Text to type">
+<section class="flex w-full flex-col gap-2.5" aria-label="Text to type" aria-busy={busy}>
   <div
     bind:this={box}
     class="relative overflow-hidden font-mono text-[30px] leading-[1.55] tracking-[0.01em] will-change-transform [contain:layout_paint] max-md:text-[24px]"
@@ -344,10 +333,4 @@
   </div>
 </section>
 
-{#if app.layout && app.keyboard[source.mode]}
-  <!-- a phone has no keys to show where they are -->
-  <div bind:this={board} class="relative mt-auto max-md:hidden">
-    <Keyboard layout={app.layout} {next} {open} {waiting} hands />
-    {#if app.hands}<HandsOnKeys {board} target={next} />{/if}
-  </div>
-{/if}
+{#if app.keyboard[source.mode]}<Board {next} {open} {waiting} />{/if}

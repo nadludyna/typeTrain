@@ -7,7 +7,7 @@
   import type { Round } from "../core/api-types";
   import { deep, fingerColor } from "../core/keys";
   import { app, type Mode } from "../core/state.svelte";
-  import { T } from "../core/texts";
+  import { T } from "../core/texts.svelte";
   import Keyboard from "../typing/Keyboard.svelte";
   import Gauge from "../ui/Gauge.svelte";
 

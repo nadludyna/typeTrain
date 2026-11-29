@@ -3,28 +3,15 @@
 // Svelte redraws exactly what reads a changed field.
 
 import type { FreetypeStats, Layout, LearnStats, ReinforceStats } from "./api-types";
-import { type Lang, storedLang, useLang } from "./texts";
+import { keep, kept } from "./stored";
+import { type Lang, storedLang, useLang } from "./texts.svelte";
+
+export { keep };
 
 export type Mode = "learn" | "reinforce" | "freetype";
 export type Screen = "welcome" | Mode;
 export type Kind = "" | "weak" | "clean" | "sprint";
 type Theme = "dark" | "light";
-
-/** kept reads a choice kept in the browser (storage may be blocked: then def). */
-function kept<T>(key: string, def: T): T {
-  try {
-    const v = localStorage.getItem(`tt.${key}`);
-    return v === null ? def : (JSON.parse(v) as T);
-  } catch {
-    return def;
-  }
-}
-
-export function keep(key: string, value: unknown) {
-  try {
-    localStorage.setItem(`tt.${key}`, JSON.stringify(value));
-  } catch {}
-}
 
 class State {
   screen = $state<Screen>(kept("screen", "welcome"));
@@ -38,11 +25,8 @@ class State {
   intro = $state<"logo" | "guide" | null>(
     !kept("introSeen", false) ? "logo" : !kept("guideSeen", false) ? "guide" : null,
   );
-  guideSeen = kept("guideSeen", false);
   /** shown: the page is in; it rises in once the logo has flown to its place */
   shown = $state(kept("introSeen", false));
-  /** again: counts the asks for a new round from outside the typing screen */
-  again = $state(0);
 
   /** keyboard: shown in each mode, by default only in Learn. */
   keyboard = $state<Record<Mode, boolean>>(kept("keyboard", { learn: true, reinforce: false, freetype: false }));
@@ -54,7 +38,7 @@ class State {
   checkedIn = $state<boolean>(kept("checkedIn", false)); // Learn's first question is answered
   welcomed = $state<boolean>(kept("welcomed", false));
   theme = $state<Theme>(kept("theme", "dark"));
-  /** lang: the language of the site; the page is drawn again in it when it changes */
+  /** lang: the language of the site */
   lang = $state<Lang>(storedLang());
   /** hands: the hands lie on the keyboard in every mode, the finger for the next key reaching to it */
   hands = $state<boolean>(kept("hands", true));
@@ -81,10 +65,25 @@ class State {
     document.documentElement.lang = lang;
   }
 
+  toggleKeyboard(mode: Mode) {
+    this.keyboard[mode] = !this.keyboard[mode];
+    keep("keyboard", this.keyboard);
+  }
+
+  toggleHands() {
+    this.hands = !this.hands;
+    keep("hands", this.hands);
+  }
+
+  /** see marks a part of the first visit as seen: the logo is followed by the guide, the guide by nothing. */
+  see(what: "logo" | "guide") {
+    keep(what === "logo" ? "introSeen" : "guideSeen", true);
+    this.intro = what === "logo" ? "guide" : null;
+  }
+
   /** replay plays the first visit again: the logo and the guide, or only the guide. */
   replay(what: "logo" | "guide") {
     this.settingsOpen = false;
-    this.guideSeen = false;
     keep("guideSeen", false);
     if (what === "logo") {
       keep("introSeen", false);

@@ -130,6 +130,29 @@
   box-shadow: 0 2px 0 rgb(0 0 0 / 0.35);
 }
 
+/* A quiet button: a key chip and its label, lit on hover. */
+@utility ghost {
+  display: flex;
+  height: 28px;
+  align-items: center;
+  gap: 6px;
+  border-radius: 8px;
+  padding: 0 8px;
+  &:hover {
+    color: var(--ink);
+  }
+}
+
+/* A button on a card (settings). */
+@utility btn {
+  border-radius: 8px;
+  padding: 8px 12px;
+  background: var(--raised);
+  &:hover {
+    color: var(--accent-text);
+  }
+}
+
 /* The one action of a screen: filled with the accent, breathing slowly so the eye finds it. */
 @utility primary {
   height: 48px;

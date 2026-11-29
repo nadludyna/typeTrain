@@ -4,7 +4,7 @@
 import { get, post, roundId, save } from "../core/api";
 import type { FreetypePortions, FreetypeResult, FreetypeStats, Result } from "../core/api-types";
 import { app, keep } from "../core/state.svelte";
-import { T } from "../core/texts";
+import { T } from "../core/texts.svelte";
 import { toast } from "../ui/messages.svelte";
 import { lengthOf, type Source, TIME_AHEAD_WORDS } from "./source";
 

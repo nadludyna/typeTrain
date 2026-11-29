@@ -75,7 +75,7 @@ func check(t *trainer.Trainer, f File) string {
 	if p.Unlocked < 0 || p.Unlocked > letters || p.Lap < 0 || p.Lap > laps {
 		return "progress: unlocked or lap out of range"
 	}
-	if p.Mastery != 0 && !slices.Contains(t.Cfg.Masteries, p.Mastery) {
+	if p.Mastery != 0 && !t.ValidMastery(p.Mastery) {
 		return "progress: mastery is not one of the choices"
 	}
 	for c, k := range p.Letters {

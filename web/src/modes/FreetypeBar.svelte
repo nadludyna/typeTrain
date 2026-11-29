@@ -2,7 +2,7 @@
   // Freetype's line over the text: the word list, the kind of round, and the
   // round's length in words or seconds.
   import { app, keep } from "../core/state.svelte";
-  import { T } from "../core/texts";
+  import { T } from "../core/texts.svelte";
   import ControlLine from "../ui/ControlLine.svelte";
   import Field from "../ui/Field.svelte";
   import Picker from "../ui/Picker.svelte";

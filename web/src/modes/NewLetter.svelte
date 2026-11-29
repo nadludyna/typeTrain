@@ -4,9 +4,8 @@
   // seconds before the next round; any key starts at once, Esc holds it.
   import { deep, fingerColor } from "../core/keys";
   import { app } from "../core/state.svelte";
-  import { T } from "../core/texts";
-  import Keyboard from "../typing/Keyboard.svelte";
-  import HandsOnKeys from "../ui/HandsOnKeys.svelte";
+  import { T } from "../core/texts.svelte";
+  import Board from "../typing/Board.svelte";
 
   let { letter, done }: { letter: string; done: () => void } = $props();
 
@@ -23,7 +22,6 @@
       : T.letter.reach(row === 0 ? "up" : "down", home),
   );
   let held = $state(false);
-  let board = $state<HTMLElement>();
 
   $effect(() => {
     if (held) return;
@@ -80,12 +78,7 @@
     {#if !held}<span class="flex items-center gap-1.5"><kbd class="kbd">esc</kbd>{T.letter.hold}</span>{/if}
   </div>
 
-  {#if app.layout}
-    <div bind:this={board} class="relative mt-auto max-md:hidden">
-      <Keyboard layout={app.layout} next={letter} {open} hands />
-      {#if app.hands}<HandsOnKeys {board} target={letter} />{/if}
-    </div>
-  {/if}
+  <Board next={letter} {open} />
 </div>
 
 <style>

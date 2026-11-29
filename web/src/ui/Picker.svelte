@@ -4,7 +4,7 @@
   // drops open over the page. With children it shows them instead of the
   // label chip (Learn's ring), keeping the arrows beside them.
   import type { Snippet } from "svelte";
-  import { T } from "../core/texts";
+  import { T } from "../core/texts.svelte";
 
   interface Option {
     value: T;

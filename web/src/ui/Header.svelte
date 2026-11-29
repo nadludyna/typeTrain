@@ -3,7 +3,7 @@
   // on the right the modes as one row of icons (the open one shows its name)
   // and the page's own buttons: language, stats, theme, settings.
   import { app, type Mode, type Screen } from "../core/state.svelte";
-  import { LANGS, T } from "../core/texts";
+  import { LANGS, T } from "../core/texts.svelte";
   import Logo from "./Logo.svelte";
 
   let { mode }: { mode: Mode | null } = $props();

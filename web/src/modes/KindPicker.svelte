@@ -1,7 +1,7 @@
 <script lang="ts">
   // The kind of round in Reinforce and Freetype: usual, weak spots, clean, sprint.
   import { app, keep, type Kind } from "../core/state.svelte";
-  import { T } from "../core/texts";
+  import { T } from "../core/texts.svelte";
   import Segments from "../ui/Segments.svelte";
 
   let { mode, spots }: { mode: "reinforce" | "freetype"; spots: number } = $props();

@@ -12,9 +12,8 @@
   import { FIRST, line as freshLine, STEPS } from "../core/basics";
   import { deep, fingerColor } from "../core/keys";
   import { app, keep } from "../core/state.svelte";
-  import { T } from "../core/texts";
-  import Keyboard from "../typing/Keyboard.svelte";
-  import HandsOnKeys from "../ui/HandsOnKeys.svelte";
+  import { T } from "../core/texts.svelte";
+  import Board from "../typing/Board.svelte";
 
   const PAUSE = 700; // ms the tick shows before the next line
   const REPS = 5; // lines a step, then the next step opens
@@ -25,7 +24,6 @@
   let miss = $state(false);
   let ticked = $state(false);
   let reps = $state(0); // lines typed through in this visit of the step
-  let board = $state<HTMLElement>();
   let typed = $state(new Set<string>());
   let done = $state(new Set<number>()); // the steps with a line typed through
   const opened = new Set<number>([0]); // the steps whose first line was shown
@@ -43,7 +41,7 @@
     miss = false;
     at = 0;
     reps = 0;
-    stage = Math.max(0, step);
+    stage = step;
     if (step >= STEPS) return;
     line = opened.has(step) ? freshLine(step) : (FIRST[step] ?? "");
     opened.add(step);
@@ -59,9 +57,8 @@
     if (app.settingsOpen) return;
     if (e.key === "Enter" || e.key === "ArrowRight") {
       e.preventDefault();
-      if (finished) {
-        if (e.key === "Enter") start();
-      } else go(stage + 1);
+      if (!finished) go(stage + 1);
+      else if (e.key === "Enter") start();
       return;
     }
     if (e.key === "ArrowLeft") {
@@ -176,11 +173,8 @@
     {:else}
       <button
         type="button"
-        class="flex h-7 items-center gap-1.5 rounded-lg px-2 hover:text-ink {stage > 0 ? '' : 'invisible'}"
-        onclick={(e) => {
-          go(stage - 1);
-          e.currentTarget.blur();
-        }}><kbd class="kbd">←</kbd>{T.welcome.back}</button
+        class="ghost {stage > 0 ? '' : 'invisible'}"
+        onclick={() => go(stage - 1)}><kbd class="kbd">←</kbd>{T.welcome.back}</button
       >
       <!-- the lines of this step: a dot fills for each one typed through -->
       <span class="flex gap-1.5" role="img" aria-label="{reps} / {REPS}">
@@ -190,20 +184,12 @@
       </span>
       <button
         type="button"
-        class="flex h-7 items-center gap-1.5 rounded-lg px-2 hover:text-ink"
-        onclick={(e) => {
-          go(stage + 1);
-          e.currentTarget.blur();
-        }}>{stage + 1 < STEPS ? T.welcome.next : T.welcome.finish}<kbd class="kbd">→</kbd></button
+        class="ghost"
+        onclick={() => go(stage + 1)}>{stage + 1 < STEPS ? T.welcome.next : T.welcome.finish}<kbd class="kbd">→</kbd></button
       >
     {/if}
   </div>
 </section>
 
 <!-- the keyboard and the hand, the same through the whole lesson -->
-{#if app.layout}
-  <div bind:this={board} class="relative mt-auto max-md:hidden">
-    <Keyboard layout={app.layout} {next} open={typed} />
-    <HandsOnKeys {board} target={next} />
-  </div>
-{/if}
+<Board {next} open={typed} lesson />

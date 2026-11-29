@@ -4,9 +4,9 @@
   // and the page rises in under it. Any key or click jumps to the end. With
   // reduced motion the page only fades in.
   import { onMount } from "svelte";
-  import { app, keep } from "../core/state.svelte";
-  import { T } from "../core/texts";
-  import Logo from "../ui/Logo.svelte";
+  import { app } from "../core/state.svelte";
+  import { T } from "../core/texts.svelte";
+  import Logo, { NAME } from "../ui/Logo.svelte";
 
   const NAME_MS = 85; // a letter of the name
   const IDEA_MS = 32; // a letter of the idea
@@ -31,16 +31,13 @@
     ended = true;
     for (const t of timers) clearTimeout(t);
     fly?.finish();
-    name = 9;
+    name = NAME.length;
     idea = T.idea.length;
     app.shown = true;
     cover?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: OPEN_MS, easing: "ease-out", fill: "forwards" }).finished.then(end, end);
   }
 
-  function end() {
-    keep("introSeen", true);
-    app.intro = app.guideSeen ? null : "guide";
-  }
+  const end = () => app.see("logo");
 
   onMount(() => {
     const target = document.querySelector<HTMLElement>("[data-logo]");
@@ -69,7 +66,7 @@
     const middle = `translate(${innerWidth / 2 - cx}px, ${innerHeight / 2 - cy}px) scale(${SCALE})`;
     logo.style.transform = middle;
     await wait(300);
-    for (let i = 1; i <= 9 && !ended; i++) {
+    for (let i = 1; i <= NAME.length && !ended; i++) {
       name = i;
       await wait(NAME_MS);
     }

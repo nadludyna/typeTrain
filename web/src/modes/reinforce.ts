@@ -4,7 +4,7 @@
 import { get } from "../core/api";
 import type { ReinforceResult, ReinforceStats } from "../core/api-types";
 import { app, keep } from "../core/state.svelte";
-import { T } from "../core/texts";
+import { T } from "../core/texts.svelte";
 import { toast } from "../ui/messages.svelte";
 import { LetterStream, ROUND_WORDS } from "./letters";
 import { lengthOf, type Source } from "./source";

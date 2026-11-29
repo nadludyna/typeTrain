@@ -4,7 +4,7 @@
   import { post } from "../core/api";
   import type { Step } from "../core/api-types";
   import { app } from "../core/state.svelte";
-  import { T } from "../core/texts";
+  import { T } from "../core/texts.svelte";
   import ControlLine from "../ui/ControlLine.svelte";
   import Field from "../ui/Field.svelte";
   import Picker from "../ui/Picker.svelte";

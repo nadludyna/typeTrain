@@ -1,12 +1,15 @@
+<script lang="ts" module>
+  export const NAME = "typeTrain";
+</script>
+
 <script lang="ts">
   // The logo: the key mark, the name and the site's idea read as one line,
   // typeTrain until just thoughts remain. The intro types it: name and idea
   // show their first letters only, the rest keeps its room so nothing moves.
-  import { T } from "../core/texts";
+  import { T } from "../core/texts.svelte";
 
-  const NAME = ["type", "Train"];
-  let { name = 9, idea = Infinity }: { name?: number; idea?: number } = $props();
-  const typing = $derived(name < 9 || idea < T.idea.length);
+  const SPLIT = 4; // "type", then "Train" in the accent
+  let { name = NAME.length, idea = Infinity }: { name?: number; idea?: number } = $props();
 </script>
 
 <span
@@ -16,11 +19,9 @@
 >
 <span class="flex items-baseline gap-3 max-md:hidden" data-name>
   <span class="text-[28px] leading-none font-bold tracking-[-0.03em] whitespace-nowrap"
-    >{#if typing}{#each `${NAME[0]}${NAME[1]}` as ch, i (i)}<span
-          class="{i >= 4 ? 'text-accent-text' : ''} {i < name ? '' : 'opacity-0'}">{ch}</span
-        >{/each}{:else}{NAME[0]}<span class="text-accent-text">{NAME[1]}</span>{/if}</span
+    >{#each NAME as ch, i (i)}<span class="{i >= SPLIT ? 'text-accent-text' : ''} {i < name ? '' : 'opacity-0'}">{ch}</span>{/each}</span
   >
   <span class="text-[28px] leading-none font-medium tracking-[-0.03em] whitespace-nowrap text-muted max-xl:hidden"
-    >{#if typing}{#each T.idea as ch, i (i)}<span class={i < idea ? "" : "opacity-0"}>{ch}</span>{/each}{:else}{T.idea}{/if}</span
+    >{#each T.idea as ch, i (i)}<span class={i < idea ? "" : "opacity-0"}>{ch}</span>{/each}</span
   >
 </span>

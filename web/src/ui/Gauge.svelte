@@ -13,7 +13,7 @@
 <div
   role="img"
   aria-label="{letter.toUpperCase()}: {Math.round(value)}% of {mark}%"
-  class="relative flex-none"
+  class="relative flex-none [contain:strict]"
   style:width="{size}px"
   style:height="{size}px"
 >

@@ -6,8 +6,8 @@
   // of it carry how many times. lettersOnly keeps the three letter rows (a phone).
   // The case carries the board's own switch: the hand on the keys.
   import type { Key, Layout } from "../core/api-types";
-  import { app, keep } from "../core/state.svelte";
-  import { T } from "../core/texts";
+  import { app } from "../core/state.svelte";
+  import { T } from "../core/texts.svelte";
 
   let {
     layout,
@@ -35,10 +35,6 @@
     hands?: boolean;
   } = $props();
 
-  function toggleHands() {
-    app.hands = !app.hands;
-    keep("hands", app.hands);
-  }
 
   const U = 57; // px: a 52 px cap and its 5 px gap
   const units = (n: number) => Math.round(n * U - 5);
@@ -157,10 +153,7 @@
         : dark
           ? 'bg-white/5 text-[#a6a8af] shadow-[inset_0_0_0_1px_rgb(255_255_255/.06)] hover:text-ink'
           : 'bg-black/5 text-[#55565c] shadow-[inset_0_0_0_1px_rgb(0_0_0/.08)] hover:text-ink'}"
-      onclick={(e) => {
-        toggleHands();
-        e.currentTarget.blur();
-      }}
+      onclick={() => app.toggleHands()}
       ><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"
         ><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11.5v-7a1.5 1.5 0 0 1 3 0V12M14 11.5V6a1.5 1.5 0 0 1 3 0v8a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7l-2.2-3.6a1.5 1.5 0 0 1 2.4-1.8L8 15" /></svg
       >{T.keyboard.hands}</button

@@ -2,15 +2,10 @@
 // new browser, so a new guest with no rounds.
 
 import { expect, type Page, test } from "@playwright/test";
+import { returning } from "./seed";
 
-// Every test but the first visit's own starts after the intro and the guide.
-test.beforeEach(async ({ page }, info) => {
-  if (info.title.startsWith("first visit")) return;
-  await page.addInitScript(() => {
-    localStorage.setItem("tt.introSeen", "true");
-    localStorage.setItem("tt.guideSeen", "true");
-  });
-});
+// Every test here starts after the intro and the guide (first-visit.spec.ts has those).
+test.beforeEach(({ page }) => returning(page));
 
 const DELAY = 70; // ms between presses: about 170 wpm, under the server's 400
 
@@ -45,9 +40,7 @@ async function toLearn(page: Page) {
   await page.goto("/");
   await page.getByRole("button", { name: "Learn", exact: true }).click();
   await page.keyboard.press("1"); // the first question: No
-  await expect(page.locator("[data-text]")).toBeVisible();
-  // the answer reloads Learn's stats and with them the round: type only into the settled one
-  await page.waitForLoadState("networkidle");
+  await expect(page.getByRole("region", { name: "Text to type" })).toHaveAttribute("aria-busy", "false");
 }
 
 /** spinTo steps a picker with the arrow keys until it shows the wanted value. */
@@ -96,7 +89,7 @@ test("Basics: five lines a step, then the next opens by itself; arrows go back a
 });
 
 test("a Learn round is typed, saved and the next one starts", async ({ page }) => {
-  test.setTimeout(60_000); // a whole round at a human pace, beside the other tests
+  test.slow(); // a whole round at a human pace, beside the other tests
   await toLearn(page);
   await expect(page.getByLabel("Keyboard")).toBeVisible();
   await typeRound(page);
@@ -195,7 +188,7 @@ test("Freetype: a 10-word round ends on its result, and Enter goes on", async ({
 });
 
 test("Freetype: a time round ends when its time is up", async ({ page }) => {
-  test.setTimeout(60_000);
+  test.slow(); // a whole round at a human pace, beside the other tests
   await page.goto("/");
   await page.getByRole("button", { name: "Freetype" }).click();
   await spinTo(page, "Length", "15 s");
@@ -257,30 +250,4 @@ test("the language button goes round the languages and the choice stays", async 
   await expect(page.locator("html")).toHaveAttribute("lang", "pl");
   await page.reload();
   await expect(page.getByRole("button", { name: "Language" })).toHaveText("pl");
-});
-
-test("first visit: the logo types itself, a key skips it, the guide goes part by part, and neither comes back", async ({
-  page,
-}) => {
-  await page.goto("/");
-  const cover = page.getByTestId("intro");
-  await expect(cover).toBeVisible();
-  await page.keyboard.press("x"); // skips the logo; types nothing into the lesson
-  const guide = page.getByRole("dialog", { name: "Modes" });
-  await expect(guide).toBeVisible();
-  await page.keyboard.press("Enter");
-  await expect(page.getByRole("dialog", { name: "Your page" })).toBeVisible();
-  await page.keyboard.press("ArrowLeft");
-  await expect(guide).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(page.getByRole("dialog")).toHaveCount(0);
-  await expect(page.locator("main p[aria-label]")).toHaveAttribute("aria-label", "fj");
-  await page.reload();
-  await expect(page.getByRole("heading", { name: "Find home" })).toBeVisible();
-  await expect(cover).toHaveCount(0);
-  await expect(page.getByRole("dialog")).toHaveCount(0);
-  // settings play the guide again
-  await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: "Show the guide again" }).click();
-  await expect(guide).toBeVisible();
 });

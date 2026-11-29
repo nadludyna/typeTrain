@@ -6,6 +6,7 @@ package trainer
 
 import (
 	"math"
+	"slices"
 
 	"typingtrainer/internal/engine"
 	"typingtrainer/internal/storage"
@@ -39,8 +40,14 @@ func (t *Trainer) ParamsOf(p storage.Progress) engine.Params {
 
 // Mastery is the accuracy in % a typist's letters are mastered at.
 func (t *Trainer) Mastery(p storage.Progress) int {
-	return int(math.Round(100 * t.ParamsOf(p).AccMaster))
+	if p.Mastery > 0 {
+		return p.Mastery
+	}
+	return int(math.Round(100 * t.Cfg.Engine.AccMaster))
 }
+
+// ValidMastery is whether a typist may pick this accuracy, in %, for a mastered letter.
+func (t *Trainer) ValidMastery(n int) bool { return slices.Contains(t.Cfg.Masteries, n) }
 
 func (t *Trainer) LastLap() int { return t.Cfg.Engine.LastLap(t.Cfg.Laps) }
 

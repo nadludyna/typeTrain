@@ -3,12 +3,10 @@
   // Reinforce as the next step with the numbers it starts from. Enter goes on;
   // Esc stays in Learn.
   import { app } from "../core/state.svelte";
-  import { T } from "../core/texts";
-  import Keyboard from "../typing/Keyboard.svelte";
-  import HandsOnKeys from "../ui/HandsOnKeys.svelte";
+  import { T } from "../core/texts.svelte";
+  import Board from "../typing/Board.svelte";
 
   let { done }: { done: () => void } = $props();
-  let board = $state<HTMLElement>();
 
   const letters = $derived(app.learn?.letters ?? []);
   const all = $derived(new Set(letters.map((l) => l.char)));
@@ -66,10 +64,5 @@
     <span class="flex items-center gap-1.5"><kbd class="kbd">esc</kbd>{T.finish.stay}</span>
   </span>
 
-  {#if app.layout}
-    <div bind:this={board} class="relative mt-auto max-md:hidden">
-      <Keyboard layout={app.layout} open={all} hands />
-      {#if app.hands}<HandsOnKeys {board} />{/if}
-    </div>
-  {/if}
+  <Board open={all} />
 </section>

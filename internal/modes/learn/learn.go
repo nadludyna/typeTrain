@@ -6,7 +6,6 @@ package learn
 import (
 	"fmt"
 	"net/http"
-	"slices"
 
 	"typingtrainer/internal/history"
 	"typingtrainer/internal/profile"
@@ -191,7 +190,7 @@ func (m mode) mastery(w http.ResponseWriter, r *http.Request, user string) {
 	if !trainer.Read(w, r, m.t.Cfg.MaxSmallBodyBytes, &req) {
 		return
 	}
-	if !slices.Contains(m.t.Cfg.Masteries, req.Mastery) {
+	if !m.t.ValidMastery(req.Mastery) {
 		trainer.Bad(w, fmt.Sprintf("mastery: one of %v", m.t.Cfg.Masteries))
 		return
 	}

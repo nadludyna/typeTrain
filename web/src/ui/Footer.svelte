@@ -5,7 +5,7 @@
   import { app, keep, type Mode } from "../core/state.svelte";
   import { clock, saved } from "../core/today";
   import Picker from "./Picker.svelte";
-  import { T } from "../core/texts";
+  import { T } from "../core/texts.svelte";
 
   let { mode }: { mode: Mode | null } = $props();
 
@@ -14,40 +14,31 @@
   const share = $derived(app.goal ? Math.min(1, seconds / (app.goal * 60)) : 0);
   const C = 2 * Math.PI * 9;
   const GOALS = [0, 5, 10, 15, 20, 30, 45, 60];
-  function toggleKeyboard() {
-    if (!mode) return;
-    app.keyboard[mode] = !app.keyboard[mode];
-    keep("keyboard", app.keyboard);
-  }
-
   function setGoal(n: number) {
     app.goal = n;
     keep("goal", n);
   }
 
-  // A key of the page as a button: a click does what the key does. The button
-  // lets go of the focus at once, so the next Space or Enter goes to the text.
+  // A key of the page as a button: a click presses that key, so the button
+  // does exactly what the key does, wherever the key is handled.
   interface Hint {
-    keys: string[];
+    chip: string;
     label: string;
     shortcut: string;
-    run: () => void;
+    key: KeyboardEventInit;
   }
-  const settings: Hint = { keys: ["esc"], label: T.nav.settings, shortcut: "Escape", run: () => (app.settingsOpen = true) };
+  const settings: Hint = { chip: "esc", label: T.nav.settings, shortcut: "Escape", key: { key: "Escape", code: "Escape" } };
   const hints: Hint[] = $derived(
     mode
       ? [
-          { keys: ["tab"], label: T.footer.newRound, shortcut: "Tab", run: () => app.again++ },
+          { chip: "tab", label: T.footer.newRound, shortcut: "Tab", key: { key: "Tab", code: "Tab" } },
           settings,
-          { keys: ["~"], label: T.nav.stats, shortcut: "`", run: () => (app.statsOpen = !app.statsOpen) },
-          { keys: ["alt+k"], label: T.footer.keyboard, shortcut: "Alt+K", run: toggleKeyboard },
+          { chip: "~", label: T.nav.stats, shortcut: "`", key: { key: "`", code: "Backquote" } },
+          { chip: "alt+k", label: T.footer.keyboard, shortcut: "Alt+K", key: { key: "k", code: "KeyK", altKey: true } },
         ]
       : [settings],
   );
-  const press = (run: () => void) => (e: MouseEvent) => {
-    run();
-    (e.currentTarget as HTMLElement).blur();
-  };
+  const press = (key: KeyboardEventInit) => window.dispatchEvent(new KeyboardEvent("keydown", { ...key, cancelable: true }));
 </script>
 
 <footer class="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-6 px-8 py-3 [@media(max-height:620px)]:py-1.5 text-[13px] text-dim max-md:grid-cols-[1fr_auto] max-md:gap-4 max-md:px-4">
@@ -81,11 +72,11 @@
     {#each hints as h, i (h.label)}
       <button
         type="button"
-        class="flex h-7 items-center gap-1.5 rounded-lg px-2 whitespace-nowrap hover:text-ink {i > 0 ? 'max-lg:hidden' : ''}"
+        class="ghost whitespace-nowrap {i > 0 ? 'max-lg:hidden' : ''}"
         aria-keyshortcuts={h.shortcut}
-        onclick={press(h.run)}
+        onclick={() => press(h.key)}
       >
-        {#each h.keys as k (k)}<kbd class="kbd">{k}</kbd>{/each}{h.label}
+        <kbd class="kbd">{h.chip}</kbd>{h.label}
       </button>
     {/each}
   </div>

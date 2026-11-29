@@ -5,7 +5,7 @@
   import { get } from "./core/api";
   import type { Layout } from "./core/api-types";
   import { app, keep, type Mode } from "./core/state.svelte";
-  import { T } from "./core/texts";
+  import { T } from "./core/texts.svelte";
   import { saved, todayKey } from "./core/today";
   import { refreshFreetype } from "./modes/freetype";
   import { refreshLearn } from "./modes/learn";
@@ -47,8 +47,7 @@
     if (app.settingsOpen) return;
     if (mode && e.altKey && e.code === "KeyK") {
       e.preventDefault();
-      app.keyboard[mode] = !app.keyboard[mode];
-      keep("keyboard", app.keyboard);
+      app.toggleKeyboard(mode);
     } else if (mode && !app.statsOpen && e.code === "Backquote") {
       // the key left of 1, whatever the system layout prints on it (` or ё)
       e.preventDefault();
@@ -60,14 +59,20 @@
   }
 </script>
 
-<svelte:window onkeydown={onKey} />
+<!-- a button clicked with the mouse lets go of the focus, so the next Space or Enter goes to the text, not to it -->
+<svelte:window
+  onkeydown={onKey}
+  onclick={(e) => {
+    if (e.detail > 0 && e.target instanceof Element) e.target.closest("button")?.blur();
+  }}
+/>
 
 <!-- One screen: the page is as tall as the window and never scrolls. Every
      screen lives in the same frame, one column of fixed size with fixed places
      (the mode's line, the text, the keyboard), so nothing moves between
      screens; a window too small for the frame scales it down whole, the same
      for every screen (ui/fit.ts). -->
-{#key app.lang}<div class="flex h-dvh flex-col overflow-hidden">
+<div class="flex h-dvh flex-col overflow-hidden">
   <Header {mode} />
 
   <main class="flex min-h-0 flex-1 flex-col items-center px-8 pt-1 pb-2 max-md:px-4 {app.shown ? 'rise' : 'opacity-0'}">
@@ -87,6 +92,6 @@
 
 {#if app.settingsOpen}
   <Settings close={() => (app.settingsOpen = false)} />
-{/if}{/key}
+{/if}
 {#if app.intro === "logo"}<Intro />{:else if app.intro === "guide"}<Guide />{/if}
 <Toasts />

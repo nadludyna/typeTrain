@@ -14,6 +14,8 @@
   import Settings from "./screens/Settings.svelte";
   import Stats from "./screens/Stats.svelte";
   import Welcome from "./screens/Welcome.svelte";
+  import Guide from "./screens/Guide.svelte";
+  import Intro from "./screens/Intro.svelte";
   import Footer from "./ui/Footer.svelte";
   import { fit } from "./ui/fit";
   import Header from "./ui/Header.svelte";
@@ -68,7 +70,7 @@
 {#key app.lang}<div class="flex h-dvh flex-col overflow-hidden">
   <Header {mode} />
 
-  <main class="flex min-h-0 flex-1 flex-col items-center px-8 pt-1 pb-2 max-md:px-4">
+  <main class="flex min-h-0 flex-1 flex-col items-center px-8 pt-1 pb-2 max-md:px-4 {app.shown ? 'rise' : 'opacity-0'}">
     <div class="flex min-h-0 w-full flex-1 items-center justify-center {app.statsOpen ? 'hidden' : ''}">
       <div use:fit class="flex h-[656px] w-[894px] flex-col gap-7 max-md:h-auto max-md:w-full">
         {#if app.screen === "welcome"}
@@ -80,10 +82,11 @@
     </div>
     {#if app.statsOpen && mode}<div class="flex min-h-0 w-full flex-1 justify-center overflow-y-auto"><Stats {mode} /></div>{/if}
   </main>
-  <Footer {mode} />
+  <div class={app.shown ? "rise" : "opacity-0"}><Footer {mode} /></div>
 </div>
 
 {#if app.settingsOpen}
   <Settings close={() => (app.settingsOpen = false)} />
 {/if}{/key}
+{#if app.intro === "logo"}<Intro />{:else if app.intro === "guide"}<Guide />{/if}
 <Toasts />

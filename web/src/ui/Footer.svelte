@@ -51,7 +51,7 @@
 </script>
 
 <footer class="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-6 px-8 py-3 [@media(max-height:620px)]:py-1.5 text-[13px] text-dim max-md:grid-cols-[1fr_auto] max-md:gap-4 max-md:px-4">
-  <div class="flex items-center gap-4 whitespace-nowrap">
+  <div class="flex items-center gap-4 justify-self-start whitespace-nowrap" data-guide="day">
     <span class="flex items-center gap-2" title={T.footer.todayTip}>
       <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" class="-rotate-90">
         <circle cx="12" cy="12" r="9" fill="none" stroke="var(--track)" stroke-width="3" />
@@ -77,7 +77,7 @@
     <span class="flex items-center gap-1.5"><b class="font-mono font-semibold text-ink">{day.rounds}</b>{T.footer.rounds(day.rounds)}</span>
   </div>
 
-  <div class="flex flex-wrap items-center justify-center gap-x-2 gap-y-2 max-md:hidden">
+  <div class="flex flex-wrap items-center justify-center gap-x-2 gap-y-2 max-md:hidden" data-guide="keys">
     {#each hints as h, i (h.label)}
       <button
         type="button"

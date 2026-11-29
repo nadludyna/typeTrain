@@ -3,7 +3,8 @@
   // import, start Learn over, reset).
   import { get, post } from "../core/api";
   import type { File, Imported } from "../core/api-types";
-    import { T } from "../core/texts";
+    import { app } from "../core/state.svelte";
+  import { T } from "../core/texts";
   import { refreshFreetype } from "../modes/freetype";
   import { refreshLearn } from "../modes/learn";
   import { refreshReinforce } from "../modes/reinforce";
@@ -63,6 +64,13 @@
         <label class="cursor-pointer rounded-lg bg-raised px-3 py-2 hover:text-accent-text"
           >{T.settings.import}<input type="file" accept="application/json" class="hidden" onchange={importFile} /></label
         >
+      </div>
+    </div>
+    <div class="flex flex-col gap-2">
+      <span class="text-sm text-sub">{T.settings.first}</span>
+      <div class="flex gap-2">
+        <button type="button" class="rounded-lg bg-raised px-3 py-2 hover:text-accent-text" onclick={() => app.replay("logo")}>{T.settings.replayIntro}</button>
+        <button type="button" class="rounded-lg bg-raised px-3 py-2 hover:text-accent-text" onclick={() => app.replay("guide")}>{T.settings.replayGuide}</button>
       </div>
     </div>
     {#if asking}

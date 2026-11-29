@@ -34,6 +34,13 @@ class State {
   freetype = $state<FreetypeStats | null>(null);
   statsOpen = $state(false);
   settingsOpen = $state(false);
+  /** intro: what the first visit shows over the page: the logo, then the guide; null when nothing */
+  intro = $state<"logo" | "guide" | null>(
+    !kept("introSeen", false) ? "logo" : !kept("guideSeen", false) ? "guide" : null,
+  );
+  guideSeen = kept("guideSeen", false);
+  /** shown: the page is in; it rises in once the logo has flown to its place */
+  shown = $state(kept("introSeen", false));
   /** again: counts the asks for a new round from outside the typing screen */
   again = $state(0);
 
@@ -72,6 +79,18 @@ class State {
     this.lang = lang;
     keep("lang", lang);
     document.documentElement.lang = lang;
+  }
+
+  /** replay plays the first visit again: the logo and the guide, or only the guide. */
+  replay(what: "logo" | "guide") {
+    this.settingsOpen = false;
+    this.guideSeen = false;
+    keep("guideSeen", false);
+    if (what === "logo") {
+      keep("introSeen", false);
+      this.shown = false;
+    }
+    this.intro = what;
   }
 
   go(screen: Screen) {

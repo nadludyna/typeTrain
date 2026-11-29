@@ -3,6 +3,15 @@
 
 import { expect, type Page, test } from "@playwright/test";
 
+// Every test but the first visit's own starts after the intro and the guide.
+test.beforeEach(async ({ page }, info) => {
+  if (info.title.startsWith("first visit")) return;
+  await page.addInitScript(() => {
+    localStorage.setItem("tt.introSeen", "true");
+    localStorage.setItem("tt.guideSeen", "true");
+  });
+});
+
 const DELAY = 70; // ms between presses: about 170 wpm, under the server's 400
 
 /** untyped is the visible text from the caret on. */
@@ -248,4 +257,30 @@ test("the language button goes round the languages and the choice stays", async 
   await expect(page.locator("html")).toHaveAttribute("lang", "pl");
   await page.reload();
   await expect(page.getByRole("button", { name: "Language" })).toHaveText("pl");
+});
+
+test("first visit: the logo types itself, a key skips it, the guide goes part by part, and neither comes back", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const cover = page.getByTestId("intro");
+  await expect(cover).toBeVisible();
+  await page.keyboard.press("x"); // skips the logo; types nothing into the lesson
+  const guide = page.getByRole("dialog", { name: "Modes" });
+  await expect(guide).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog", { name: "Your page" })).toBeVisible();
+  await page.keyboard.press("ArrowLeft");
+  await expect(guide).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.locator("main p[aria-label]")).toHaveAttribute("aria-label", "fj");
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Find home" })).toBeVisible();
+  await expect(cover).toHaveCount(0);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  // settings play the guide again
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Show the guide again" }).click();
+  await expect(guide).toBeVisible();
 });

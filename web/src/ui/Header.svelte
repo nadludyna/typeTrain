@@ -4,6 +4,7 @@
   // and the page's own buttons: language, stats, theme, settings.
   import { app, type Mode, type Screen } from "../core/state.svelte";
   import { LANGS, T } from "../core/texts";
+  import Logo from "./Logo.svelte";
 
   let { mode }: { mode: Mode | null } = $props();
 
@@ -26,19 +27,8 @@
 
 <!-- the modes drop to a line of their own only on a narrow phone; a short screen keeps one slim line -->
 <header class="grid grid-cols-[1fr_auto] items-center gap-6 px-8 py-3 [@media(max-height:960px)]:py-2.5 [@media(max-height:620px)]:py-1.5 max-md:gap-3 max-md:px-4 max-[560px]:grid-cols-[auto_1fr]">
-  <a href="/" class="flex items-center gap-3.5 justify-self-start" aria-label="typeTrain">
-    <span
-      aria-hidden="true"
-      class="flex size-10 flex-none items-end justify-center rounded-xl bg-accent pb-2.5 shadow-[0_3px_0_var(--accent-edge)] max-md:size-10 max-md:rounded-[10px] max-md:pb-2.5 [@media(max-height:620px)]:size-8 [@media(max-height:620px)]:rounded-lg [@media(max-height:620px)]:pb-2"
-      ><span class="h-1 w-5 rounded-full bg-on-accent max-md:w-4"></span></span
-    >
-    <!-- the name and the idea read as one line: typeTrain until just thoughts remain -->
-    <span class="flex items-baseline gap-3 max-md:hidden">
-      <span class="text-[28px] leading-none font-bold tracking-[-0.03em] whitespace-nowrap"
-        >type<span class="text-accent-text">Train</span></span
-      >
-      <span class="text-[28px] leading-none font-medium tracking-[-0.03em] whitespace-nowrap text-muted max-xl:hidden">{T.idea}</span>
-    </span>
+  <a href="/" data-logo class="flex items-center gap-3.5 justify-self-start {app.intro === 'logo' ? 'invisible' : ''}" aria-label="typeTrain">
+    <Logo />
   </a>
 
   <div class="flex items-center gap-4 justify-self-end max-[560px]:contents">
@@ -74,7 +64,7 @@
     {/each}
   </nav>
 
-  <div class="flex items-center gap-1 justify-self-end">
+  <div class="flex items-center gap-1 justify-self-end" data-guide="top">
     <button
       type="button"
       class="flex h-10 items-center gap-1.5 rounded-[10px] px-2.5 font-mono text-[13px] font-semibold text-dim uppercase hover:text-ink"

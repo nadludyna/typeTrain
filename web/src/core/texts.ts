@@ -62,6 +62,17 @@ const en = {
   toNext: (left: number, words: string) => (left === 1 ? `1 round to ${words}` : `${left} rounds to ${words}`),
   list: "Word list",
   picker: { hint: "scroll or use the arrows" },
+  guide: {
+    modes: { title: "Modes", text: "Basics, Learn, Reinforce and Freetype. Each trains one thing." },
+    top: { title: "Your page", text: "Language, stats, theme and settings." },
+    keyboard: { title: "Keyboard", text: "Shows where the next key is. The hand switch is on its case." },
+    day: { title: "Today", text: "Time typed today, your daily goal and rounds. Scroll over the goal to change it." },
+    keys: { title: "Keys", text: "Every key of the page, also as a button." },
+    next: "Next",
+    back: "Back",
+    skip: "Skip",
+    done: "Done",
+  },
   keyboard: { hands: "Hand" },
   letter: {
     newTitle: "New letter",
@@ -170,6 +181,9 @@ const en = {
     cancel: "Cancel",
     imported: (n: number) => `Progress loaded: ${n} rounds.`,
     importFail: "Couldn't load this file. Use one made with Export.",
+    first: "First visit",
+    replayIntro: "Play the intro again",
+    replayGuide: "Show the guide again",
   },
   welcome: {
     title: ["Find home", "Rest every finger", "Keep a rhythm", "Reach up, come back", "Your first words"],

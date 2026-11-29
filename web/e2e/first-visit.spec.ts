@@ -12,7 +12,7 @@ test("first visit: the logo types itself, a key skips it, the guide goes part by
   const guide = page.getByRole("dialog", { name: "Modes" });
   await expect(guide).toBeVisible();
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("dialog", { name: "Your page" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Your space" })).toBeVisible();
   await page.keyboard.press("ArrowLeft");
   await expect(guide).toBeVisible();
   await page.keyboard.press("Escape");
@@ -24,6 +24,6 @@ test("first visit: the logo types itself, a key skips it, the guide goes part by
   await expect(page.getByRole("dialog")).toHaveCount(0);
   // settings play the guide again
   await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: "Show the guide again" }).click();
+  await page.getByRole("button", { name: "Replay guide" }).click();
   await expect(guide).toBeVisible();
 });

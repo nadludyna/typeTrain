@@ -32,7 +32,7 @@ Every interface change is checked against this list before it is shown.
 ## Words
 
 - The maintainer writes every text the user sees. New interface gets placeholder texts.
-- Every text lives in `web/src/core/texts.ts`, one table per language.
+- Every text lives in `web/src/core/texts/`, one flat table per language (English is the whole one; a missing text falls back to it). Forms for numbers are written `one | other` (English) or `one | few | many` (Polish, Russian).
 - The interface comes in English, Polish and Russian.
 
 ## Learning the page

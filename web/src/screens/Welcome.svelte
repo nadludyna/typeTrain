@@ -94,8 +94,8 @@
 </script>
 
 
-<!-- the same places as a mode's screen: the line on top, the text, the line of the round, the keyboard -->
-<div class="flex h-[72px] w-full flex-none flex-col justify-between gap-2 max-md:h-auto">
+<!-- the same places as a mode's screen: the steps on top, then the step and its line, the line of the round, the keyboard -->
+<div class="flex h-[72px] w-full flex-none flex-col justify-center max-md:h-auto">
   <!-- how far through the lesson: a numbered tab a step, each opens its step again -->
   <div class="flex items-center gap-4">
     <div class="flex flex-1 gap-1.5">
@@ -120,15 +120,16 @@
       onclick={start}>{T.welcome.skip} →</button
     >
   </div>
-  <div class="flex flex-col gap-0.5">
-    <h1 class="text-xl leading-tight font-bold">{finished ? T.welcome.doneTitle : T.welcome.title[stage]}</h1>
-    <p class="truncate text-[15px] leading-snug font-medium text-sub">
-      {finished ? T.welcome.doneText(firstLetters.length) : T.welcome.text[stage]}
-    </p>
-  </div>
 </div>
 
 <section class="flex w-full flex-none flex-col gap-2.5" aria-label="Line to type">
+  <!-- the step: what it is and what to do, right over the line it asks for -->
+  <div class="mb-3 flex flex-col gap-1.5">
+    <h1 class="text-2xl leading-tight font-bold">{finished ? T.welcome.doneTitle : T.welcome.title[stage]}</h1>
+    <p class="text-base leading-snug font-medium text-sub">
+      {finished ? T.welcome.doneText(firstLetters.length) : T.welcome.text[stage]}
+    </p>
+  </div>
   <div class="flex h-[3.1em] items-start font-mono text-[30px] leading-[1.55]">
     {#if finished}
       <!-- the way into Learn, or round again -->

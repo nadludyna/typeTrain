@@ -39,7 +39,7 @@ const counter = async (page: Page) =>
 async function toLearn(page: Page) {
   await page.goto("/");
   await page.getByRole("button", { name: "Learn", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Have you learned touch typing before?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Tried touch typing before?" })).toBeVisible();
   await page.keyboard.press("1"); // the first question: No
   await expect(page.getByRole("region", { name: "Text to type" })).toHaveAttribute("aria-busy", "false");
 }
@@ -71,18 +71,18 @@ test("Basics: five lines a step, then the next opens by itself; arrows go back a
     for (const ch of line) await page.keyboard.press(ch === " " ? "Space" : ch);
     if (n < 4) await expect(shown).not.toHaveAttribute("aria-label", line);
   }
-  await step("Rest every finger");
+  await step("Place your hands");
   await expect(shown).toHaveAttribute("aria-label", "asdf jkl;");
   await page.keyboard.press("ArrowLeft");
   await step("Find home");
   await page.keyboard.press("ArrowRight");
-  await step("Rest every finger");
-  await page.getByRole("button", { name: "Your first words" }).click();
+  await step("Place your hands");
+  await page.getByRole("button", { name: "First real words" }).click();
   await expect(shown).toHaveAttribute("aria-label", "sad lad fed led all fall sale deal");
   await page.keyboard.press("Enter");
-  await step("You typed your first words");
+  await step("First words — done without looking");
   await page.keyboard.press("Enter");
-  await step("Have you learned touch typing before?");
+  await step("Tried touch typing before?");
   await page.keyboard.press("3"); // Yes
   await expect(page.locator("[data-text]")).toBeVisible();
   const stats = await page.request.get("/api/learn/stats").then((r) => r.json());
@@ -236,8 +236,8 @@ test("settings: export, and starting Learn over", async ({ page }) => {
     dialog.getByRole("button", { name: "Export" }).click(),
   ]);
   expect(download.suggestedFilename()).toMatch(/^typetrainer-.*\.json$/);
-  await dialog.getByRole("button", { name: "Start Learn over" }).click();
-  await dialog.getByRole("button", { name: "Start Learn over" }).click();
+  await dialog.getByRole("button", { name: "Restart Learn" }).click();
+  await dialog.getByRole("button", { name: "Restart Learn" }).click();
   await expect(dialog).toBeHidden();
   const stats = await page.request.get("/api/learn/stats").then((r) => r.json());
   expect(stats.history.count).toBe(0);
@@ -245,12 +245,15 @@ test("settings: export, and starting Learn over", async ({ page }) => {
 
 test("the language button goes round the languages and the choice stays", async ({ page }) => {
   await page.goto("/");
-  const lang = page.getByRole("button", { name: "Language" });
+  const lang = page.getByRole("button", { name: "Switch language" });
   await expect(lang).toHaveText("en");
   await lang.click();
   await expect(page.locator("html")).toHaveAttribute("lang", "pl");
+  // the page speaks Polish now, without being drawn again, and still after a reload
+  await expect(page.getByRole("button", { name: "Podstawy" })).toBeVisible();
   await page.reload();
-  await expect(page.getByRole("button", { name: "Language" })).toHaveText("pl");
+  await expect(page.getByRole("button", { name: "Zmień język" })).toHaveText("pl");
+  await expect(page.getByRole("heading", { name: "Znajdź bazę" })).toBeVisible();
 });
 
 test("keys go to the layer on top: the guide over the stats takes Escape", async ({ page }) => {
@@ -259,7 +262,7 @@ test("keys go to the layer on top: the guide over the stats takes Escape", async
   const stats = page.getByRole("region", { name: "Learn Stats" });
   await expect(stats).toBeVisible();
   await page.getByRole("banner").getByRole("button", { name: "Settings" }).click();
-  await page.getByRole("button", { name: "Show the guide again" }).click();
+  await page.getByRole("button", { name: "Replay guide" }).click();
   await expect(page.getByRole("dialog", { name: "Modes" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);

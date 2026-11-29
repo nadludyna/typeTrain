@@ -130,7 +130,7 @@
 </script>
 
 
-<section class="grid w-full max-w-[1136px] grid-cols-12 gap-4 max-md:grid-cols-1" aria-label="{T.nav[mode]} {T.nav.stats}">
+<section class="enter grid w-full max-w-[1136px] grid-cols-12 gap-4 max-md:grid-cols-1" aria-label="{T.nav[mode]} {T.nav.stats}">
   {#if !history || history.count === 0}
     <p class="col-span-full py-16 text-center text-lg font-medium text-sub">{T.stats.none}</p>
   {:else}

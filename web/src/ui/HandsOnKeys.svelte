@@ -87,7 +87,7 @@
 <div aria-hidden="true" class="pointer-events-none absolute inset-0 z-10">
   {#if scale}
     <div
-      class="absolute top-0 left-0 origin-center will-change-transform {hand ? '' : 'invisible'}"
+      class="absolute top-0 left-0 origin-center transition-transform duration-100 ease-out will-change-transform {hand ? '' : 'invisible'}"
       style:width="{100 * scale}px"
       style:height="{96 * scale}px"
       style:transform={hand?.move}

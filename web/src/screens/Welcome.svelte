@@ -124,12 +124,12 @@
 
 <section class="flex w-full flex-none flex-col gap-2.5" aria-label="Line to type">
   <!-- the step: what it is and what to do, right over the line it asks for -->
-  <div class="mb-3 flex flex-col gap-1.5">
+  {#key stage}<div class="enter mb-3 flex flex-col gap-1.5">
     <h1 class="text-2xl leading-tight font-bold">{finished ? T.welcome.doneTitle : T.welcome.title[stage]}</h1>
     <p class="text-base leading-snug font-medium text-sub">
       {finished ? T.welcome.doneText(firstLetters.length) : T.welcome.text[stage]}
     </p>
-  </div>
+  </div>{/key}
   <div class="flex h-[3.1em] items-start font-mono text-[30px] leading-[1.55]">
     {#if finished}
       <!-- the way into Learn, or round again -->
@@ -147,7 +147,7 @@
         <button type="button" class="text-sm font-semibold text-sub hover:text-ink" onclick={() => go(0)}>{T.welcome.again}</button>
       </div>
     {:else}
-      <p class="flex items-center" aria-label={line}>
+      {#key line}<p class="tick flex items-center" aria-label={line}>
         {#each line as ch, i (i)}
           {@const now = i === at && !ticked}
           <span
@@ -158,7 +158,7 @@
           >
         {/each}
         <span class="ml-4 font-ui text-2xl text-good transition-opacity duration-200 {ticked ? 'opacity-100' : 'opacity-0'}">✓</span>
-      </p>
+      </p>{/key}
     {/if}
   </div>
   <div class="h-[3px] rounded-full bg-track">
@@ -180,7 +180,7 @@
       <!-- the lines of this step: a dot fills for each one typed through -->
       <span class="flex gap-1.5" role="img" aria-label="{reps} / {REPS}">
         {#each { length: REPS } as _, i (i)}
-          <span class="size-2.5 rounded-full transition-colors {i < reps ? 'bg-good' : 'bg-track'}"></span>
+          <span class="size-2.5 rounded-full transition-[background-color,scale] duration-200 {i < reps ? 'scale-110 bg-good' : 'bg-track'}"></span>
         {/each}
       </span>
       <button

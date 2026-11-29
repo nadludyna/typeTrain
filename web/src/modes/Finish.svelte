@@ -34,7 +34,7 @@
 
 
 <!-- in the places of the typing screen: the title and the way on where the text stands, the keyboard where it stands -->
-<section class="flex w-full flex-1 flex-col gap-7">
+<section class="enter flex w-full flex-1 flex-col gap-7">
   <div class="flex h-[140px] flex-none flex-col justify-between">
     <div class="flex items-baseline gap-4">
       <h2 class="text-[28px] leading-tight font-bold">{T.finish.title}</h2>

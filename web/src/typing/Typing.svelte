@@ -54,6 +54,7 @@
   let generation = 0;
 
   let box = $state<HTMLDivElement>();
+  let textEl = $state<HTMLDivElement>();
   let spans: HTMLSpanElement[] = $state([]);
   let caret = $state({ x: 0, y: 0, h: 0, scroll: 0 });
   // the text's line height and font size: read once, not on every key
@@ -119,6 +120,7 @@
       if (id === generation) busy = false;
     }
     await tick();
+    textEl?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: "ease-out" }); // a new round fades in
     place();
   }
 
@@ -383,7 +385,7 @@
     style:height="{lines * 1.55}em"
     style:--focus={focus ? fingerColor(focus) : undefined}
   >
-    <div class="relative transition-transform duration-150" style:translate="0 {-caret.scroll}px" data-text>
+    <div bind:this={textEl} class="relative transition-transform duration-150" style:translate="0 {-caret.scroll}px" data-text>
       {#each chars as ch, i (i)}{#if extras[i]?.length}<span class="text-bad bg-bad-soft">{extras[i]?.join("")}</span
           >{/if}<span
           bind:this={spans[i]}
@@ -392,7 +394,7 @@
         >{/each}
       <span
         aria-hidden="true"
-        class="absolute top-0 left-0 w-[3px] rounded-sm bg-accent will-change-transform {started
+        class="absolute top-0 left-0 w-[3px] rounded-sm bg-accent transition-[translate] duration-[70ms] ease-out will-change-transform {started
           ? ''
           : 'animate-pulse'}"
         style:height="{caret.h}px"

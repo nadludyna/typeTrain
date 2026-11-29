@@ -43,10 +43,10 @@
 
 
 <!-- in the places of the typing screen: the letter where the text stands, the keyboard where it stands -->
-<div class="flex w-full flex-1 flex-col gap-7" role="status" aria-label="{T.letter.newTitle}: {letter}">
+<div class="enter flex w-full flex-1 flex-col gap-7" role="status" aria-label="{T.letter.newTitle}: {letter}">
   <div class="flex h-[140px] flex-none items-center gap-7">
     <span
-      class="relative grid size-[92px] flex-none place-items-center rounded-[18px] text-[46px] font-semibold text-[#f5f5f7] uppercase [text-shadow:0_2px_2px_rgb(0_0_0/.35)]"
+      class="pop relative grid size-[92px] flex-none place-items-center rounded-[18px] text-[46px] font-semibold text-[#f5f5f7] uppercase [text-shadow:0_2px_2px_rgb(0_0_0/.35)]"
       style:background="linear-gradient(180deg, color-mix(in srgb, {deep(color)} 92%, #fff), {deep(color)} 45%, color-mix(in srgb, {deep(color)} 90%, #000))"
       style:box-shadow="0 0 0 1px rgb(0 0 0/.5), 0 6px 0 color-mix(in srgb, {color} 35%, #000), 0 12px 24px rgb(0 0 0/.4)"
       >{letter}{#if letter === "f" || letter === "j"}<span class="absolute bottom-4 h-1 w-5 rounded-full bg-white/60"></span>{/if}</span

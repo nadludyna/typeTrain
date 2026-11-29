@@ -63,7 +63,7 @@
     e.preventDefault();
   }}
 >
-  {#if children}{@render children()}{:else}{options[at]?.label}{/if}
+  {#if children}{@render children()}{:else}{#key at}<span class="tick">{options[at]?.label}</span>{/key}{/if}
   <span class="flex flex-col">
     <button type="button" tabindex="-1" aria-label="next" class={arrow} disabled={at >= options.length - 1} onclick={() => step(1)}
       ><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" aria-hidden="true"

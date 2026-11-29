@@ -1,15 +1,21 @@
 <script lang="ts">
+  // The page's short messages, over the text: they drop in and fade away.
+  import { fade, fly } from "svelte/transition";
   import { drop, toasts } from "./messages.svelte";
 </script>
 
 <div class="pointer-events-none fixed inset-x-0 top-20 z-30 flex flex-col items-center gap-2" aria-live="polite">
   {#each toasts as t (t.id)}
-    <div class="pointer-events-auto flex items-center gap-3 rounded-xl bg-ink px-4 py-2 text-sm text-paper shadow-lg">
+    <div
+      class="pointer-events-auto flex items-center gap-3 rounded-xl border border-line bg-raised px-4 py-2 text-sm text-ink shadow-lg"
+      in:fly={{ y: -8, duration: 180 }}
+      out:fade={{ duration: 160 }}
+    >
       <span>{t.text}</span>
       {#if t.action}
         <button
           type="button"
-          class="rounded-md bg-paper/15 px-2 py-0.5 font-medium"
+          class="rounded-md bg-accent/15 px-2 py-0.5 font-medium text-accent-text hover:bg-accent/25"
           onclick={() => {
             t.action?.run();
             drop(t.id);

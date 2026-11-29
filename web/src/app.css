@@ -195,6 +195,30 @@
   }
 }
 
+/* Something that pops up in place: a card, a dialog, a new letter. */
+@utility pop {
+  animation: pop 200ms cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    scale: 0.94;
+  }
+}
+
+/* A value that changed in place (a picker's choice): it slides in from below. */
+@utility tick {
+  animation: tick 160ms ease-out backwards;
+}
+
+@keyframes tick {
+  from {
+    opacity: 0;
+    translate: 0 5px;
+  }
+}
+
 /* A screen coming in when you switch to it: short, so switching fast never feels held. */
 @utility enter {
   animation: enter 200ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
@@ -204,6 +228,12 @@
   from {
     opacity: 0;
     translate: 0 6px;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
   }
 }
 

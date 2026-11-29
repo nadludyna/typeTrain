@@ -14,7 +14,7 @@
 </script>
 
 
-<section class="card flex w-full max-w-[640px] flex-col items-center gap-4 self-center px-8 py-8 text-center" role="status">
+<section class="pop card flex w-full max-w-[640px] flex-col items-center gap-4 self-center px-8 py-8 text-center" role="status">
   <span class="grid size-14 place-items-center rounded-full bg-good/15 text-3xl text-good">✓</span>
   <h2 class="text-[28px] leading-tight font-bold">{T.goalDone.title}</h2>
   <p class="text-lg font-medium text-sub">{T.goalDone.text}</p>

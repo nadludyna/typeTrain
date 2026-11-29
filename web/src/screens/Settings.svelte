@@ -54,7 +54,7 @@
 
 <dialog
   bind:this={dialog}
-  class="m-auto w-96 rounded-2xl border border-line bg-surface p-6 text-ink shadow-[var(--rim-glow)] backdrop:bg-black/60"
+  class="pop m-auto w-96 rounded-2xl backdrop:animate-[fade_200ms_ease-out_backwards] border border-line bg-surface p-6 text-ink shadow-[var(--rim-glow)] backdrop:bg-black/60"
   onclose={close}
   aria-label={T.settings.title}
 >

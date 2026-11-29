@@ -70,7 +70,7 @@
 </script>
 
 
-<section class="flex min-h-0 w-full flex-col gap-3" aria-label="Result">
+<section class="enter flex min-h-0 w-full flex-col gap-3" aria-label="Result">
   {#if before.length}<p class="text-center text-[15px] font-medium text-sub">{T.result.against(before.length)}</p>{/if}
   <div class="grid grid-cols-3 gap-4 max-md:grid-cols-1">
     {#each stats as s (s.label)}

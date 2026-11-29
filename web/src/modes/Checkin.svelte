@@ -33,7 +33,7 @@
 </script>
 
 
-<section class="flex w-full flex-col items-center gap-6 pt-6">
+<section class="enter flex w-full flex-col items-center gap-6 pt-6">
   <div class="flex flex-col items-center gap-2 text-center">
     <h2 class="text-[34px] font-bold">{T.checkin.title}</h2>
     <p class="text-lg font-medium text-sub">{T.checkin.why}</p>

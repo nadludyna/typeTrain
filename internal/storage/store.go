@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"typingtrainer/internal/engine"
+	"typetrain/internal/engine"
 )
 
 // Progress is what Learn and Reinforce have learned about a typist.

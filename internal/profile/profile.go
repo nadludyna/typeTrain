@@ -10,7 +10,7 @@ import (
 	"math"
 	"slices"
 
-	"typingtrainer/internal/engine"
+	"typetrain/internal/engine"
 )
 
 type Params struct {

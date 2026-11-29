@@ -7,14 +7,14 @@ import (
 	"net/http"
 	"time"
 
-	"typingtrainer/internal/config"
-	"typingtrainer/internal/modes/freetype"
-	"typingtrainer/internal/modes/learn"
-	"typingtrainer/internal/modes/reinforce"
-	"typingtrainer/internal/static"
-	"typingtrainer/internal/storage"
-	"typingtrainer/internal/trainer"
-	"typingtrainer/web"
+	"typetrain/internal/config"
+	"typetrain/internal/modes/freetype"
+	"typetrain/internal/modes/learn"
+	"typetrain/internal/modes/reinforce"
+	"typetrain/internal/static"
+	"typetrain/internal/storage"
+	"typetrain/internal/trainer"
+	"typetrain/web"
 )
 
 // New is the whole program as one handler. guests: a guest cookie per

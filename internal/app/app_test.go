@@ -9,7 +9,7 @@ import (
 	"testing"
 	"testing/fstest"
 
-	"typingtrainer/internal/storage"
+	"typetrain/internal/storage"
 )
 
 // The whole program over HTTP, one guest per test unless a test asks for two.

@@ -7,10 +7,10 @@ import (
 	"strconv"
 	"testing"
 
-	"typingtrainer/internal/config"
-	"typingtrainer/internal/engine"
-	"typingtrainer/internal/trainer"
-	"typingtrainer/tools/sim/sim"
+	"typetrain/internal/config"
+	"typetrain/internal/engine"
+	"typetrain/internal/trainer"
+	"typetrain/tools/sim/sim"
 )
 
 const minGain = 3

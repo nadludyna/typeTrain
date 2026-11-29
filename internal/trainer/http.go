@@ -11,7 +11,7 @@ import (
 	"net/http"
 	"time"
 
-	"typingtrainer/internal/storage"
+	"typetrain/internal/storage"
 )
 
 // Handler serves one route for one typist.

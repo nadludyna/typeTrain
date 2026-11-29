@@ -32,7 +32,7 @@ jobs:
       - name: Build the site
         run: |
           cd web && npm ci && npm run pages && cd ..
-          GOOS=js GOARCH=wasm go build -trimpath -ldflags="-s -w" -o web/dist/page/app.wasm ./cmd/typetrainer
+          GOOS=js GOARCH=wasm go build -trimpath -ldflags="-s -w" -o web/dist/page/app.wasm ./cmd/typetrain
           cp "$(go env GOROOT)/lib/wasm/wasm_exec.js" web/dist/page/
       - uses: actions/upload-pages-artifact@v3
         with:

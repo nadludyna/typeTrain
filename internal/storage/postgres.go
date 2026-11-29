@@ -18,7 +18,7 @@ import (
 
 	_ "github.com/jackc/pgx/v5/stdlib"
 
-	"typingtrainer/internal/engine"
+	"typetrain/internal/engine"
 )
 
 //go:embed migrations/*.sql

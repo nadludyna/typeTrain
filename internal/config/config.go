@@ -4,10 +4,10 @@ package config
 import (
 	"time"
 
-	"typingtrainer/internal/engine"
-	"typingtrainer/internal/freetype"
-	"typingtrainer/internal/levels"
-	"typingtrainer/internal/profile"
+	"typetrain/internal/engine"
+	"typetrain/internal/freetype"
+	"typetrain/internal/levels"
+	"typetrain/internal/profile"
 )
 
 type Config struct {

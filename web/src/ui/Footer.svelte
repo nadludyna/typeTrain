@@ -87,7 +87,7 @@
 
   <div class="flex items-center gap-3 justify-self-end">
     <a
-      href="https://github.com/nadludyna/typeTrainer"
+      href="https://github.com/nadludyna/typeTrain"
       target="_blank"
       rel="noreferrer"
       aria-label={T.footer.github}

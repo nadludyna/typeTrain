@@ -8,7 +8,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"typingtrainer/internal/engine"
+	"typetrain/internal/engine"
 )
 
 // Default is the simulated typists the results are told for.

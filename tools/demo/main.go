@@ -12,11 +12,11 @@ import (
 	"strings"
 	"time"
 
-	"typingtrainer/internal/app"
-	"typingtrainer/internal/config"
-	"typingtrainer/internal/engine"
-	"typingtrainer/internal/storage"
-	"typingtrainer/internal/trainer"
+	"typetrain/internal/app"
+	"typetrain/internal/config"
+	"typetrain/internal/engine"
+	"typetrain/internal/storage"
+	"typetrain/internal/trainer"
 )
 
 func main() {

@@ -3,8 +3,8 @@ package history
 import (
 	"testing"
 
-	"typingtrainer/internal/engine"
-	"typingtrainer/internal/storage"
+	"typetrain/internal/engine"
+	"typetrain/internal/storage"
 )
 
 func keys(spec ...engine.Sample) []engine.Sample { return spec }

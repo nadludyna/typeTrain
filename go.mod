@@ -1,4 +1,4 @@
-module typingtrainer
+module typetrain
 
 go 1.25.0
 

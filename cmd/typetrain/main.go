@@ -1,6 +1,6 @@
 //go:build !(js && wasm)
 
-// The web server: go run ./cmd/typetrainer. With DATABASE_URL the data is
+// The web server: go run ./cmd/typetrain. With DATABASE_URL the data is
 // kept in PostgreSQL, without it in memory until the server stops; ADDR
 // changes where it listens (localhost:3000).
 package main
@@ -15,9 +15,9 @@ import (
 	"os/signal"
 	"syscall"
 
-	"typingtrainer/internal/app"
-	"typingtrainer/internal/config"
-	"typingtrainer/internal/storage"
+	"typetrain/internal/app"
+	"typetrain/internal/config"
+	"typetrain/internal/storage"
 )
 
 func main() {
@@ -38,11 +38,11 @@ func main() {
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	log.Printf("typeTrainer running. Open http://%s in your browser", cfg.Addr)
+	log.Printf("typeTrain running. Open http://%s in your browser", cfg.Addr)
 	if err := serve(ctx, newServer(cfg, handler), ln, cfg.Server); err != nil {
 		log.Fatal(err)
 	}
-	log.Println("typeTrainer stopped")
+	log.Println("typeTrain stopped")
 }
 
 func openStore() (storage.Store, error) {

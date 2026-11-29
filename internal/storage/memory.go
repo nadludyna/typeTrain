@@ -8,7 +8,7 @@ import (
 	"strings"
 	"sync"
 
-	"typingtrainer/internal/engine"
+	"typetrain/internal/engine"
 )
 
 type MemoryStore struct {

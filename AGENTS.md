@@ -1,5 +1,5 @@
 Be concise. Code, comments, commits: English.
-Run: `cd web && npm ci && npm run build`, then `go run ./cmd/typetrainer` → http://localhost:3000; `npm run dev` in `web/` for the page with hot reload. `DATABASE_URL=postgres://…` keeps data in PostgreSQL, else memory.
+Run: `cd web && npm ci && npm run build`, then `go run ./cmd/typetrain` → http://localhost:3000; `npm run dev` in `web/` for the page with hot reload. `DATABASE_URL=postgres://…` keeps data in PostgreSQL, else memory.
 Check before a PR: `go run ./tools/check`. It runs every linter and test; what it enforces is not repeated here.
 An interface change follows `DESIGN.md` and is checked against it before it is shown.
 Every tunable number lives in `internal/config`. Comments say why, never history: history is git.

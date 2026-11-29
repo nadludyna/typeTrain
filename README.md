@@ -2,16 +2,16 @@
   <img src="web/public/favicon.svg" width="72" alt="">
 </p>
 
-<h1 align="center">typeTrainer</h1>
+<h1 align="center">typeTrain</h1>
 
 <p align="center">
   until only thought remains<br><br>
-  <a href="https://nadludyna.github.io/typeTrainer/"><b>Start typing</b></a>
+  <a href="https://nadludyna.github.io/typeTrain/"><b>Start typing</b></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/nadludyna/typeTrainer/actions/workflows/tests.yml"><img src="https://github.com/nadludyna/typeTrainer/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
-  <a href="https://github.com/nadludyna/typeTrainer/actions/workflows/pages.yml"><img src="https://github.com/nadludyna/typeTrainer/actions/workflows/pages.yml/badge.svg" alt="Deploy"></a>
+  <a href="https://github.com/nadludyna/typeTrain/actions/workflows/tests.yml"><img src="https://github.com/nadludyna/typeTrain/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
+  <a href="https://github.com/nadludyna/typeTrain/actions/workflows/pages.yml"><img src="https://github.com/nadludyna/typeTrain/actions/workflows/pages.yml/badge.svg" alt="Deploy"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue" alt="License: GPL-3.0"></a>
 </p>
 
@@ -30,7 +30,7 @@ Needs [Go](https://go.dev/dl/) 1.25+ and [Node](https://nodejs.org/) 24+.
 
 ```
 cd web && npm ci && npm run build && cd ..
-go run ./cmd/typetrainer
+go run ./cmd/typetrain
 ```
 
 Open <http://localhost:3000>. Set `DATABASE_URL` to keep progress in PostgreSQL.

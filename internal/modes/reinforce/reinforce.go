@@ -7,11 +7,11 @@ package reinforce
 import (
 	"net/http"
 
-	"typingtrainer/internal/engine"
-	"typingtrainer/internal/levels"
-	"typingtrainer/internal/profile"
-	"typingtrainer/internal/storage"
-	"typingtrainer/internal/trainer"
+	"typetrain/internal/engine"
+	"typetrain/internal/levels"
+	"typetrain/internal/profile"
+	"typetrain/internal/storage"
+	"typetrain/internal/trainer"
 )
 
 type mode struct{ t *trainer.Trainer }

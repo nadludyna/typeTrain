@@ -1,21 +1,22 @@
 <script lang="ts">
-  // The footer: how much you typed today, the keys of the page, and the
-  // layout the trainer expects. In a narrow window only the first key stays.
-  import type { Round } from "../core/api-types";
-  import { app, type Mode } from "../core/state.svelte";
+  // The footer: how much you typed today against your daily goal (the ring
+  // fills as you type), the keys of the page, and the layout the trainer expects. In a narrow window only the first key stays.
+  import { app, keep, type Mode } from "../core/state.svelte";
+  import { clock, saved } from "../core/today";
+  import Select from "./Select.svelte";
   import { T } from "../core/texts";
 
   let { mode }: { mode: Mode | null } = $props();
 
-  const today = $derived.by(() => {
-    const day = new Date().toDateString();
-    const rounds: Round[] = [app.learn, app.reinforce, app.freetype].flatMap((s) => s?.history.rounds ?? []);
-    const mine = rounds.filter((r) => new Date(r.finishedAt).toDateString() === day);
-    // a round's time from its speed: chars / 5 per word, words / wpm minutes
-    const seconds = mine.reduce((s, r) => s + (r.wpm > 0 ? (r.chars / 5 / r.wpm) * 60 : 0), 0);
-    const m = Math.floor(seconds / 60);
-    return { rounds: mine.length, time: `${m}:${String(Math.round(seconds - m * 60)).padStart(2, "0")}` };
-  });
+  const day = $derived(saved());
+  const seconds = $derived(day.seconds + app.roundSeconds);
+  const share = $derived(app.goal ? Math.min(1, seconds / (app.goal * 60)) : 0);
+  const C = 2 * Math.PI * 9;
+  const GOALS = [0, 5, 10, 15, 20, 30, 45, 60];
+  function setGoal(n: number) {
+    app.goal = n;
+    keep("goal", n);
+  }
 
   const hints = $derived(
     mode
@@ -29,15 +30,31 @@
   );
 </script>
 
-<footer class="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-6 px-8 pt-4 pb-5 text-[13px] text-dim max-md:grid-cols-[1fr_auto] max-md:gap-4 max-md:px-4">
+<footer class="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-6 px-8 pt-4 pb-5 [@media(max-height:620px)]:py-1.5 text-[13px] text-dim max-md:grid-cols-[1fr_auto] max-md:gap-4 max-md:px-4">
   <div class="flex items-center gap-4 whitespace-nowrap">
     <span class="flex items-center gap-2" title={T.footer.todayTip}>
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"
-        ><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg
-      >
-      <b class="font-mono font-semibold text-ink">{today.time}</b>{T.footer.today}
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" class="-rotate-90">
+        <circle cx="12" cy="12" r="9" fill="none" stroke="var(--track)" stroke-width="3" />
+        {#if app.goal}<circle
+            cx="12"
+            cy="12"
+            r="9"
+            fill="none"
+            stroke={share >= 1 ? "var(--good)" : "#e9c85e"}
+            stroke-width="3"
+            stroke-linecap="round"
+            stroke-dasharray="{share * C} {C}"
+          />{/if}
+      </svg>
+      <b class="font-mono font-semibold text-ink tabular-nums">{clock(seconds)}</b>{#if app.goal}<span class="font-mono">/ {app.goal}:00</span>{:else}{T.footer.today}{/if}
     </span>
-    <span class="flex items-center gap-1.5"><b class="font-mono font-semibold text-ink">{today.rounds}</b>{T.footer.rounds(today.rounds)}</span>
+    <Select
+      label={T.footer.goal}
+      value={app.goal}
+      pick={setGoal}
+      options={GOALS.map((n) => ({ value: n, label: n ? T.footer.goalMin(n) : T.footer.goalOff }))}
+    />
+    <span class="flex items-center gap-1.5"><b class="font-mono font-semibold text-ink">{day.rounds}</b>{T.footer.rounds(day.rounds)}</span>
   </div>
 
   <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 max-md:hidden">

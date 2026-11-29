@@ -145,7 +145,7 @@
     aria-hidden="true"
     class="absolute top-3 left-[22px] text-sm leading-none font-bold tracking-[0.02em] {dark
       ? 'text-[#5d5f66] [text-shadow:0_1px_0_rgb(255_255_255/.07),0_-1px_0_rgb(0_0_0/.6)]'
-      : 'text-[#9a9ca3] [text-shadow:0_1px_0_rgb(255_255_255/.55),0_-1px_0_rgb(0_0_0/.18)]'}">type<span class="text-[#8a7a3e]">Trainer</span></span
+      : 'text-[#9a9ca3] [text-shadow:0_1px_0_rgb(255_255_255/.55),0_-1px_0_rgb(0_0_0/.18)]'}">type<span class="text-[#8a7a3e]">Train</span></span
   >
   {#if onhide}
     <button

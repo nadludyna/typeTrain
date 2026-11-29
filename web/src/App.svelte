@@ -6,6 +6,7 @@
   import type { Layout } from "./core/api-types";
   import { app, keep, type Mode } from "./core/state.svelte";
   import { T } from "./core/texts";
+  import { saved, todayKey } from "./core/today";
   import { refreshFreetype } from "./modes/freetype";
   import { refreshLearn } from "./modes/learn";
   import { refreshReinforce } from "./modes/reinforce";
@@ -14,6 +15,7 @@
   import Stats from "./screens/Stats.svelte";
   import Welcome from "./screens/Welcome.svelte";
   import Footer from "./ui/Footer.svelte";
+  import { fit } from "./ui/fit";
   import Header from "./ui/Header.svelte";
   import Toasts from "./ui/Toasts.svelte";
   import { toast } from "./ui/messages.svelte";
@@ -26,6 +28,16 @@
       await Promise.all([refreshLearn(), refreshReinforce(), refreshFreetype()]);
     } catch {
       toast(T.server);
+    }
+  });
+
+  // The daily goal, reached: once a day, between rounds (rounds are saved, so this follows a round)
+  $effect(() => {
+    const day = todayKey();
+    if (app.goal > 0 && app.goalDay !== day && saved().seconds >= app.goal * 60) {
+      app.goalDay = day;
+      keep("goalDay", day);
+      app.goalReached = true;
     }
   });
 
@@ -48,24 +60,25 @@
 
 <svelte:window onkeydown={onKey} />
 
-<div class="flex min-h-screen flex-col">
+<!-- One screen: the page is as tall as the window and never scrolls; a
+     screen too big for its room is scaled down whole (ui/fit.ts). -->
+<div class="flex h-dvh flex-col overflow-hidden">
   <Header {mode} />
 
-  <main class="flex flex-1 flex-col items-center gap-4 px-8 pt-1 pb-4 max-md:px-4">
+  <main class="flex min-h-0 flex-1 flex-col items-center gap-4 px-8 pt-1 pb-3 max-md:px-4">
     {#if app.screen === "welcome"}
-      <Welcome />
+      <div class="flex min-h-0 w-full flex-1 items-center justify-center">
+        <div use:fit class="flex w-[1008px] flex-col items-center max-md:w-full"><Welcome /></div>
+      </div>
     {:else}
       {#key app.screen}
-        <div
-          class="flex w-full flex-1 flex-col items-center justify-center gap-6 {app.statsOpen ? 'hidden' : ''} {mode &&
-          !app.keyboard[mode]
-            ? 'pb-[10vh]'
-            : 'pb-2'}"
-        >
-          <ModeScreen mode={app.screen} />
+        <div class="flex min-h-0 w-full flex-1 items-center justify-center {app.statsOpen ? 'hidden' : ''}">
+          <div use:fit class="flex w-[1008px] flex-col items-center gap-6 max-md:w-full">
+            <ModeScreen mode={app.screen} />
+          </div>
         </div>
       {/key}
-      {#if app.statsOpen && mode}<Stats {mode} />{/if}
+      {#if app.statsOpen && mode}<div class="flex min-h-0 w-full flex-1 justify-center overflow-y-auto"><Stats {mode} /></div>{/if}
     {/if}
   </main>
   <Footer {mode} />

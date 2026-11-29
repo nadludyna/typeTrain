@@ -32,8 +32,6 @@ class State {
   reinforce = $state<ReinforceStats | null>(null);
   freetype = $state<FreetypeStats | null>(null);
   statsOpen = $state(false);
-  /** typing: a round is under way, so the controls round the text step back */
-  typing = $state(false);
   settingsOpen = $state(false);
 
   /** keyboard: shown in each mode, by default only in Learn. */
@@ -46,6 +44,15 @@ class State {
   checkedIn = $state<boolean>(kept("checkedIn", false)); // Learn's first question is answered
   welcomed = $state<boolean>(kept("welcomed", false));
   theme = $state<Theme>(kept("theme", "dark"));
+  /** goal: minutes to practise a day, 0 for none; goalDay: the day it was last reached */
+  goal = $state<number>(kept("goal", 15));
+  goalDay = $state<string>(kept("goalDay", ""));
+  goalReached = $state(false);
+  /** roundSeconds: the running round's time so far, so today's clock moves while you type */
+  roundSeconds = $state(0);
+  /** liveLetters: this round's presses of each letter, [right, all]; lastPress: the last letter typed */
+  liveLetters = $state<Record<string, [number, number]>>({});
+  lastPress = $state<{ ch: string; ok: boolean; n: number } | null>(null);
 
   setTheme(theme: Theme) {
     this.theme = theme;

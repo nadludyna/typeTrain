@@ -5,7 +5,6 @@
   import { deep, fingerColor } from "../core/keys";
   import { app } from "../core/state.svelte";
   import { T } from "../core/texts";
-  import { fit } from "../ui/fit";
   import Keyboard from "../typing/Keyboard.svelte";
 
   let { letter, done }: { letter: string; done: () => void } = $props();
@@ -64,7 +63,7 @@
     </div>
   </div>
 
-  {#if app.layout}<div class="max-md:hidden" use:fit><Keyboard layout={app.layout} next={letter} {open} /></div>{/if}
+  {#if app.layout}<div class="max-md:hidden"><Keyboard layout={app.layout} next={letter} {open} /></div>{/if}
 
   <div class="flex items-center gap-3 text-sm font-medium text-sub">
     <div class="h-1 w-48 overflow-hidden rounded-full bg-track">

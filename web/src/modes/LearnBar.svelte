@@ -19,25 +19,66 @@
       letters: (app.layout?.rows[[1, 0, 2][i] ?? 0] ?? []).map((k) => k.char).filter((c) => /^[a-z]$/.test(c)),
     })),
   );
+  // While you type, the ring moves with this round: its own accuracy on the letter weighs in more the
+  // more you press it. The saved level replaces it when the round is in.
+  const level = $derived.by(() => {
+    if (!newest) return 0;
+    const [right = 0, all = 0] = app.liveLetters[newest.char] ?? [];
+    if (!all) return newest.level;
+    const w = all / (all + 20);
+    return newest.level * (1 - w) + (right / all) * 100 * w;
+  });
+  // Where each letter sits in the strip, read once and again on resize, so a press only moves the ring.
+  let strip = $state<HTMLElement>();
+  let flash = $state<HTMLElement>();
+  let spots = new Map<string, [number, number]>();
+  $effect(() => {
+    if (!strip) return;
+    const read = () => {
+      spots = new Map(
+        [...(strip?.querySelectorAll<HTMLElement>("[data-ch]") ?? [])].map((el) => [el.dataset.ch ?? "", [el.offsetLeft - 3, el.offsetTop - 3]]),
+      );
+    };
+    read();
+    const watch = new ResizeObserver(read);
+    watch.observe(strip);
+    return () => watch.disconnect();
+  });
+  $effect(() => {
+    const hit = app.lastPress;
+    const at = hit && spots.get(hit.ch);
+    if (!hit || !at || !flash) return;
+    flash.style.translate = `${at[0]}px ${at[1]}px`;
+    flash.style.borderColor = hit.ok ? "var(--good)" : "var(--bad)";
+    flash.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 350, easing: "ease-out" });
+  });
   const chip = "grid size-[26px] flex-none place-items-center rounded-[7px] font-mono text-sm font-semibold uppercase";
 </script>
 
 {#if stats && newest}
   <div
-    class="flex w-full max-w-[894px] items-center gap-4 transition-opacity duration-300 {app.typing ? 'opacity-40 hover:opacity-100' : ''}"
+    class="flex w-full max-w-[894px] items-center gap-4"
   >
-    <Gauge letter={newest.char} value={newest.level} mark={stats.mastery} color={fingerColor(newest.char)} />
+    <Gauge letter={newest.char} value={level} mark={stats.mastery} color={fingerColor(newest.char)} />
     <div
-      class="flex flex-1 items-end justify-between gap-4 rounded-xl bg-surface px-4 pt-2 pb-2.5 shadow-[inset_0_0_0_1px_var(--line)] max-lg:flex-wrap"
+      bind:this={strip}
+      class="relative flex flex-1 items-end justify-between gap-4 rounded-xl bg-surface will-change-transform px-4 pt-2 pb-2.5 shadow-[inset_0_0_0_1px_var(--line)] max-md:flex-wrap"
     >
+      <!-- one ring that moves to the letter just typed and fades: green right, red wrong -->
+      <span
+        bind:this={flash}
+        aria-hidden="true"
+        class="pointer-events-none absolute top-0 left-0 size-8 rounded-[9px] border-[3px] opacity-0 will-change-[transform,opacity]"
+      ></span>
       {#each rows as r, ri (r.label)}
-        {#if ri > 0}<span class="mb-0.5 h-[26px] w-px self-end bg-line max-lg:hidden"></span>{/if}
+        {#if ri > 0}<span class="mb-0.5 h-[26px] w-px self-end bg-line max-md:hidden"></span>{/if}
         <div class="flex flex-col gap-1.5">
           <span class="caption text-[11px] whitespace-nowrap text-dim">{r.label}</span>
           <div class="flex gap-[3px]">
             {#each r.letters as c (c)}
               {@const l = byChar.get(c)}
               <span
+                data-ch={c}
                 class="{chip} {l?.open
                   ? 'text-[#f5f5f7] [text-shadow:0_1px_1px_rgb(0_0_0/.35)]'
                   : c === waiting?.char
@@ -53,3 +94,4 @@
     </div>
   </div>
 {/if}
+

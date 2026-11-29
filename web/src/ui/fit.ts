@@ -1,46 +1,39 @@
-// fit scales an element down so it fits both the width it is given and the
-// window's height below its top, leaving room for the footer: the keyboard
-// stays whole on a short or narrow screen instead of running off it.
-
-const FOOTER = 64; // px kept free under it
-// never smaller than this: below it the keys get too small to read, and the page scrolls instead
-const SMALLEST = 0.85;
+// fit scales an element down, whole, until it fits the box of its parent:
+// the screen keeps its proportions at any window size and browser zoom
+// instead of running off the page. It never scales up.
 
 export function fit(node: HTMLElement) {
+  const parent = node.parentElement;
+  if (!parent) return {};
   let frame = 0;
   let zoom = 1;
+  const wide = window.matchMedia("(min-width: 768px)");
   const update = () => {
     frame = 0;
     // its size at full scale, from the size it has now: no reset, so no extra layout
     const box = node.getBoundingClientRect();
     const width = box.width / zoom;
     const height = box.height / zoom;
-    // the width it may take: the nearest box that has one (a display: contents wrapper has none)
-    let outer = node.parentElement;
-    while (outer && outer.clientWidth === 0) outer = outer.parentElement;
-    const room = outer?.clientWidth ?? window.innerWidth;
-    const z = Math.max(
-      SMALLEST,
-      Math.min(1, room / width, (window.innerHeight - box.top - window.scrollY - FOOTER) / height),
-    );
-    if (Math.abs(z - zoom) < 0.01) return; // the same size: nothing to repaint
+    if (!width || !height) return;
+    // below 768 px the screen takes the full width and reflows instead, so only its height counts there
+    const byWidth = wide.matches ? parent.clientWidth / width : 1;
+    const z = Math.min(1, byWidth, parent.clientHeight / height);
+    if (Math.abs(z - zoom) < 0.005) return; // the same size: nothing to lay out again
     zoom = z;
-    node.style.zoom = z.toFixed(3);
+    node.style.zoom = z === 1 ? "" : z.toFixed(3);
   };
   const soon = () => {
     if (!frame) frame = requestAnimationFrame(update);
   };
-  // what is above it can change height (a bar loads, a card shows) while the
-  // page keeps its height: so watch for parts added to the page
-  const added = new MutationObserver(soon);
-  added.observe(node.closest("main") ?? document.body, { childList: true, subtree: true });
+  // the room changes with the window; the content changes when a card shows or a bar loads
+  const watch = new ResizeObserver(soon);
+  watch.observe(parent);
+  watch.observe(node);
   update();
-  window.addEventListener("resize", soon);
   return {
     destroy() {
-      added.disconnect();
+      watch.disconnect();
       cancelAnimationFrame(frame);
-      window.removeEventListener("resize", soon);
     },
   };
 }

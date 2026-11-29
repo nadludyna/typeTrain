@@ -7,7 +7,6 @@
   import { deep, fingerColor } from "../core/keys";
   import { app, keep } from "../core/state.svelte";
   import { T } from "../core/texts";
-  import { fit } from "../ui/fit";
   import Keyboard from "../typing/Keyboard.svelte";
   import Hands from "../ui/Hands.svelte";
 
@@ -36,6 +35,10 @@
   let key = $state(0);
   const current = $derived(tour[finger]);
   const next = $derived(current?.keys[key] ?? "");
+  // every key pressed so far on the tour keeps its finger's colour: the board fills up as you go
+  const toured = $derived(
+    new Set([...tour.slice(0, finger).flatMap((f) => f.keys), ...(current?.keys.slice(0, key) ?? [])]),
+  );
 
   // the home row: both bumps felt
   let felt = $state<Record<string, boolean>>({ f: false, j: false });
@@ -178,7 +181,7 @@
           </div>
         {/if}
       </div>
-      {#if app.layout}<div class="max-md:hidden" use:fit><Keyboard layout={app.layout} {next} /></div>{/if}
+      {#if app.layout}<div class="max-md:hidden"><Keyboard layout={app.layout} {next} open={toured} /></div>{/if}
       <span class="text-sm font-medium text-sub">{T.welcome.s3.note}</span>
     </div>
   {:else}

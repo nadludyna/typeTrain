@@ -21,22 +21,23 @@
   const icon = "grid size-10 place-items-center rounded-[10px] text-dim hover:text-ink";
 </script>
 
-<header class="grid grid-cols-[1fr_auto_1fr] items-center gap-6 px-8 py-4 [@media(max-height:960px)]:py-3 max-md:grid-cols-[auto_1fr] max-md:gap-3 max-md:px-4 max-md:py-3">
-  <a href="/" class="flex items-center gap-3.5 justify-self-start" aria-label="typeTrainer">
+<!-- the modes drop to a line of their own only on a narrow phone; a short screen keeps one slim line -->
+<header class="grid grid-cols-[1fr_auto_1fr] items-center gap-6 px-8 py-4 [@media(max-height:960px)]:py-3 [@media(max-height:620px)]:py-1.5 max-md:gap-3 max-md:px-4 max-[560px]:grid-cols-[auto_1fr]">
+  <a href="/" class="flex items-center gap-3.5 justify-self-start" aria-label="typeTrain">
     <span
       aria-hidden="true"
-      class="flex size-11 flex-none items-end justify-center rounded-xl bg-accent pb-3 shadow-[0_3px_0_var(--accent-edge)] max-md:size-10 max-md:rounded-[10px] max-md:pb-2.5"
+      class="flex size-11 flex-none items-end justify-center rounded-xl bg-accent pb-3 shadow-[0_3px_0_var(--accent-edge)] max-md:size-10 max-md:rounded-[10px] max-md:pb-2.5 [@media(max-height:620px)]:size-8 [@media(max-height:620px)]:rounded-lg [@media(max-height:620px)]:pb-2"
       ><span class="h-1 w-5 rounded-full bg-on-accent max-md:w-4"></span></span
     >
-    <span class="flex flex-col gap-1.5 max-md:hidden">
+    <span class="flex flex-col gap-1.5 max-md:hidden [@media(max-height:620px)]:hidden">
       <span class="text-[28px] leading-none font-bold tracking-[-0.03em] whitespace-nowrap"
-        >type<span class="text-accent-text">Trainer</span></span
+        >type<span class="text-accent-text">Train</span></span
       >
       <span class="pl-0.5 text-[13px] leading-none tracking-[0.02em] whitespace-nowrap text-sub opacity-85">{T.idea}</span>
     </span>
   </a>
 
-  <nav aria-label="Modes" class="flex gap-1 justify-self-center rounded-2xl border border-line bg-surface p-1 max-md:order-last max-md:col-span-full">
+  <nav aria-label="Modes" class="flex gap-1 justify-self-center rounded-2xl border border-line bg-surface p-1 max-[560px]:order-last max-[560px]:col-span-full">
     {#each TABS as t (t.id)}
       {@const on = app.screen === t.id}
       {@const color = app.theme === "light" ? t.light : t.color}

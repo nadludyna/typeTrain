@@ -9,7 +9,6 @@
   import { T } from "../core/texts";
   import type { After, Piece, Source } from "../modes/source";
   import { toast } from "../ui/messages.svelte";
-  import { fit } from "../ui/fit";
   import Keyboard from "./Keyboard.svelte";
 
   let {
@@ -93,6 +92,8 @@
       endAt = -1;
       add(first);
       pos = typed = 0;
+      app.roundSeconds = 0;
+      app.liveLetters = {};
       started = paused = false;
       live = { wpm: 0, acc: 100 };
       left = l.kind === "time" ? l.n : 0;
@@ -132,13 +133,20 @@
       finish();
       return;
     }
+    const at = pos;
+    const want = chars[at] ?? "";
     const out = round.type(ch, now);
     started = round.startTime !== null;
     paused = false;
     pos = round.pos;
-    if (out.wordDone) {
-      typed = round.wordsTyped;
-      live = { wpm: Math.round(round.wpm()), acc: Math.round(round.accuracy()) };
+    if (out.wordDone) typed = round.wordsTyped;
+    // the numbers move with every key; speed waits for a few, before that it is noise
+    live = { wpm: round.pos >= 5 ? Math.round(round.wpm()) : live.wpm, acc: Math.round(round.accuracy()) };
+    if (want !== " " && want !== "") {
+      const ok = marks[at] === Mark.Right;
+      const [right = 0, all = 0] = app.liveLetters[want] ?? [];
+      app.liveLetters = { ...app.liveLetters, [want]: [right + (ok ? 1 : 0), all + 1] };
+      app.lastPress = { ch: want, ok, n: (app.lastPress?.n ?? 0) + 1 };
     }
     if (out.portionDone >= 0) more(out.portionDone);
     if (out.roundDone || (source.maxMistakes && round.mistakes >= source.maxMistakes)) finish();
@@ -219,6 +227,9 @@
     const timer = setInterval(() => {
       if (!round || round.startTime === null || busy || round.paused) return;
       const now = performance.now();
+      // today's clock in the footer moves with the round, a second at a time
+      const run = Math.floor((now - round.startTime) / 1000);
+      if (run !== app.roundSeconds) app.roundSeconds = run;
       if (length.kind === "time") {
         left = Math.max(0, Math.ceil(length.n - (now - round.startTime) / 1000));
         if (left === 0) finish();
@@ -239,12 +250,6 @@
       clearInterval(timer);
       window.removeEventListener("blur", away);
     };
-  });
-
-  // While a round runs, the controls round the text step back.
-  $effect(() => {
-    app.typing = started && !paused && !busy;
-    return () => (app.typing = false);
   });
 
   // A new source (another mode, kind, level or list) starts a new round.
@@ -328,7 +333,7 @@
 
 {#if app.layout && app.keyboard[source.mode]}
   <!-- a phone has no keys to show where they are -->
-  <div class="max-md:hidden" use:fit>
+  <div class="max-md:hidden">
   <Keyboard
     layout={app.layout}
     {next}

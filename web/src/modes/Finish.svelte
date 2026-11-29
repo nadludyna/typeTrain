@@ -4,7 +4,6 @@
   // Esc stays in Learn.
   import { app } from "../core/state.svelte";
   import { T } from "../core/texts";
-  import { fit } from "../ui/fit";
   import Keyboard from "../typing/Keyboard.svelte";
 
   let { done }: { done: () => void } = $props();
@@ -42,7 +41,7 @@
     <p class="font-mono text-[15px] text-sub">{T.finish.took(letters.length, days, app.learn?.history.count ?? 0)}</p>
   </div>
 
-  {#if app.layout}<div class="max-md:hidden" use:fit><Keyboard layout={app.layout} open={all} /></div>{/if}
+  {#if app.layout}<div class="max-md:hidden"><Keyboard layout={app.layout} open={all} /></div>{/if}
 
   <div class="card grid w-full grid-cols-[auto_1fr_1fr_auto] items-center gap-8 px-6 py-5 max-md:grid-cols-2">
     <div class="flex flex-col gap-1">

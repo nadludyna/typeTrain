@@ -13,8 +13,16 @@ export const T = {
     theme: "Theme",
   },
   idea: "until just thoughts remain",
+  goalDone: {
+    title: "Well done! Daily goal reached!",
+    text: "You can stop, or keep practicing as long as you wish.",
+    keep: "Keep practicing",
+  },
   footer: {
     today: "today",
+    goal: "Daily goal",
+    goalOff: "no goal",
+    goalMin: (n: number) => `${n} min`,
     todayTip: "Time typed today",
     rounds: (n: number) => (n === 1 ? "round" : "rounds"),
     newRound: "New round",

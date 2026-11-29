@@ -7,6 +7,7 @@
   import Finish from "../modes/Finish.svelte";
   import FreetypeBar from "../modes/FreetypeBar.svelte";
   import FreetypeResult from "../modes/FreetypeResult.svelte";
+  import GoalDone from "../modes/GoalDone.svelte";
   import { freetypeSource } from "../modes/freetype";
   import LearnBar from "../modes/LearnBar.svelte";
   import { learnSource } from "../modes/learn";
@@ -55,7 +56,9 @@
 {:else}
   {#if mode === "learn"}<LearnBar />{:else if mode === "reinforce"}<ReinforceBar />{:else}<FreetypeBar />{/if}
 
-  {#if card && "result" in card}
+  {#if app.goalReached && !card}
+    <GoalDone done={() => (app.goalReached = false)} />
+  {:else if card && "result" in card}
     <FreetypeResult result={card.result} done={release} />
   {:else if card?.letter}
     <NewLetter
@@ -69,7 +72,7 @@
     <Finish done={release} />
   {/if}
 
-  <div class={card ? "hidden" : "contents"}>
+  <div class={card || app.goalReached ? "hidden" : "contents"}>
     <Typing {source} {open} {waiting} {after} />
   </div>
 {/if}

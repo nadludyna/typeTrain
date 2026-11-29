@@ -68,6 +68,8 @@ async function oneRun(browser: Browser, cpu: number) {
     ([mode, kb]) => {
       localStorage.setItem("tt.screen", JSON.stringify(mode));
       localStorage.setItem("tt.checkedIn", "true");
+      localStorage.setItem("tt.introSeen", "true"); // the first visit's intro and guide would take the keys
+      localStorage.setItem("tt.guideSeen", "true");
       localStorage.setItem("tt.keyboard", JSON.stringify(kb));
     },
     [opt.mode, keyboard] as const,

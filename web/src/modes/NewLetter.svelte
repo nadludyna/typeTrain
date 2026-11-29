@@ -82,7 +82,7 @@
 
   {#if app.layout}
     <div bind:this={board} class="relative mt-auto max-md:hidden">
-      <Keyboard layout={app.layout} next={letter} {open} />
+      <Keyboard layout={app.layout} next={letter} {open} hands />
       {#if app.hands}<HandsOnKeys {board} target={letter} />{/if}
     </div>
   {/if}

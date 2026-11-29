@@ -1,8 +1,7 @@
 <script lang="ts">
   // The footer: how much you typed today against your daily goal (the ring
-  // fills as you type), the keys of the page, the switches for the keyboard
-  // and the hand on it, and the layout the trainer expects. In a narrow window
-  // only the first key stays.
+  // fills as you type) and the keys of the page as buttons, all of one look.
+  // In a narrow window only the first key stays.
   import { app, keep, type Mode } from "../core/state.svelte";
   import { clock, saved } from "../core/today";
   import Picker from "./Picker.svelte";
@@ -20,13 +19,6 @@
     app.keyboard[mode] = !app.keyboard[mode];
     keep("keyboard", app.keyboard);
   }
-  function toggleHands() {
-    app.hands = !app.hands;
-    keep("hands", app.hands);
-  }
-  // a switch: lit when on
-  const toggle = (on: boolean) =>
-    `flex h-7 items-center gap-1.5 rounded-lg px-2 whitespace-nowrap ${on ? "bg-raised text-ink" : "hover:text-ink"}`;
 
   function setGoal(n: number) {
     app.goal = n;
@@ -48,6 +40,7 @@
           { keys: ["tab"], label: T.footer.newRound, shortcut: "Tab", run: () => app.again++ },
           settings,
           { keys: ["~"], label: T.nav.stats, shortcut: "`", run: () => (app.statsOpen = !app.statsOpen) },
+          { keys: ["alt+k"], label: T.footer.keyboard, shortcut: "Alt+K", run: toggleKeyboard },
         ]
       : [settings],
   );
@@ -86,27 +79,18 @@
 
   <div class="flex flex-wrap items-center justify-center gap-x-2 gap-y-2 max-md:hidden">
     {#each hints as h, i (h.label)}
-      <button type="button" class="{toggle(false)} {i > 0 ? 'max-lg:hidden' : ''}" aria-keyshortcuts={h.shortcut} onclick={press(h.run)}>
+      <button
+        type="button"
+        class="flex h-7 items-center gap-1.5 rounded-lg px-2 whitespace-nowrap hover:text-ink {i > 0 ? 'max-lg:hidden' : ''}"
+        aria-keyshortcuts={h.shortcut}
+        onclick={press(h.run)}
+      >
         {#each h.keys as k (k)}<kbd class="kbd">{k}</kbd>{/each}{h.label}
       </button>
     {/each}
-    {#if mode}
-      <button type="button" class="{toggle(app.keyboard[mode])} max-lg:hidden" aria-pressed={app.keyboard[mode]} aria-keyshortcuts="Alt+K" onclick={press(toggleKeyboard)}>
-        <kbd class="kbd">alt</kbd><kbd class="kbd">k</kbd>{T.footer.keyboard}
-      </button>
-      {#if app.keyboard[mode]}
-        <button type="button" class="{toggle(app.hands)} max-lg:hidden" aria-pressed={app.hands} onclick={press(toggleHands)}>{T.footer.hands}</button>
-      {/if}
-    {/if}
   </div>
 
   <div class="flex items-center gap-3 justify-self-end">
-    {#if app.layout}
-      <span class="flex h-7 items-center gap-2 rounded-lg bg-surface px-2.5" title={T.footer.layoutTip}>
-        <span class="size-2 rounded-full bg-good"></span>
-        <span class="font-mono text-xs font-semibold whitespace-nowrap text-ink">QWERTY · EN</span>
-      </span>
-    {/if}
     <a
       href="https://github.com/nadludyna/typeTrainer"
       target="_blank"

@@ -77,6 +77,7 @@ test("Basics repeats a step as long as you like, Enter goes on, and it ends in L
 });
 
 test("a Learn round is typed, saved and the next one starts", async ({ page }) => {
+  test.setTimeout(60_000); // a whole round at a human pace, beside the other tests
   await toLearn(page);
   await expect(page.getByLabel("Keyboard")).toBeVisible();
   await typeRound(page);
@@ -211,13 +212,12 @@ test("stats open on the key left of 1, whatever the layout, and Escape closes th
   await expect(page.getByRole("region", { name: "Learn Stats" })).toBeHidden();
 });
 
-test("settings: the keyboard of a mode, export, and starting Learn over", async ({ page }) => {
+test("settings: export, and starting Learn over", async ({ page }) => {
   await toLearn(page);
   await typeRound(page);
   await page.keyboard.press("Escape");
   const dialog = page.getByRole("dialog", { name: "Settings" });
   await expect(dialog).toBeVisible();
-  await dialog.getByRole("checkbox").uncheck();
   const [download] = await Promise.all([
     page.waitForEvent("download"),
     dialog.getByRole("button", { name: "Export" }).click(),
@@ -226,7 +226,16 @@ test("settings: the keyboard of a mode, export, and starting Learn over", async 
   await dialog.getByRole("button", { name: "Start Learn over" }).click();
   await dialog.getByRole("button", { name: "Start Learn over" }).click();
   await expect(dialog).toBeHidden();
-  await expect(page.getByLabel("Keyboard")).toBeHidden();
   const stats = await page.request.get("/api/learn/stats").then((r) => r.json());
   expect(stats.history.count).toBe(0);
+});
+
+test("the language button goes round the languages and the choice stays", async ({ page }) => {
+  await page.goto("/");
+  const lang = page.getByRole("button", { name: "Language" });
+  await expect(lang).toHaveText("en");
+  await lang.click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "pl");
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Language" })).toHaveText("pl");
 });

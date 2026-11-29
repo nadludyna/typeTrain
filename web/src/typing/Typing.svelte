@@ -347,7 +347,7 @@
 {#if app.layout && app.keyboard[source.mode]}
   <!-- a phone has no keys to show where they are -->
   <div bind:this={board} class="relative mt-auto max-md:hidden">
-    <Keyboard layout={app.layout} {next} {open} {waiting} />
+    <Keyboard layout={app.layout} {next} {open} {waiting} hands />
     {#if app.hands}<HandsOnKeys {board} target={next} />{/if}
   </div>
 {/if}

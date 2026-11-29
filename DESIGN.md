@@ -10,7 +10,7 @@ Every interface change is checked against this list before it is shown.
    - the keyboard.
 2. **Things stay put.** Nothing jumps, appears or disappears beside other things and pushes them. A control that only sometimes applies sits where it does not move its neighbours.
 3. **A control lives where it acts.** Settings of the keyboard are on the keyboard. Keys of the page are in the footer. The modes are in the header.
-4. **One kind of control, one look.** Buttons of the same kind have the same height, padding, key chips and states, wherever they are. A key is written as one chip per key: `tab`, `alt` `k`.
+4. **One kind of control, one look.** Buttons of the same kind have the same height, padding, key chips and states, wherever they are. A key or a combination is one chip: `tab`, `alt+k`.
 5. **No dropdowns.**
    - A choice from many is a picker you scroll or step through in place.
    - Two to four options are a segmented control.

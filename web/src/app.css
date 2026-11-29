@@ -177,6 +177,15 @@
   animation: rise 420ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
 }
 
+/* What stands round the text while you type: it fades out (slowly, so the eye is not pulled) and comes back quickly. */
+@utility calm {
+  transition: opacity 200ms ease-out;
+  &.away {
+    opacity: 0;
+    transition-duration: 600ms;
+  }
+}
+
 /* A screen coming in when you switch to it: short, so switching fast never feels held. */
 @utility enter {
   animation: enter 200ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;

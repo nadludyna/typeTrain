@@ -109,6 +109,7 @@
       app.roundSeconds = 0;
       app.liveLetters = {};
       started = paused = false;
+      app.focus = false;
       live = { wpm: 0, acc: 100 };
       left = l.kind === "time" ? l.n : 0;
       queue = Promise.resolve();
@@ -171,6 +172,7 @@
     const out = round.type(ch, now);
     started = round.startTime !== null;
     paused = false;
+    if (!app.focus) app.focus = true; // typing: the page around the text steps back
     pos = round.pos;
     if (out.wordDone) typed = round.wordsTyped;
     // the numbers move with every key; speed waits for a few, before that it is noise
@@ -201,6 +203,7 @@
 
   async function finish() {
     if (busy) return;
+    app.focus = false;
     busy = true;
     const id = generation;
     live = { wpm: Math.round(round.wpm()), acc: Math.round(round.accuracy()) };
@@ -271,12 +274,14 @@
       if (round.lastTime !== null && now - round.lastTime > IDLE_MS) {
         round.pause(round.lastTime);
         paused = true;
+        app.focus = false;
       }
     }, 250);
     const away = () => {
       if (round?.startTime !== null && !busy) {
         round.pause(performance.now());
         paused = true;
+        app.focus = false;
       }
     };
     window.addEventListener("blur", away);
@@ -335,6 +340,11 @@
           () => {},
         );
     });
+  });
+
+  // leaving the screen ends the focus too
+  $effect(() => () => {
+    app.focus = false;
   });
 
   $effect(() => {

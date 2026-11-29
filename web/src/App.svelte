@@ -61,7 +61,11 @@
 </script>
 
 <!-- a button clicked with the mouse lets go of the focus, so the next Space or Enter goes to the text, not to it -->
+<!-- the mouse brings the page back while you type -->
 <svelte:window
+  onmousemove={() => {
+    if (app.focus) app.focus = false;
+  }}
   onclick={(e) => {
     if (e.detail > 0 && e.target instanceof Element) e.target.closest("button")?.blur();
   }}
@@ -73,7 +77,7 @@
      screens; a window too small for the frame scales it down whole, the same
      for every screen (ui/fit.ts). -->
 <div class="flex h-dvh flex-col overflow-hidden">
-  <Header {mode} />
+  <div class="calm {app.calm ? 'away' : ''}"><Header {mode} /></div>
 
   <main class="flex min-h-0 flex-1 flex-col items-center px-8 pt-1 pb-2 max-md:px-4 {app.shown ? 'rise' : 'opacity-0'}">
     <div class="flex min-h-0 w-full flex-1 items-center justify-center {app.statsOpen ? 'hidden' : ''}">
@@ -88,7 +92,7 @@
     </div>
     {#if app.statsOpen && mode}<div class="flex min-h-0 w-full flex-1 justify-center overflow-y-auto"><Stats {mode} /></div>{/if}
   </main>
-  <div class={app.shown ? "rise" : "opacity-0"}><Footer {mode} /></div>
+  <div class="calm {app.calm ? 'away' : ''}"><div class={app.shown ? "rise" : "opacity-0"}><Footer {mode} /></div></div>
 </div>
 
 {#if app.settingsOpen}

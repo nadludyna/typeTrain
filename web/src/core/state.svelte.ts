@@ -50,8 +50,15 @@ class State {
   goalReached = $state(false);
   /** roundSeconds: the running round's time so far, so today's clock moves while you type */
   roundSeconds = $state(0);
+  /** focus: a round is being typed, so all but the text steps back; a pause, the round's end or the mouse brings it back */
+  focus = $state(false);
   /** liveLetters: this round's presses of each letter, [right, all] */
   liveLetters = $state<Record<string, [number, number]>>({});
+
+  /** calm: the page around the text fades while you type and nothing else is open */
+  get calm() {
+    return this.focus && !this.settingsOpen && !this.statsOpen && !this.intro;
+  }
 
   setTheme(theme: Theme) {
     this.theme = theme;

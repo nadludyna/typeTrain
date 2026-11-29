@@ -39,6 +39,7 @@ const counter = async (page: Page) =>
 async function toLearn(page: Page) {
   await page.goto("/");
   await page.getByRole("button", { name: "Learn", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Have you learned touch typing before?" })).toBeVisible();
   await page.keyboard.press("1"); // the first question: No
   await expect(page.getByRole("region", { name: "Text to type" })).toHaveAttribute("aria-busy", "false");
 }

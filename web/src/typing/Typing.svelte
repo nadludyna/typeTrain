@@ -5,6 +5,7 @@
   import { type Snippet, tick, untrack } from "svelte";
   import { fingerColor } from "../core/keys";
   import { EASE } from "../core/motion";
+  import { type Pause, pauseAfter } from "../core/pause";
   import { ApiError } from "../core/api";
   import { Mark, Round } from "../core/round";
   import { app } from "../core/state.svelte";
@@ -35,7 +36,6 @@
   // lines shown: two over the keyboard, three when the text has the room to itself
   const lines = $derived(app.keyboard[source.mode] ? 2 : 3);
   const AHEAD = 6; // words shown past the one being typed, one at a time, for each line shown
-  const IDLE_MS = 10_000;
 
   let round: Round;
   let chars = $state<string[]>([]);
@@ -47,7 +47,7 @@
   let endAt = $state(-1); // the position after the round's last letter, -1 until it is loaded
   let typed = $state(0);
   let started = $state(false);
-  let paused = $state(false);
+  let pause = $state<Pause>("");
   let busy = $state(false);
   let live = $state({ wpm: 0, acc: 100 });
   let left = $state(0); // a time round's seconds left
@@ -110,7 +110,8 @@
       pos = typed = 0;
       app.roundSeconds = 0;
       app.liveLetters = {};
-      started = paused = false;
+      started = false;
+      pause = "";
       app.focus = false;
       hit = null;
       live = { wpm: 0, acc: 100 };
@@ -175,7 +176,7 @@
     const want = chars[at] ?? "";
     const out = round.type(ch, now);
     started = round.startTime !== null;
-    paused = false;
+    pause = "";
     if (!app.focus) app.focus = true; // typing: the page around the text steps back
     pos = round.pos;
     if (out.wordDone) typed = round.wordsTyped;
@@ -239,7 +240,8 @@
     if (e.key === "Backspace") {
       e.preventDefault();
       if (busy) return;
-      round.backspace(e.ctrlKey);
+      round.backspace(e.ctrlKey, e.timeStamp || performance.now());
+      pause = "";
       pos = round.pos;
       typed = round.wordsTyped;
       place();
@@ -262,29 +264,39 @@
     press(ch, e.timeStamp || performance.now());
   }
 
-  // The clock: a time round ends when its time is up; ten seconds without a
-  // key, or leaving the page, pause the round and take that time out.
+  /** showClock sets the round's clocks to the time at. */
+  function showClock(at: number) {
+    if (round.startTime === null) return;
+    // today's clock in the footer moves with the round, a second at a time
+    const run = Math.floor((at - round.startTime) / 1000);
+    if (run !== app.roundSeconds) app.roundSeconds = run;
+    if (length.kind === "time") left = Math.max(0, Math.ceil(length.n - (at - round.startTime) / 1000));
+  }
+
+  // The clock: a time round ends when its time is up. A still moment pauses
+  // the round from its last key and takes that time out (core/pause.ts); the
+  // page around the text comes back only once the typist is away, or leaves the page.
   $effect(() => {
     const timer = setInterval(() => {
-      if (!round || round.startTime === null || busy || round.paused) return;
+      if (!round || round.startTime === null || round.lastKey === null || busy) return;
       const now = performance.now();
-      // today's clock in the footer moves with the round, a second at a time
-      const run = Math.floor((now - round.startTime) / 1000);
-      if (run !== app.roundSeconds) app.roundSeconds = run;
-      if (length.kind === "time") {
-        left = Math.max(0, Math.ceil(length.n - (now - round.startTime) / 1000));
-        if (left === 0) finish();
+      const p = pause === "away" ? pause : pauseAfter(now - round.lastKey);
+      if (p) {
+        if (!round.paused) {
+          round.pause(round.lastKey);
+          showClock(round.lastKey);
+        }
+        if (p !== pause) pause = p;
+        if (p === "away") app.focus = false;
+        return;
       }
-      if (round.lastTime !== null && now - round.lastTime > IDLE_MS) {
-        round.pause(round.lastTime);
-        paused = true;
-        app.focus = false;
-      }
+      showClock(now);
+      if (length.kind === "time" && left === 0) finish();
     }, 250);
     const away = () => {
-      if (round?.startTime !== null && !busy) {
+      if (round && round.startTime !== null && !busy) {
         round.pause(performance.now());
-        paused = true;
+        pause = "away";
         app.focus = false;
       }
     };
@@ -382,7 +394,9 @@
 <section bind:this={section} class="flex w-full flex-col gap-2.5" aria-label="Text to type" aria-busy={busy}>
   <div
     bind:this={box}
-    class="relative overflow-hidden font-mono text-[30px] leading-[1.55] tracking-[0.01em] will-change-transform [contain:layout_paint] max-md:text-[24px]"
+    class="relative overflow-hidden font-mono text-[30px] leading-[1.55] tracking-[0.01em] will-change-transform [contain:layout_paint] max-md:text-[24px] {pause
+      ? 'opacity-60 transition-opacity duration-200'
+      : ''}"
     style:height="{lines * 1.55}em"
     style:--focus={focus ? fingerColor(focus) : undefined}
   >
@@ -404,24 +418,23 @@
       <span bind:this={good} aria-hidden="true" class="flash bg-good/30 shadow-[0_0_12px_rgb(105_194_126/.5)]"></span>
       <span bind:this={bad} aria-hidden="true" class="flash bg-bad/30 shadow-[0_0_12px_rgb(242_136_133/.5)]"></span>
     </div>
-    {#if paused}
-      <div class="absolute inset-0 flex items-center justify-center bg-paper/85 font-ui text-base text-sub">
-        {T.pause}
-      </div>
-    {/if}
   </div>
 
   <div class="h-[3px] rounded-full bg-track" role="img" aria-label="{Math.round(progress * 100)}% of the round">
     <!-- scaled, not widened: the bar moves on the compositor, nothing else is painted again -->
     <div class="h-[3px] origin-left rounded-full bg-accent transition-[scale] duration-300" style:scale="{progress} 1"></div>
   </div>
-  <div class="flex items-center justify-between font-mono text-sm text-dim" aria-live="off">
+  <div class="relative flex items-center justify-between font-mono text-sm text-dim" aria-live="off">
     <span class="flex items-center gap-5">
     {@render lead?.()}
     <span class="flex items-baseline gap-5 tabular-nums transition-opacity {started ? 'opacity-100' : 'opacity-0'}">
       <span><b class="text-base font-semibold text-ink">{live.wpm}</b> {T.live.wpm}</span>
       <span><b class="text-base font-semibold text-ink">{live.acc}%</b> {T.live.acc}</span>
     </span>
+    </span>
+    <!-- the pause stands between the numbers, over the row: nothing moves for it -->
+    <span class="pointer-events-none absolute inset-x-0 text-center font-ui text-sub" aria-live="polite">
+      {#key pause}{#if pause}<span class="tick inline-block">{T.pause[pause]}</span>{/if}{/key}
     </span>
     <span class="tabular-nums">
       {#if length.kind === "time"}{started ? left : length.n} s{:else}{typed} / {length.n}{/if}

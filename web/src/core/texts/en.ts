@@ -108,7 +108,6 @@ export const en = {
   "result.letter": "{L} unlocked",
   "result.levelUp": "↑ top {n} words",
   "result.levelDown": "↓ top {n} words",
-  "result.goOn": "type to go on",
   "result.built": "Focused on",
   "result.correct": "correct",
   "result.wrong": "wrong",

@@ -110,7 +110,6 @@ export const pl: Table = {
   "result.letter": "{L} odblokowana",
   "result.levelUp": "↑ {n} najczęstszych słów",
   "result.levelDown": "↓ {n} najczęstszych słów",
-  "result.goOn": "pisz dalej",
   "result.built": "Skupione na",
   "result.correct": "poprawne",
   "result.wrong": "błędne",

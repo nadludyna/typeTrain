@@ -4,7 +4,7 @@
   // speed and accuracy, what the round changed); under it every word shaded by
   // its speed (red only for a mistake), its speed, accuracy and time shown
   // over it when pointed at, and why the round's words came. Tab or Enter
-  // goes on.
+  // goes on, as the strip's hint says.
   import { keys } from "../core/route.svelte";
   import { T } from "../core/texts.svelte";
   import type { RoundResult, WordSpeed } from "./result";
@@ -50,7 +50,7 @@
 
 
 <section class="enter flex min-h-0 w-full flex-col gap-3" aria-label="Result">
-  <div class="h-[100px] flex-none"><ResultStrip {result} hint="" region={false} /></div>
+  <div class="h-[100px] flex-none"><ResultStrip {result} region={false} /></div>
 
   <div class="card relative flex min-h-0 flex-col gap-3 px-5 py-4">
     <div class="flex items-center justify-between">
@@ -87,12 +87,5 @@
         <span class="caption">{T.result.built}</span><b class="text-ink">{reasons.join(" · ")}</b>
       </div>
     {/if}
-  </div>
-
-  <div class="flex items-center justify-center gap-6 text-sm font-medium text-sub">
-    <button type="button" class="flex animate-pulse items-center gap-2 text-base font-semibold text-ink" onclick={done}
-      ><kbd class="kbd bg-accent text-on-accent">tab</kbd>{T.result.next}</button
-    >
-    <span class="flex items-center gap-1.5"><kbd class="kbd">esc</kbd>{T.nav.settings.toLowerCase()}</span>
   </div>
 </section>

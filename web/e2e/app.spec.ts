@@ -132,7 +132,7 @@ test("Reinforce: the result stands where the text was, and the next round's firs
   await typeRound(page);
   const result = page.getByRole("region", { name: "Result" });
   await expect(result.getByText(/goal \d+ wpm/).first()).toBeVisible();
-  await expect(result.getByText("type to go on")).toBeVisible();
+  await expect(result.locator("kbd", { hasText: "tab" })).toBeVisible(); // the same hint row as Freetype's
   await expect.poll(() => counter(page)).toBe("0 / 30");
   await page.keyboard.press((await untyped(page))[0] ?? "a");
   await expect(result).toBeHidden();
@@ -223,6 +223,9 @@ test("Freetype: a 10-word round ends on its result, and Enter goes on", async ({
   const result = page.getByRole("region", { name: "Result" });
   await expect(result).toBeVisible();
   await expect(result.getByText("wpm", { exact: true })).toBeVisible();
+  // the way on: the same quiet hint row as Learn's and Reinforce's, nothing blinking
+  await expect(result.locator("kbd", { hasText: "tab" })).toBeVisible();
+  await expect(result.locator(".animate-pulse")).toHaveCount(0);
   await page.keyboard.press("Enter");
   await expect(result).toBeHidden();
   await expect.poll(() => counter(page)).toBe("0 / 10");

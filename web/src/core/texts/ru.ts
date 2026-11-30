@@ -110,7 +110,6 @@ export const ru: Table = {
   "result.letter": "{L} открыта",
   "result.levelUp": "↑ топ-{n} слов",
   "result.levelDown": "↓ топ-{n} слов",
-  "result.goOn": "печатай дальше",
   "result.built": "Собрано под",
   "result.correct": "верно",
   "result.wrong": "ошибки",

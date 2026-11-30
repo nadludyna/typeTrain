@@ -162,7 +162,6 @@ function build(lang: Lang) {
       letter: (l: string) => s("result.letter", { L: up(l) }),
       levelUp: (n: number) => s("result.levelUp", { n }),
       levelDown: (n: number) => s("result.levelDown", { n }),
-      goOn: s("result.goOn"),
       built: s("result.built"),
       correct: s("result.correct"),
       wrong: s("result.wrong"),

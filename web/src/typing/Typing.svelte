@@ -441,7 +441,7 @@
       <span
         aria-hidden="true"
         class="absolute top-0 left-0 w-[3px] rounded-sm bg-accent will-change-transform {started
-          ? ''
+          ? 'transition-[translate] duration-[90ms] ease-(--ease)'
           : 'animate-pulse'}"
         style:height="{caret.h}px"
         style:translate="{caret.x - 1.5}px {caret.y}px"

@@ -97,21 +97,23 @@
 
 <!-- the same places as a mode's screen: the steps on top, then the step and its line, the line of the round, the keyboard -->
 <div class="flex h-[60px] w-full flex-none flex-col justify-center max-md:h-auto">
-  <!-- how far through the lesson: a numbered tab a step, each opens its step again -->
+  <!-- how far through the lesson: a tab a step with its number and name (only the number on a phone), a done one ticked; each opens its step again -->
   <div class="flex items-center gap-4">
     <div class="flex flex-1 gap-1.5">
       {#each FIRST as _, i (i)}
         <button
           type="button"
-          aria-label="{i + 1} {T.welcome.title[i]}"
           aria-current={i === stage ? "step" : undefined}
           title={T.welcome.title[i]}
-          class="h-6 flex-1 rounded-md font-mono text-xs font-semibold transition-colors {i === stage
+          class="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md px-2.5 text-xs font-semibold transition-colors max-md:justify-center {i === stage
             ? 'bg-accent text-on-accent'
             : done.has(i)
-              ? 'bg-good/25 text-good hover:bg-good/35'
+              ? 'bg-good/25 text-good-text hover:bg-good/35'
               : 'bg-track text-dim hover:bg-raised hover:text-ink'}"
-          onclick={() => go(i)}>{i + 1}</button
+          onclick={() => go(i)}
+          ><span class="font-mono">{done.has(i) && i !== stage ? "✓" : i + 1}</span>
+          <!-- the name is the button's name on a phone too, only not shown there -->
+          <span class="truncate max-md:sr-only">{T.welcome.title[i]}</span></button
         >
       {/each}
     </div>
@@ -126,6 +128,8 @@
 <section class="flex w-full flex-none flex-col gap-2.5" aria-label="Line to type">
   <!-- the step: what it is and what to do, right over the line it asks for -->
   {#key stage}<div class="enter mb-1 flex flex-col gap-1.5">
+    <!-- it reads as a lesson of steps, and which one this is -->
+    {#if !finished}<span class="caption text-accent-text">{T.welcome.step(stage + 1, FIRST.length)}</span>{/if}
     <h1 class="text-2xl leading-tight font-bold">{finished ? T.welcome.doneTitle : T.welcome.title[stage]}</h1>
     <p class="text-base leading-snug font-medium text-sub">
       {finished ? T.welcome.doneText(firstLetters.length) : T.welcome.text[stage]}

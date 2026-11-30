@@ -183,6 +183,7 @@ export const pl: Table = {
   "welcome.text.3": "Każdy palec sięga w górę swoim torem i od razu wraca na bazę.",
   "welcome.title.4": "Pierwsze słowa",
   "welcome.text.4": "Złożone ze startowych liter — patrz tylko na ekran.",
+  "welcome.step": "Podstawy · krok {n} z {of}",
   "welcome.doneTitle": "Pierwsze słowa napisane bez patrzenia",
   "welcome.doneText": "Nauka zaczyna się od tych {n} liter — opanuj je, a kolejne otworzą się po jednej.",
   "welcome.skip": "Przejdź do Nauki",

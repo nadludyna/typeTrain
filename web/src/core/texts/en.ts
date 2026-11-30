@@ -181,6 +181,7 @@ export const en = {
   "welcome.text.3": "Each finger reaches up its own lane and snaps straight back home.",
   "welcome.title.4": "First real words",
   "welcome.text.4": "Built from your starter letters — keep your eyes on the screen.",
+  "welcome.step": "Basics · step {n} of {of}",
   "welcome.doneTitle": "First words — done without looking",
   "welcome.doneText": "Learn starts with these {n} letters — nail them and new ones unlock one by one.",
   "welcome.skip": "Skip to Learn",

@@ -103,7 +103,13 @@
       >
         {#each PATHS as d, i (i)}
           <!-- an edge, so a finger never melts into a key of its colour -->
-          <path {d} fill={COLOR[hand?.right ? 7 - i : i]} opacity={hand?.finger === i ? 1 : 0.7} stroke={edge} stroke-width="1.4" />
+          <!-- only the finger in use in its full colour; the rest muted toward the palm -->
+          <path
+            {d}
+            fill={hand?.finger === i ? COLOR[hand?.right ? 7 - i : i] : `color-mix(in srgb, ${COLOR[hand?.right ? 7 - i : i]} 45%, ${palm})`}
+            stroke={edge}
+            stroke-width="1.4"
+          />
         {/each}
         <path transform="translate(0 6) rotate(48 71 66)" d={THUMB} fill={hand?.finger === 4 ? "#e9e9ee" : thumb} stroke={edge} stroke-width="1.4" />
         <path transform="translate(0 6)" d={PALM} fill={palm} stroke={edge} stroke-width="1.4" />

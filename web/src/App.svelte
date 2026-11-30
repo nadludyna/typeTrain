@@ -2,7 +2,7 @@
   // The page: the header with the modes, and the screen of the one you are in.
   // ~ opens that mode's stats, alt+k shows or hides its keyboard, Esc the settings.
   import { onMount } from "svelte";
-  import { get } from "./core/api";
+  import { get, sendUnsaved } from "./core/api";
   import type { Layout } from "./core/api-types";
   import { app, keep, type Mode } from "./core/state.svelte";
   import { keys } from "./core/route.svelte";
@@ -26,13 +26,33 @@
 
   const mode = $derived<Mode | null>(app.screen === "welcome" ? null : app.screen);
 
-  onMount(async () => {
+  const refreshAll = () => Promise.all([refreshLearn(), refreshReinforce(), refreshFreetype()]);
+
+  // rounds that did not get through to the server go when the page opens and
+  // whenever the browser is online again; the stats follow them
+  async function resend() {
     try {
-      app.layout = await get<Layout>("/api/layout");
-      await Promise.all([refreshLearn(), refreshReinforce(), refreshFreetype()]);
+      if ((await sendUnsaved()) > 0) {
+        toast(T.save.done);
+        await refreshAll();
+      }
     } catch {
       toast(T.server);
     }
+  }
+
+  onMount(() => {
+    (async () => {
+      try {
+        app.layout = await get<Layout>("/api/layout");
+        await refreshAll();
+      } catch {
+        toast(T.server);
+      }
+      await resend();
+    })();
+    addEventListener("online", resend);
+    return () => removeEventListener("online", resend);
   });
 
   // The daily goal, reached: once a day, between rounds (rounds are saved, so this follows a round)

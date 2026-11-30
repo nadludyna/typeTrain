@@ -2,6 +2,7 @@
 // program running in the page (pages.ts). The shapes are api-types.ts.
 
 import { pagesCall } from "./pages";
+import { keep, kept } from "./stored";
 
 declare const __PAGES__: boolean;
 
@@ -49,19 +50,56 @@ export const post = <T>(path: string, body: unknown = {}) => call<T>("POST", pat
 
 const TRIES = 3;
 
+/** A round's end the server has not got yet: sent again by sendUnsaved. */
+interface Unsaved {
+  path: string;
+  body: unknown;
+}
+
+const UNSAVED = "unsaved"; // kept in the browser, so a reload does not lose them
+
 /**
  * save sends the end of a round, again twice when the server was not reached
  * or failed: the round's id makes a round that got through once kept once.
+ * If it still does not get through, the round waits in the browser for
+ * sendUnsaved.
  */
 export async function save<T>(path: string, body: unknown): Promise<T> {
   for (let i = 1; ; i++) {
     try {
       return await post<T>(path, body);
     } catch (err) {
-      if (!(err instanceof ApiError) || !err.retryable || i >= TRIES) throw err;
+      if (!(err instanceof ApiError) || !err.retryable) throw err;
+      if (i >= TRIES) {
+        keep(UNSAVED, [...kept<Unsaved[]>(UNSAVED, []), { path, body }]);
+        throw err;
+      }
       await new Promise((r) => setTimeout(r, 400 * i));
     }
   }
+}
+
+/**
+ * sendUnsaved sends the rounds that did not get through, oldest first, and
+ * says how many got through now. One the server turns down (4xx) is dropped;
+ * one it still does not take waits for the next time.
+ */
+export async function sendUnsaved(): Promise<number> {
+  const waiting = kept<Unsaved[]>(UNSAVED, []);
+  if (!waiting.length) return 0;
+  const left: Unsaved[] = [];
+  let sent = 0;
+  for (const u of waiting) {
+    try {
+      await post(u.path, u.body);
+      sent++;
+    } catch (err) {
+      if (err instanceof ApiError && err.retryable) left.push(u);
+    }
+  }
+  // a round that failed meanwhile was added after these
+  keep(UNSAVED, [...left, ...kept<Unsaved[]>(UNSAVED, []).slice(waiting.length)]);
+  return sent;
 }
 
 /** roundId is a new random id for a round, the same in every try. */

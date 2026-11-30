@@ -55,6 +55,17 @@ export function layoutProblems(fonts: string[]): string[] {
       if (w > 1 && h > 1) out.push(`overlap: ${name(a)} and ${name(b)}`);
     }
   }
+  // the page's parts keep to their places: no labelled section runs into the header or the footer
+  for (const frame of document.querySelectorAll("body > * header, body > * footer")) {
+    const f = frame.getBoundingClientRect();
+    for (const part of all.filter((el) => el.matches("section[aria-label]") && !frame.contains(el))) {
+      const r = part.getBoundingClientRect();
+      const h = Math.min(r.bottom, f.bottom) - Math.max(r.top, f.top);
+      const w = Math.min(r.right, f.right) - Math.max(r.left, f.left);
+      if (h > 1 && w > 1)
+        out.push(`runs into the ${frame.tagName.toLowerCase()} by ${Math.round(h)} px: ${name(part)}`);
+    }
+  }
   for (const b of controls.filter((el) => el.tagName === "BUTTON")) {
     const parts = [...b.childNodes].filter((n) => n.nodeType !== Node.TEXT_NODE || (n.textContent ?? "").trim());
     const [only] = parts;

@@ -23,7 +23,7 @@
   const PALM =
     "M14.5 50C14.5 43 20 39.5 28 38.8C34 38.2 39.5 37.8 44.5 37.8C49.5 37.8 55 38.2 61 38.8C69 39.5 74.5 43 74.5 50C74.5 60 71 68 66 74L64 84H25L23 74C18 68 14.5 60 14.5 50Z";
   const TOP = -12; // the drawing's viewBox starts here
-  const SIZE = 0.5; // the hand at half the size the home row would give it: it points, it does not cover
+  const SIZE = 0.7; // the hand smaller than the home row would give it: it points, and is seen, without covering the row
 
   const f1 = (n: number) => n.toFixed(1);
   const p = (x: number, y: number) => `${f1(x)} ${f1(y)}`;
@@ -36,7 +36,11 @@
   });
 
   const dark = $derived(app.theme === "dark");
-  const skin = $derived(dark ? "#2e2e34" : "#dcdad3");
+  // the palm and thumb darker than the keys in either theme, so the hand stands off the board;
+  // a light edge on the dark board, a dark one on the light board
+  const palm = $derived(dark ? "#141417" : "#4a4a52");
+  const thumb = $derived(dark ? "#1c1c21" : "#5a5a63");
+  const edge = $derived(dark ? "rgb(216 216 222/.55)" : "rgb(255 255 255/.75)");
   const fingerOf = $derived(new Map(app.layout?.rows.flat().map((k) => [k.char, FINGERS.indexOf(k.finger)]) ?? []));
 
   // key centres in the board's own pixels (the screen round it may be scaled)
@@ -98,17 +102,11 @@
         style:filter="drop-shadow(0 6px 8px rgb(0 0 0/.55)) drop-shadow(0 1px 1px rgb(0 0 0/.4))"
       >
         {#each PATHS as d, i (i)}
-          <!-- an edge in the board's own dark, so a finger never melts into a key of its colour -->
-          <path
-            {d}
-            fill={COLOR[hand?.right ? 7 - i : i]}
-            opacity={hand?.finger === i ? 0.92 : 0.45}
-            stroke={dark ? "#0e0e10" : "#ffffff"}
-            stroke-width="1.8"
-          />
+          <!-- an edge, so a finger never melts into a key of its colour -->
+          <path {d} fill={COLOR[hand?.right ? 7 - i : i]} opacity={hand?.finger === i ? 1 : 0.7} stroke={edge} stroke-width="1.4" />
         {/each}
-        <path transform="translate(0 6) rotate(48 71 66)" d={THUMB} fill={hand?.finger === 4 ? "#e9e9ee" : skin} />
-        <path transform="translate(0 6)" d={PALM} fill={dark ? "#303037" : "#cfcdc5"} />
+        <path transform="translate(0 6) rotate(48 71 66)" d={THUMB} fill={hand?.finger === 4 ? "#e9e9ee" : thumb} stroke={edge} stroke-width="1.4" />
+        <path transform="translate(0 6)" d={PALM} fill={palm} stroke={edge} stroke-width="1.4" />
       </svg>
     </div>
   {/if}

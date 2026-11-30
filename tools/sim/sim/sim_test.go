@@ -1,235 +1,104 @@
-package sim_test
+package sim
 
 import (
-	"math"
 	"math/rand"
+	"slices"
 	"strings"
 	"testing"
 
 	"typetrain/internal/config"
 	"typetrain/internal/engine"
-	"typetrain/tools/sim/sim"
 )
 
-var cfg = config.Default()
-
-func newTypist(letters []string, seed int64) *sim.Typist {
-	t := sim.NewTypist(letters, sim.Default(), rand.New(rand.NewSource(seed)))
-	return t.Clone(rand.New(rand.NewSource(seed + 1)))
+func typist(letters ...string) *Typist {
+	return NewTypist(letters, Default(), rand.New(rand.NewSource(1)))
 }
 
-func TestTypist_SamplesSkipSpacesAndFirstPress(t *testing.T) {
-	ty := newTypist([]string{"a", "b"}, 1)
-	s := ty.Type("ab ba")
-	if len(s) != 4 {
-		t.Fatalf("want 4 samples (no spaces), got %d", len(s))
+func TestTypist_TypesSpacesAndTimesEveryPress(t *testing.T) {
+	s := typist("a", "b").Type("ab ba")
+	if len(s) != 5 || s[2].Char != " " {
+		t.Fatalf("want the 5 presses with the space, got %+v", s)
 	}
-	if s[0].Ms != 0 {
-		t.Errorf("first press of an exercise must not be timed, got %v", s[0].Ms)
-	}
-	for _, smp := range s[1:] {
+	for _, smp := range s {
 		if smp.Ms <= 0 {
-			t.Errorf("later presses must be timed: %+v", smp)
+			t.Errorf("every press is timed: %+v", smp)
 		}
 	}
 }
 
-func TestTypist_PracticeMakesSkilled(t *testing.T) {
-	ty := newTypist([]string{"a"}, 1)
-	if ty.Skilled(cfg.Engine) {
-		t.Skip("this seed starts skilled; the test needs a weak letter")
-	}
-	ty.Type(strings.Repeat("a", 500))
-	if !ty.Skilled(cfg.Engine) {
-		t.Fatal("500 presses should bring any letter to the goal")
+func TestTypist_PracticeLowersMistakes(t *testing.T) {
+	ty := typist("a", "b")
+	a, b := ty.Err("a"), ty.Err("b")
+	ty.Type(strings.Repeat("a", 200))
+	if ty.Err("a") >= a/2 || ty.Err("b") != b {
+		t.Errorf("200 presses of a: a %.3f → %.3f, b %.3f → %.3f", a, ty.Err("a"), b, ty.Err("b"))
 	}
 }
 
-func TestTypist_NoLetterNoSkill(t *testing.T) {
-	ty := newTypist([]string{"a", "q"}, 1)
-	ty.Type(strings.Repeat("a", 1000))
-	if ty.Skilled(cfg.Engine) {
-		t.Fatal("a letter that was never practised cannot meet the goal")
+func TestTypist_SeenHidesTheHiddenLettersMistakes(t *testing.T) {
+	ty := typist("a", "b")
+	ty.Weaken("a", 1, true)
+	ty.Weaken("b", 1, false)
+	in := []engine.Sample{{Char: "a", Errors: 1, Typed: "s"}, {Char: "b", Errors: 1, Typed: "v"}}
+	got := ty.Seen(in)
+	if got[0].Errors != 0 || got[0].Typed != "" || got[1].Errors != 1 {
+		t.Errorf("want a clean and b as typed, got %+v", got)
+	}
+	if in[0].Errors != 1 {
+		t.Error("Seen must not change its input")
 	}
 }
 
-func TestBestOfN_PrefersWorstScore(t *testing.T) {
-	words := []string{"ab", "ba", "aa", "bb", "az", "za"}
-	gen := engine.NewGenerator(words, rand.New(rand.NewSource(1)), cfg.Engine)
-	s := &sim.BestOfN{Gen: gen, Words: 100, Rng: rand.New(rand.NewSource(2)), P: sim.Default()}
-	var samples []engine.Sample
-	for i := 0; i < 30; i++ {
-		samples = append(samples,
-			engine.Sample{Char: "a", Ms: 200}, engine.Sample{Char: "b", Ms: 200},
-			engine.Sample{Char: "z", Ms: 900, Errors: 1})
+func TestMistyped_SkipsTheLeadingSpace(t *testing.T) {
+	presses := []engine.Sample{{Char: " "}, {Char: "a"}, {Char: "b", Errors: 1}, {Char: " "}, {Char: "c"}, {Char: " "}, {Char: "d", Errors: 2}}
+	if got := mistyped([]string{"ab", "c", "d"}, presses); !slices.Equal(got, []string{"ab", "d"}) {
+		t.Errorf("got %v", got)
 	}
-	s.Observe(samples)
-	text := s.Text(nil, len(gen.Order()), 0)
-	withZ := 0
-	for _, w := range strings.Fields(text) {
-		if strings.Contains(w, "z") {
-			withZ++
+	if got := mistyped([]string{"ab"}, nil); got != nil {
+		t.Errorf("no presses, got %v", got)
+	}
+}
+
+func TestControlPairs_NextToEachOtherAfterTheOpenLetters(t *testing.T) {
+	letters := strings.Split("abcdefghij", "")
+	seen, hidden := controlPairs(letters, 4, 2, rand.New(rand.NewSource(1)))
+	if len(seen) != 2 || len(hidden) != 2 {
+		t.Fatalf("want 2 pairs, got %v %v", seen, hidden)
+	}
+	used := map[string]bool{}
+	for i := range seen {
+		a, b := slices.Index(letters, seen[i]), slices.Index(letters, hidden[i])
+		if a < 4 || b < 4 || a-b != 1 && b-a != 1 {
+			t.Errorf("pair %s %s: not next to each other after the open letters", seen[i], hidden[i])
 		}
-	}
-	if withZ < 90 {
-		t.Fatalf("best of 20 should almost always pick a word with z, got %d/100", withZ)
-	}
-}
-
-func TestBestOfN_UntimedPressesHaveNoScore(t *testing.T) {
-	words := []string{"ab", "ba"}
-	gen := engine.NewGenerator(words, rand.New(rand.NewSource(1)), cfg.Engine)
-	s := &sim.BestOfN{Gen: gen, Words: 10, Rng: rand.New(rand.NewSource(2)), P: sim.Default()}
-	s.Observe([]engine.Sample{{Char: "a", Ms: 0, Errors: 1}})
-	if got := s.Text(nil, 2, 0); len(strings.Fields(got)) != 10 {
-		t.Fatalf("want 10 words, got %q", got)
-	}
-}
-
-func TestRun_EveryStrategyReachesTheGoal(t *testing.T) {
-	words := strings.Fields(`the then than tan ant net ten hen eat tea ate heat hat that
-		tent neat hate thee teeth near earn tear rate hear art rat tar her here there`)
-	p := sim.Default()
-	p.MaxExercises = 2000
-	for k := 0; k < 4; k++ {
-		gen := engine.NewGenerator(words, rand.New(rand.NewSource(1)), cfg.Engine)
-		rng := rand.New(rand.NewSource(3))
-		strategies := []sim.Strategy{
-			&sim.Random{Gen: gen, Words: cfg.Engine.ExerciseWords, Rng: rng},
-			&sim.BestOfN{Gen: gen, Words: cfg.Engine.ExerciseWords, Rng: rng, P: p},
-			&sim.Adaptive{Gen: gen, EP: cfg.Engine},
-			&sim.Stream{Gen: gen, EP: cfg.Engine},
+		if used[seen[i]] || used[hidden[i]] {
+			t.Errorf("letter used twice: %v %v", seen, hidden)
 		}
-		s := strategies[k]
-		res := sim.Run(gen, s, newTypist(gen.Order(), 5), cfg.Engine, p)
-		if !res.Reached || res.AllOpenAt == 0 || res.AllOpenAt > res.Exercises {
-			t.Errorf("%s: %+v", s.Name(), res)
-		}
+		used[seen[i]], used[hidden[i]] = true, true
+	}
+	if s, h := controlPairs(letters, 9, 3, rand.New(rand.NewSource(1))); len(s) != 0 || len(h) != 0 {
+		t.Errorf("no pair fits after 9 open letters, got %v %v", s, h)
 	}
 }
 
-func TestRun_GivesUp(t *testing.T) {
-	words := []string{"ab", "ba", "abba"}
-	gen := engine.NewGenerator(words, rand.New(rand.NewSource(1)), cfg.Engine)
-	p := sim.Default()
-	p.MaxExercises = 1
-	res := sim.Run(gen, &sim.Adaptive{Gen: gen, EP: cfg.Engine}, newTypist(gen.Order(), 1), cfg.Engine, p)
-	if res.Reached || res.Exercises != 1 {
-		t.Fatalf("one exercise cannot be enough: %+v", res)
-	}
-}
-
-type fixed struct {
-	texts []string
-	i     int
-}
-
-func (f *fixed) Name() string { return "fixed" }
-func (f *fixed) Text(map[string]engine.KeyStat, int, int) string {
-	t := f.texts[f.i%len(f.texts)]
-	f.i++
-	return t
-}
-func (f *fixed) Observe([]engine.Sample) {}
-
-func TestRunOpen_Variety(t *testing.T) {
-	words := []string{"ab", "ba", "bb", "aa"}
-	gen := engine.NewGenerator(words, rand.New(rand.NewSource(1)), cfg.Engine)
-	s := &fixed{texts: []string{"ab ab ba bb", "ab aa aa aa"}}
-	ep := cfg.Engine
-	ep.ExerciseWords = 4
-	v := sim.RunOpen(gen, s, newTypist(gen.Order(), 1), ep, 2)
-	if !near(v.Distinct, (0.75+0.5)/2) {
-		t.Errorf("Distinct = %v", v.Distinct)
-	}
-	if !near(v.Repeated, 0.25) {
-		t.Errorf("Repeated = %v", v.Repeated)
-	}
-	if !near(v.TopShare, 1) {
-		t.Errorf("TopShare = %v", v.TopShare)
-	}
-	if !near(v.Letters, 2) {
-		t.Errorf("Letters = %v", v.Letters)
-	}
-}
-
-func TestRun_Letters(t *testing.T) {
-	gen := engine.NewGenerator([]string{"ab", "ba", "abba"}, rand.New(rand.NewSource(1)), cfg.Engine)
-	p := sim.Default()
-	p.MaxExercises = 1
-	ep := cfg.Engine
-	ep.ExerciseWords = 3
-	res := sim.Run(gen, &fixed{texts: []string{"ab abba ab"}}, newTypist(gen.Order(), 1), ep, p)
-	if !near(res.Letters, 8.0/3) {
-		t.Fatalf("Letters = %v, want 8/3", res.Letters)
-	}
-}
-
-func TestRunOpen_NoExercisesIsNaN(t *testing.T) {
-	gen := engine.NewGenerator([]string{"ab"}, rand.New(rand.NewSource(1)), cfg.Engine)
-	v := sim.RunOpen(gen, &fixed{texts: []string{"ab"}}, newTypist(gen.Order(), 1), cfg.Engine, 0)
-	if !math.IsNaN(v.Distinct) || !math.IsNaN(v.Repeated) || !math.IsNaN(v.TopShare) || !math.IsNaN(v.Letters) {
-		t.Fatalf("no data must give NaN, got %+v", v)
-	}
-}
-
-func TestRunOpen_StreamIsMeasuredInBlocks(t *testing.T) {
-	words := []string{"ab", "ba", "bb", "aa"}
-	gen := engine.NewGenerator(words, rand.New(rand.NewSource(1)), cfg.Engine)
-	s := &fixed{texts: []string{"ab ba", "bb aa"}}
-	ep := cfg.Engine
-	ep.ExerciseWords = 4
-	v := sim.RunOpen(gen, s, newTypist(gen.Order(), 1), ep, 2)
-	if !near(v.Distinct, 1) || !near(v.Repeated, 1) {
-		t.Fatalf("got %+v", v)
-	}
-}
-
-func TestStream_MistypedWordsComeBack(t *testing.T) {
-	words := strings.Fields("the then than tan ant net ten hen eat tea ate heat hat that")
-	gen := engine.NewGenerator(words, rand.New(rand.NewSource(1)), cfg.Engine)
-	s := &sim.Stream{Gen: gen, EP: cfg.Engine}
-	first := strings.Fields(s.Text(nil, len(gen.Order()), 0))
-	var samples []engine.Sample
-	for i, w := range first {
-		for _, r := range w {
-			smp := engine.Sample{Char: string(r), Ms: 300}
-			if i == 0 {
-				smp.Errors = 1
+func TestApp_RoundsOpenLetters(t *testing.T) {
+	for _, from := range []Words{AppWords, RandomWords} {
+		t.Run(from.String(), func(t *testing.T) {
+			p := Default()
+			p.ErrMin, p.ErrMax, p.LearnRate = 0.01, 0.02, 0
+			app, ty, rng, err := start(config.Default(), p, 1)
+			if err != nil {
+				t.Fatal(err)
 			}
-			samples = append(samples, smp)
-		}
-	}
-	s.Observe(samples)
-	found := false
-	for i := 0; i < cfg.Engine.AheadPortions+1; i++ {
-		for _, w := range strings.Fields(s.Text(nil, len(gen.Order()), 0)) {
-			found = found || w == first[0]
-		}
-	}
-	if !found {
-		t.Fatalf("%q was mistyped but did not come back", first[0])
+			before := app.Open()
+			for range 5 {
+				if err := app.Round(ty, from, rng); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if app.Open() <= before {
+				t.Errorf("a typist at 99%% opened nothing in 5 rounds: %d letters", app.Open())
+			}
+		})
 	}
 }
-
-func TestStream_Rounds(t *testing.T) {
-	words := strings.Fields("the then than tan ant net ten hen eat tea ate heat hat that")
-	gen := engine.NewGenerator(words, rand.New(rand.NewSource(1)), cfg.Engine)
-	s := &sim.Stream{Gen: gen, EP: cfg.Engine}
-	for i := 0; i < 2*cfg.Engine.RoundPortions; i++ {
-		s.Text(nil, len(gen.Order()), 0)
-		if want := i%cfg.Engine.RoundPortions == 0; s.RoundStart() != want {
-			t.Fatalf("portion %d: RoundStart = %v, want %v", i, s.RoundStart(), want)
-		}
-	}
-}
-
-func TestNewExpert_StartsNearTheGoal(t *testing.T) {
-	letters := []string{"a", "b", "c", "d", "e"}
-	ty := sim.NewExpert(letters, sim.Default(), rand.New(rand.NewSource(1))).Clone(rand.New(rand.NewSource(2)))
-	if !ty.Skilled(cfg.Engine) {
-		t.Fatal("an expert drawn from the expert ranges meets the goal from the start")
-	}
-}
-
-func near(a, b float64) bool { return math.Abs(a-b) < 1e-9 }

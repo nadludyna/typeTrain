@@ -1,68 +1,61 @@
 package main
 
-// Learn's adaptive word choice must beat random open words.
+// Learn's words, as the app builds them, must beat random open words, and
+// the gain must come from targeting the weak letters.
 
 import (
-	"math/rand"
-	"strconv"
 	"testing"
 
 	"typetrain/internal/config"
-	"typetrain/internal/engine"
-	"typetrain/internal/trainer"
 	"typetrain/tools/sim/sim"
 )
 
-const minGain = 3
-
-const typists = 3
-
 const (
-	kRandom = 0
-	kStream = 3
+	typists = 3
+	minGain = 3 // random words need at least this many times the rounds to open every letter
 )
 
-func TestAdaptiveBeatsRandom(t *testing.T) {
-	cfg := config.Default()
-	words, home, err := trainer.Corpus(cfg)
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, l := range []struct{ ID string }{{"en"}} {
-		t.Run(l.ID, func(t *testing.T) {
-			t.Parallel()
-
-			for seed := int64(1); seed <= typists; seed++ {
-				stream := runOne(kStream, seed, words, home, cfg)
-				random := runOne(kRandom, seed, words, home, cfg)
-				t.Logf("%s, typist %d: stream %d exercises, random %s", l.ID, seed, stream.Exercises, exercisesText(random, cfg))
-				if !stream.Reached {
-					t.Errorf("typist %d: the stream did not reach the goal in %d exercises", seed, simp.MaxExercises)
-					continue
-				}
-				if got := random.Exercises; got < minGain*stream.Exercises {
-					t.Errorf("typist %d: random words needed %d exercises, the stream %d: less than %d times more",
-						seed, got, stream.Exercises, minGain)
-				}
-			}
-		})
+func TestLearn_AppBeatsRandom(t *testing.T) {
+	t.Parallel()
+	cfg, p := config.Default(), sim.Default()
+	for seed := int64(1); seed <= typists; seed++ {
+		app, err := sim.RunUnlock(cfg, p, seed, sim.AppWords)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if app.All == 0 {
+			t.Errorf("typist %d: the app did not open every letter in %d rounds", seed, p.MaxRounds)
+			continue
+		}
+		q := p
+		q.MaxRounds = minGain * app.All
+		random, err := sim.RunUnlock(cfg, q, seed, sim.RandomWords)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Logf("typist %d: the app opened every letter in %d rounds, random words: %d (0 = not in %d)", seed, app.All, random.All, q.MaxRounds)
+		if random.All != 0 {
+			t.Errorf("typist %d: random words opened every letter in %d rounds, the app in %d: less than %d times more",
+				seed, random.All, app.All, minGain)
+		}
 	}
 }
 
-func runOne(k int, seed int64, words, home []string, cfg config.Config) sim.Result {
-	ep := engineParams(k, cfg.Engine.Temperature, cfg)
-	gen := engine.NewGenerator(words, rand.New(rand.NewSource(seed)), ep)
-	gen.SetHome(home, ep)
-	gen.SetWordParams(cfg.Words)
-	typist := sim.NewTypist(gen.Order(), simp, rand.New(rand.NewSource(seed))).
-		Clone(rand.New(rand.NewSource(seed + 1000)))
-	s := strategy(k, cfg.Engine.Temperature, gen, cfg, rand.New(rand.NewSource(seed+2000)))
-	return sim.Run(gen, s, typist, ep, simp)
-}
-
-func exercisesText(r sim.Result, cfg config.Config) string {
-	if !r.Reached {
-		return "did not reach the goal in " + strconv.Itoa(simp.MaxExercises) + " exercises"
+func TestLearn_ControlLettersStayWeaker(t *testing.T) {
+	t.Parallel()
+	cfg, p := config.Default(), sim.Default()
+	seen, hidden := 0.0, 0.0
+	for seed := int64(1); seed <= typists; seed++ {
+		c, err := sim.RunControl(cfg, p, seed, sim.AppWords)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Logf("typist %d, %d rounds: seen %.3f, hidden %.3f", seed, c.Rounds, c.Seen, c.Hidden)
+		seen, hidden = seen+c.Seen, hidden+c.Hidden
 	}
-	return strconv.Itoa(r.Exercises) + " exercises"
+	// One typist can have a common letter hidden, practised enough without
+	// targeting; the claim is about the mean.
+	if hidden < 2*seen {
+		t.Errorf("the letters the trainer never saw (%.3f) are not twice as weak as those it saw (%.3f)", hidden/typists, seen/typists)
+	}
 }

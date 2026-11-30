@@ -61,3 +61,18 @@ for (const size of SIZES) {
     });
   }
 }
+
+for (const theme of THEMES) {
+  test(`accessibility of the first visit's guide, ${theme}`, async ({ page }) => {
+    await page.addInitScript((theme) => {
+      localStorage.setItem("tt.introSeen", "true");
+      localStorage.setItem("tt.theme", JSON.stringify(theme));
+    }, theme);
+    await page.goto("/");
+    await expect(page.getByRole("dialog")).toBeVisible();
+    for (let step = 1; (await page.getByRole("dialog").count()) > 0; step++) {
+      await scan(page, `guide, step ${step}`);
+      await page.keyboard.press("Enter");
+    }
+  });
+}

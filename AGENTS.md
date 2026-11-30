@@ -8,6 +8,7 @@ A change to the typing screen is measured against `main` before the PR: `node e2
 A change to how a mode picks words: show `go run ./tools/sim` before and after.
 Ask before: a new dependency, a change to a mode's algorithm, cutting or adding a feature.
 One topic, one branch from fresh `main`, one PR. Push and PRs only when the maintainer says so; never push to `main`.
+Merging, and turning on auto-merge, only when the maintainer says so for that PR: green CI shows nothing broke, not that the right thing was done.
 PR body: what changed, what else it touches, how it was checked (commands and numbers).
 Names follow `DESIGN.md` and the words the page already shows; a clash between a term and an identifier is raised, not worked around.
 Before changing an engine or a mode, read its tests and `git log` for why it is so.

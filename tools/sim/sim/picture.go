@@ -35,7 +35,7 @@ func Picture(cfg config.Config, p Params) ([]Pictured, error) {
 	}
 	for i := range typists {
 		x := &typists[i]
-		app, t, rng, err := start(cfg, p, 1)
+		app, t, _, err := start(cfg, p, 1)
 		if err != nil {
 			return nil, err
 		}
@@ -46,7 +46,7 @@ func Picture(cfg config.Config, p Params) ([]Pictured, error) {
 		for _, pr := range x.Pairs {
 			t.Stumble(pr, p.StumbleMs, false)
 		}
-		rng = rand.New(rand.NewSource(1))
+		rng := rand.New(rand.NewSource(1))
 		for range pictureRounds {
 			if err := app.ReinforceRound(t, AppWords, rng); err != nil {
 				return nil, err

@@ -125,6 +125,8 @@ export const en = {
   "stats.next.reinforce": "Next level",
   "stats.next.freetype": "Next step",
   "stats.letters": "Letters",
+  "stats.finished": "finished once | finished {n} times",
+  "stats.restarts": "restarted once | restarted {n} times",
   "stats.allOpen": "All letters unlocked",
   "stats.toReinforce": "Reinforce takes it from here",
   "stats.oneStep": "{L} is almost yours",

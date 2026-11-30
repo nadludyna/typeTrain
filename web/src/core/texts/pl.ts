@@ -126,6 +126,8 @@ export const pl: Table = {
   "stats.next.reinforce": "Następny poziom",
   "stats.next.freetype": "Następny krok",
   "stats.letters": "Litery",
+  "stats.finished": "ukończona {n} raz | ukończona {n} razy | ukończona {n} razy",
+  "stats.restarts": "zresetowana {n} raz | zresetowana {n} razy | zresetowana {n} razy",
   "stats.allOpen": "Wszystkie litery otwarte",
   "stats.toReinforce": "Dalej pałeczkę przejmuje Utrwalanie",
   "stats.oneStep": "{L} jest już o krok",

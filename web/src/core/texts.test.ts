@@ -18,6 +18,9 @@ describe("texts", () => {
     expect([1, 3, 5, 21].map(T.footer.rounds)).toEqual(["раунд", "раунда", "раундов", "раунд"]);
     expect(T.len("words-30")).toBe("30 слов");
     expect(T.len("time-15")).toBe("15 с");
+    expect([1, 2, 5].map(T.stats.restarts)).toEqual(["сброшено 1 раз", "сброшено 2 раза", "сброшено 5 раз"]);
+    useLang("en");
+    expect([1, 3].map(T.stats.finished)).toEqual(["finished once", "finished 3 times"]);
   });
 
   it("fills the gaps, with letters in capitals", () => {

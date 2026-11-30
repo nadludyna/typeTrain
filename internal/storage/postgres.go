@@ -103,7 +103,8 @@ func inTx(db *sql.DB, f func(tx *sql.Tx) error) error {
 func (p *PostgresStore) Progress(user string) (Progress, error) {
 	var letters []byte
 	out := Progress{Letters: map[string]engine.KeyStat{}}
-	err := p.db.QueryRow(`SELECT letters, unlocked, lap, mastery FROM progress WHERE user_id = $1`, user).Scan(&letters, &out.Unlocked, &out.Lap, &out.Mastery)
+	err := p.db.QueryRow(`SELECT letters, unlocked, lap, mastery, finished, restarts FROM progress WHERE user_id = $1`, user).
+		Scan(&letters, &out.Unlocked, &out.Lap, &out.Mastery, &out.Finished, &out.Restarts)
 	if errors.Is(err, sql.ErrNoRows) {
 		return out, nil
 	}
@@ -135,9 +136,10 @@ func saveProgress(tx *sql.Tx, user string, pr Progress) error {
 	if err != nil {
 		return err
 	}
-	_, err = tx.Exec(`INSERT INTO progress (user_id, letters, unlocked, lap, mastery) VALUES ($1, $2, $3, $4, $5)
-		ON CONFLICT (user_id) DO UPDATE SET letters = EXCLUDED.letters, unlocked = EXCLUDED.unlocked, lap = EXCLUDED.lap, mastery = EXCLUDED.mastery`,
-		user, letters, pr.Unlocked, pr.Lap, pr.Mastery)
+	_, err = tx.Exec(`INSERT INTO progress (user_id, letters, unlocked, lap, mastery, finished, restarts) VALUES ($1, $2, $3, $4, $5, $6, $7)
+		ON CONFLICT (user_id) DO UPDATE SET letters = EXCLUDED.letters, unlocked = EXCLUDED.unlocked, lap = EXCLUDED.lap,
+			mastery = EXCLUDED.mastery, finished = EXCLUDED.finished, restarts = EXCLUDED.restarts`,
+		user, letters, pr.Unlocked, pr.Lap, pr.Mastery, pr.Finished, pr.Restarts)
 	return err
 }
 
@@ -215,7 +217,8 @@ func (p *PostgresStore) Reset(user string) error {
 
 func (p *PostgresStore) ResetLearn(user string) error {
 	return inTx(p.db, func(tx *sql.Tx) error {
-		if _, err := tx.Exec(`DELETE FROM progress WHERE user_id = $1`, user); err != nil {
+		if _, err := tx.Exec(`INSERT INTO progress (user_id, restarts) VALUES ($1, 1)
+			ON CONFLICT (user_id) DO UPDATE SET letters = '{}', unlocked = 0, lap = 0, mastery = 0, restarts = progress.restarts + 1`, user); err != nil {
 			return err
 		}
 		_, err := tx.Exec(`DELETE FROM rounds WHERE user_id = $1 AND mode IN ($2, $3)`, user, ModeLearn, ModeReinforce)

@@ -133,13 +133,20 @@ func testReset(t *testing.T, s Store) {
 func testResetLearn(t *testing.T, s Store) {
 	for _, mode := range []string{ModeLearn, ModeReinforce, FreetypeMode(200)} {
 		r := round(mode, 30)
-		s.Save(u, &Progress{Unlocked: 9, Lap: 3}, &r)
+		s.Save(u, &Progress{Unlocked: 9, Lap: 3, Mastery: 95, Finished: 2, Restarts: 4}, &r)
 	}
 	s.ResetLearn(u)
 	p, _ := s.Progress(u)
 	rs, _ := s.Rounds(u, "", 0)
-	if p.Unlocked != 0 || p.Lap != 0 || len(rs) != 1 || rs[0].Mode != FreetypeMode(200) {
+	if p.Unlocked != 0 || p.Lap != 0 || p.Mastery != 0 || len(rs) != 1 || rs[0].Mode != FreetypeMode(200) {
 		t.Fatalf("Learn starts over, Freetype stays: %+v, %v", p, rs)
+	}
+	if p.Finished != 2 || p.Restarts != 5 {
+		t.Fatalf("starting over keeps the finishes and counts itself: %+v", p)
+	}
+	s.ResetLearn("someone new")
+	if p, _ := s.Progress("someone new"); p.Restarts != 1 {
+		t.Fatalf("a typist with no progress yet starts over once: %+v", p)
 	}
 }
 

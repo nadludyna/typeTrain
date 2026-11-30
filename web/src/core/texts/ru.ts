@@ -126,6 +126,8 @@ export const ru: Table = {
   "stats.next.reinforce": "Следующий уровень",
   "stats.next.freetype": "Следующий шаг",
   "stats.letters": "Буквы",
+  "stats.finished": "пройдено {n} раз | пройдено {n} раза | пройдено {n} раз",
+  "stats.restarts": "сброшено {n} раз | сброшено {n} раза | сброшено {n} раз",
   "stats.allOpen": "Открыты все буквы",
   "stats.toReinforce": "Дальше дело за Отработкой",
   "stats.oneStep": "{L} уже на подходе",

@@ -1,281 +1,114 @@
-// Command sim runs the strategy simulation and prints the results.
+// Command sim types simulated typists through the modes as the app builds
+// them, with the app's own settings, and prints the tables of
+// tools/sim/README.md.
 package main
 
 import (
 	"flag"
 	"fmt"
-	"math"
-	"math/rand"
 	"os"
-	"sort"
-	"strconv"
-	"strings"
+	"runtime"
+	"slices"
+	"sync"
 
 	"typetrain/internal/config"
-	"typetrain/internal/engine"
-	"typetrain/internal/trainer"
 	"typetrain/tools/sim/sim"
 )
 
-// simp is the simulated typists (sim.Default), with the flags of this run.
-var simp = sim.Default()
-
 func main() {
-	temps := flag.String("temps", "", "comma-separated temperatures to try for the adaptive\n"+
-		"strategy instead of the configured one, e.g. 0.1,0.25 (experiment only)")
-	floor := flag.Int("floor", -1, "FloorWords instead of the configured one (experiment only)")
-	ramp := flag.Float64("ramp", -1, "RampLetters instead of the configured one (experiment only)")
-	apply := flag.String("apply", "portion", "when the stream strategy learns: portion (as typed) or round (one batch at the round's end)")
-	acc := flag.Int("acc", 0, "accuracy rules of Learn with this window of presses; 0 = the built rules")
+	p := sim.Default()
+	flag.IntVar(&p.Runs, "runs", p.Runs, "typists per table row")
 	flag.Parse()
 	cfg := config.Default()
-	cfg.Engine.AccWindow = *acc
-	if *floor >= 0 {
-		cfg.Words.FloorWords = *floor
+	if err := learn(cfg, p); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
 	}
-	if *ramp >= 0 {
-		cfg.Words.RampLetters = *ramp
-	}
-	switch *apply {
-	case "portion", "round":
-		simp.ApplyPerRound = *apply == "round"
-	default:
-		fail(fmt.Errorf("bad -apply %q: portion or round", *apply))
-	}
+}
 
-	ts := []float64{cfg.Engine.Temperature}
-	if *temps != "" {
-		ts = nil
-		for _, f := range strings.Split(*temps, ",") {
-			v, err := strconv.ParseFloat(strings.TrimSpace(f), 64)
-			if err != nil || v <= 0 {
-				fail(fmt.Errorf("bad temperature %q", f))
+var sources = []sim.Words{sim.AppWords, sim.RandomWords}
+
+func learn(cfg config.Config, p sim.Params) error {
+	letters := len(cfg.Alphabet)
+	fmt.Printf("### Learn: rounds to open the letters\n\n")
+	fmt.Printf("Median of %d typists; stuck: did not open every letter in %d rounds.\n\n", p.Runs, p.MaxRounds)
+	fmt.Printf("| typist | words | half the letters | all %d | stuck |\n|---|---|--:|--:|--:|\n", letters)
+	for _, k := range sim.Kinds(p) {
+		for _, from := range sources {
+			res, err := each(k.P.Runs, func(seed int64) (sim.Unlock, error) { return sim.RunUnlock(cfg, k.P, seed, from) })
+			if err != nil {
+				return err
 			}
-			ts = append(ts, v)
-		}
-	}
-
-	words, home, err := trainer.Corpus(cfg)
-	if err != nil {
-		fail(err)
-	}
-	p := simp
-	fmt.Printf("%d simulated typists per strategy, %d words per exercise, give up after %d exercises\n",
-		p.Runs, cfg.Engine.ExerciseWords, p.MaxExercises)
-	fmt.Printf("stream: portions of %d words, %d waiting; counted in exercises of %d words\n",
-		cfg.Engine.PortionWords, cfg.Engine.AheadPortions, cfg.Engine.ExerciseWords)
-	fmt.Printf("beginner: exercises until every letter meets the goal; variety of the first %d exercises\n", p.FirstExercises)
-	fmt.Printf("expert: all letters open from the start, variety over %d exercises\n", p.OpenExercises)
-	fmt.Printf("word limit: %d words until every letter is open, then the whole list over %g letters;\n"+
-		"each focus letter gets at least %d words freely\n", cfg.Engine.RankStart, cfg.Words.RampLetters, cfg.Words.FloorWords)
-	fmt.Printf("variety: dist = share of different words in an exercise, rep = share of words also in\n" +
-		"the previous exercise, top = share of words containing the exercise's most common letter,\n" +
-		"len = mean letters per word (before |: over the whole run until the goal),\n" +
-		"rank = mean place of the words in the frequency list (0 = most common),\n" +
-		"after = mean rank of the words typed after every letter was open, until the goal\n")
-	runLanguage("en", words, home, cfg, ts)
-}
-
-func strategy(k int, t float64, gen *engine.Generator, cfg config.Config, rng *rand.Rand) sim.Strategy {
-	switch k {
-	case 0:
-		return &sim.Random{Gen: gen, Words: cfg.Engine.ExerciseWords, Rng: rng}
-	case 1:
-		return &sim.BestOfN{Gen: gen, Words: cfg.Engine.ExerciseWords, Rng: rng, P: simp}
-	}
-	ep := engineParams(k, t, cfg)
-	if k >= 3 {
-		return &sim.Stream{Gen: gen, EP: ep}
-	}
-	return &sim.Adaptive{Gen: gen, EP: ep}
-}
-
-func engineParams(k int, t float64, cfg config.Config) engine.Params {
-	ep := cfg.Engine
-	if k >= 2 {
-		ep.Temperature = t
-	}
-	if k == 4 {
-		ep.RankPenalty = 0
-	}
-	return ep
-}
-
-func runLanguage(id string, words, home []string, cfg config.Config, temps []float64) {
-	p := simp
-	fmt.Printf("\n%s (%d words)\n", id, len(words))
-	fmt.Printf("%-22s %6s %6s %7s %5s %4s %5s | %-29s | %-29s\n", "", "", "", "", "", "", "", "beginner, first", "expert")
-	fmt.Printf("%-22s %6s %6s %7s %5s %4s %5s | %5s %5s %5s %5s %5s | %5s %5s %5s %5s %5s\n",
-		"strategy", "median", "mean", "reached", "open", "len", "after",
-		"dist", "rep", "top", "len", "rank", "dist", "rep", "top", "len", "rank")
-	type job struct {
-		k int
-		t float64
-	}
-	jobs := []job{{0, 0}, {1, 0}}
-	for _, t := range temps {
-		jobs = append(jobs, job{2, t})
-	}
-	for _, t := range temps {
-		jobs = append(jobs, job{3, t})
-	}
-	for _, t := range temps {
-		jobs = append(jobs, job{4, t})
-	}
-	for _, j := range jobs {
-		ep := engineParams(j.k, j.t, cfg)
-		var res []sim.Result
-		var vs []sim.Variety
-		name := ""
-		for run := 0; run < p.Runs; run++ {
-			seed := int64(run + 1)
-			gen := engine.NewGenerator(words, rand.New(rand.NewSource(seed)), ep)
-			gen.SetHome(home, ep)
-			gen.SetWordParams(cfg.Words)
-			typist := sim.NewTypist(gen.Order(), p, rand.New(rand.NewSource(seed))).
-				Clone(rand.New(rand.NewSource(seed + 1000)))
-			s := strategy(j.k, j.t, gen, cfg, rand.New(rand.NewSource(seed+2000)))
-			name = s.Name()
-			res = append(res, sim.Run(gen, s, typist, ep, p))
-
-			gen = engine.NewGenerator(words, rand.New(rand.NewSource(seed)), ep)
-			gen.SetHome(home, ep)
-			gen.SetWordParams(cfg.Words)
-			expert := sim.NewExpert(gen.Order(), p, rand.New(rand.NewSource(seed))).
-				Clone(rand.New(rand.NewSource(seed + 1000)))
-			s = strategy(j.k, j.t, gen, cfg, rand.New(rand.NewSource(seed+2000)))
-			vs = append(vs, sim.RunOpen(gen, s, expert, ep, p.OpenExercises))
-		}
-		if j.k == 2 {
-			name = fmt.Sprintf("adaptive, T = %g", j.t)
-		}
-		if j.k == 3 {
-			name = fmt.Sprintf("stream, T = %g", j.t)
-		}
-		if j.k == 4 {
-			name = fmt.Sprintf("stream, no freq, %g", j.t)
-		}
-		fmt.Println(row(name, res, vs))
-	}
-	unlockPace(words, home, cfg)
-}
-
-// unlockPace types Learn as the app does (rounds of RoundPortions portions,
-// the model learns once per round) and counts the rounds until every
-// letter is open, for three kinds of typist.
-func unlockPace(words, home []string, cfg config.Config) {
-	ep := cfg.Engine
-	kind := func(errMin, errMax, timeMin, timeMax, learn float64) sim.Params {
-		q := simp
-		q.ErrMin, q.ErrMax, q.TimeMin, q.TimeMax, q.LearnRate = errMin, errMax, timeMin, timeMax, learn
-		return q
-	}
-	kinds := []struct {
-		name string
-		p    sim.Params
-	}{
-		{"beginner", simp},
-		{"middle", kind(0.04, 0.08, 250, 450, simp.LearnRate)},
-		{"fast, steady", kind(0.02, 0.04, 120, 250, 0)},
-	}
-	fmt.Println("unlock pace, rounds of the app (median of", simp.Runs, "typists):")
-	for _, k := range kinds {
-		var half, all []int
-		for run := 0; run < simp.Runs; run++ {
-			seed := int64(run + 1)
-			gen := engine.NewGenerator(words, rand.New(rand.NewSource(seed)), ep)
-			gen.SetHome(home, ep)
-			gen.SetWordParams(cfg.Words)
-			t := sim.NewTypist(gen.Order(), k.p, rand.New(rand.NewSource(seed))).Clone(rand.New(rand.NewSource(seed + 1000)))
-			s := &sim.Stream{Gen: gen, EP: ep}
-			stats := map[string]engine.KeyStat{}
-			unlocked, n := gen.Start(), len(gen.Order())
-			h, rounds := 0, 0
-			for rounds < simp.MaxExercises && unlocked < n {
-				var round []engine.Sample
-				for i := 0; i < ep.RoundPortions; i++ {
-					samples := t.Type(s.Text(stats, unlocked, 0))
-					s.Observe(samples)
-					round = append(round, samples...)
-				}
-				stats = engine.Apply(stats, round, ep)
-				unlocked = gen.NextUnlocked(stats, unlocked, ep)
-				rounds++
-				if h == 0 && unlocked >= (n+1)/2 {
-					h = rounds
+			var half, all []int
+			stuck := 0
+			for _, r := range res {
+				half = append(half, orMax(r.Half, p.MaxRounds))
+				all = append(all, orMax(r.All, p.MaxRounds))
+				if r.All == 0 {
+					stuck++
 				}
 			}
-			half, all = append(half, h), append(all, rounds)
-		}
-		sort.Ints(half)
-		sort.Ints(all)
-		fmt.Printf("  %-14s half the letters: %3d rounds, all %d: %3d rounds\n", k.name, half[len(half)/2], len(gen0(words, home, cfg).Order()), all[len(all)/2])
-	}
-}
-
-func gen0(words, home []string, cfg config.Config) *engine.Generator {
-	g := engine.NewGenerator(words, rand.New(rand.NewSource(1)), cfg.Engine)
-	g.SetHome(home, cfg.Engine)
-	return g
-}
-
-func row(name string, res []sim.Result, vs []sim.Variety) string {
-	ex := make([]int, len(res))
-	sum, reached, open, openN := 0, 0, 0, 0
-	for i, r := range res {
-		ex[i] = r.Exercises
-		sum += r.Exercises
-		if r.Reached {
-			reached++
-		}
-		if r.AllOpenAt > 0 {
-			open += r.AllOpenAt
-			openN++
+			fmt.Printf("| %s | %s | %s | %s | %d |\n", k.Name, from, median(half, p.MaxRounds), median(all, p.MaxRounds), stuck)
 		}
 	}
-	sort.Ints(ex)
-	median := float64(ex[len(ex)/2])
-	if len(ex)%2 == 0 {
-		median = float64(ex[len(ex)/2-1]+ex[len(ex)/2]) / 2
+
+	fmt.Printf("\n### Learn: the control group\n\n")
+	fmt.Printf("Each of %d beginners has %d pairs of letters next to each other in the order, both at %.0f%% mistakes;\n"+
+		"the trainer sees one letter of a pair, the other's mistakes never reach it. Mean share of mistakes\n"+
+		"when every letter is open.\n\n", p.Runs, p.ControlLetters, 100*p.ControlErr)
+	fmt.Printf("| words | rounds | seen | hidden | the other letters |\n|---|--:|--:|--:|--:|\n")
+	for _, from := range sources {
+		res, err := each(p.Runs, func(seed int64) (sim.Control, error) { return sim.RunControl(cfg, p, seed, from) })
+		if err != nil {
+			return err
+		}
+		var rounds []int
+		var seen, hidden, others float64
+		for _, r := range res {
+			rounds = append(rounds, r.Rounds)
+			seen, hidden, others = seen+r.Seen, hidden+r.Hidden, others+r.Others
+		}
+		n := float64(len(res)) / 100
+		fmt.Printf("| %s | %s | %.1f%% | %.1f%% | %.1f%% |\n", from, median(rounds, p.MaxRounds+1), seen/n, hidden/n, others/n)
 	}
-	openStr := "never"
-	if openN > 0 {
-		openStr = fmt.Sprintf("%.0f", float64(open)/float64(openN))
+	return nil
+}
+
+// each runs f for the seeds 1..runs, in parallel, and keeps the order.
+func each[T any](runs int, f func(seed int64) (T, error)) ([]T, error) {
+	out, errs := make([]T, runs), make([]error, runs)
+	var wg sync.WaitGroup
+	sem := make(chan struct{}, runtime.GOMAXPROCS(0))
+	for i := range runs {
+		wg.Add(1)
+		sem <- struct{}{}
+		go func() {
+			defer func() { <-sem; wg.Done() }()
+			out[i], errs[i] = f(int64(i + 1))
+		}()
 	}
-	first := make([]sim.Variety, len(res))
-	letters, after, afterN := 0.0, 0.0, 0
-	for i, r := range res {
-		first[i] = r.Variety
-		letters += r.Letters
-		if !math.IsNaN(r.RankAfter) {
-			after += r.RankAfter
-			afterN++
+	wg.Wait()
+	for _, err := range errs {
+		if err != nil {
+			return nil, err
 		}
 	}
-	afterStr := "-"
-	if afterN > 0 {
-		afterStr = fmt.Sprintf("%.0f", after/float64(afterN))
-	}
-	return fmt.Sprintf("%-22s %6.0f %6.0f %4d/%-2d %5s %4.1f %5s | %s | %s",
-		name, median, float64(sum)/float64(len(res)), reached, len(res), openStr,
-		letters/float64(len(res)), afterStr, pct(first), pct(vs))
+	return out, nil
 }
 
-func pct(vs []sim.Variety) string {
-	var d, r, t, l, k float64
-	for _, v := range vs {
-		d += v.Distinct
-		r += v.Repeated
-		t += v.TopShare
-		l += v.Letters
-		k += v.Rank
+func orMax(v, max int) int {
+	if v == 0 {
+		return max
 	}
-	n := float64(len(vs)) / 100
-	m := float64(len(vs))
-	return fmt.Sprintf("%4.0f%% %4.0f%% %4.0f%% %5.1f %5.0f", d/n, r/n, t/n, l/m, k/m)
+	return v
 }
 
-func fail(err error) {
-	fmt.Fprintln(os.Stderr, err)
-	os.Exit(1)
+// median of the rounds; "stuck" when at least half the typists hit the cap.
+func median(v []int, capped int) string {
+	slices.Sort(v)
+	m := v[len(v)/2]
+	if m >= capped {
+		return "stuck"
+	}
+	return fmt.Sprint(m)
 }

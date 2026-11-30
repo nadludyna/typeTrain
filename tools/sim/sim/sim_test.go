@@ -123,3 +123,62 @@ func TestApp_ReinforceRoundsRaiseTheWordLevel(t *testing.T) {
 		})
 	}
 }
+
+func TestTypist_StumblePairSlowsItsSecondLetterAndFades(t *testing.T) {
+	p := Default()
+	p.TimeMin, p.TimeMax, p.TimeNoise = 100, 100, 0
+	ty := NewTypist([]string{"a", "b"}, p, rand.New(rand.NewSource(1)))
+	ty.Stumble("ab", 400, false)
+	s := ty.Type("ab ba")
+	if s[1].Ms != 500 || s[3].Ms >= 200 || s[4].Ms >= 200 {
+		t.Errorf("want b after a slowed by 400 ms, b and a after b not: %+v", s)
+	}
+	if d := ty.Delay("ab"); d >= 400 {
+		t.Errorf("the delay must shrink with a press of the pair, got %v", d)
+	}
+}
+
+func TestTypist_SeenHidesAHiddenPair(t *testing.T) {
+	ty := typist("a", "b", "c")
+	ty.Stumble("ab", 400, true)
+	in := []engine.Sample{{Char: "a", Ms: 100}, {Char: "b", Ms: 500, Errors: 1}, {Char: "c", Ms: 100}}
+	got := ty.Seen(in)
+	if got[1].Ms != 100 || got[1].Errors != 0 || got[0].Ms != 100 || got[2].Ms != 100 {
+		t.Errorf("want the pair's press at the others' mean, clean: %+v", got)
+	}
+}
+
+func TestPerSecond_CountsFullSecondsOnly(t *testing.T) {
+	keys := []engine.Sample{{Ms: 0}, {Ms: 400}, {Ms: 400}, {Ms: 400}, {Ms: 900}}
+	// at 0, 400, 800, 1200, 2100 ms: two full seconds
+	if got := perSecond(keys); !slices.Equal(got, []int{3, 1}) {
+		t.Errorf("got %v", got)
+	}
+	if got := perSecond([]engine.Sample{{Ms: 0}}); len(got) != 0 {
+		t.Errorf("no full second, got %v", got)
+	}
+}
+
+func TestCommonPairs_MostCommonFirst(t *testing.T) {
+	if got := commonPairs([]string{"the", "then", "a", "he"}, 2); !slices.Equal(got, []string{"he", "th"}) {
+		t.Errorf("got %v", got)
+	}
+}
+
+func TestApp_FreetypeRoundsGiveAConsistency(t *testing.T) {
+	for _, from := range []Words{AppWords, RandomWords} {
+		t.Run(from.String(), func(t *testing.T) {
+			app, ty, rng, err := start(config.Default(), Default(), 1)
+			if err != nil {
+				t.Fatal(err)
+			}
+			c, err := app.FreetypeRound(ty, from, rng)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if c == nil || *c <= 0 || *c > 100 {
+				t.Errorf("a 30-word round has a consistency, got %v", c)
+			}
+		})
+	}
+}

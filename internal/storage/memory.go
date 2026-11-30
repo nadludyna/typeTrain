@@ -104,10 +104,13 @@ func (m *MemoryStore) Import(user string, p Progress, rounds []Round) error {
 	if t.progress.Letters == nil {
 		t.progress.Letters = map[string]engine.KeyStat{}
 	}
+	seen := make(map[string]bool, len(rounds))
 	for _, r := range rounds {
-		if !t.has(r.ID) {
-			t.rounds = append(t.rounds, r)
+		if r.ID != "" && seen[r.ID] {
+			continue
 		}
+		seen[r.ID] = true
+		t.rounds = append(t.rounds, r)
 	}
 	m.users[user] = t
 	return nil

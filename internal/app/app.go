@@ -20,7 +20,10 @@ import (
 // New is the whole program as one handler. guests: a guest cookie per
 // browser (the server); without, one typist (GitHub Pages).
 func New(store storage.Store, guests bool) (http.Handler, config.Config, error) {
-	cfg := config.Default()
+	return newWith(config.Default(), store, guests)
+}
+
+func newWith(cfg config.Config, store storage.Store, guests bool) (http.Handler, config.Config, error) {
 	cfg.Guests = guests
 	words, err := trainer.LoadWords(cfg, time.Now().UnixNano())
 	if err != nil {

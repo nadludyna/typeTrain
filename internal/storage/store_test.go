@@ -214,3 +214,26 @@ func TestBests(t *testing.T) {
 		t.Fatalf("bests: %+v", bests)
 	}
 }
+
+// An import holds the store for everyone: the largest backup the server takes
+// (config.MaxImportRounds, 50 000 rounds) must go in at once, not in a time
+// that grows with the square of its rounds.
+func TestMemoryStore_LargestImportIsQuick(t *testing.T) {
+	rounds := make([]Round, 50000)
+	for i := range rounds {
+		rounds[i] = round(ModeLearn, 30)
+		rounds[i].ID = fmt.Sprintf("r%d", i)
+	}
+	rounds[1].ID = rounds[0].ID // a round sent twice is still kept once
+	s := NewMemoryStore()
+	start := time.Now()
+	if err := s.Import(u, Progress{}, rounds); err != nil {
+		t.Fatal(err)
+	}
+	if took := time.Since(start); took > time.Second {
+		t.Fatalf("50 000 rounds took %v to import", took)
+	}
+	if rs, _ := s.Rounds(u, "", 0); len(rs) != len(rounds)-1 {
+		t.Fatalf("%d rounds kept, want %d", len(rs), len(rounds)-1)
+	}
+}

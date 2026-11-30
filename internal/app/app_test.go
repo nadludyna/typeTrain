@@ -9,6 +9,7 @@ import (
 	"testing"
 	"testing/fstest"
 
+	"typetrain/internal/config"
 	"typetrain/internal/storage"
 )
 
@@ -472,5 +473,31 @@ func TestSecurityHeaders(t *testing.T) {
 		if got.Get("X-Content-Type-Options") != "nosniff" || got.Get("Referrer-Policy") != "no-referrer" || got.Get("X-Frame-Options") != "DENY" {
 			t.Errorf("%s: headers %v", path, got)
 		}
+	}
+}
+
+func TestLimits(t *testing.T) {
+	h := newApp(t)
+	lim := config.Default().Limits
+	round := result(presses("the", 1), "")
+	for i := range lim.Results.Burst {
+		if code, out := call(t, h, "POST", "/api/learn/results", round); code != 200 {
+			t.Fatalf("result %d of the burst: %d %v", i+1, code, out)
+		}
+	}
+	if code, _ := call(t, h, "POST", "/api/learn/results", round); code != http.StatusTooManyRequests {
+		t.Fatalf("one result past the burst: %d, want 429", code)
+	}
+	if code, _ := callAs(t, h, "guest-2", "POST", "/api/learn/results", round); code != 200 {
+		t.Fatalf("another guest is not held back: %d", code)
+	}
+	backup := `{"progress":{},"rounds":[]}`
+	for i := range lim.Imports.Burst {
+		if code, out := call(t, h, "POST", "/api/import", backup); code != 200 {
+			t.Fatalf("import %d of the burst: %d %v", i+1, code, out)
+		}
+	}
+	if code, _ := call(t, h, "POST", "/api/import", backup); code != http.StatusTooManyRequests {
+		t.Fatalf("one import past the burst: %d, want 429", code)
 	}
 }

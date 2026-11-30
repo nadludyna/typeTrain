@@ -19,7 +19,7 @@ type mode struct{ t *trainer.Trainer }
 func Register(mux *http.ServeMux, t *trainer.Trainer) {
 	m := mode{t}
 	mux.HandleFunc("POST /api/learn/portion", t.Route(m.portion))
-	mux.HandleFunc("POST /api/learn/results", t.Route(m.results))
+	mux.HandleFunc("POST /api/learn/results", t.Route(trainer.Limited(t.Cfg.Limits.Results, m.results)))
 	mux.HandleFunc("GET /api/learn/stats", t.Route(m.stats))
 	mux.HandleFunc("POST /api/learn/checkin", t.Route(m.checkin))
 	mux.HandleFunc("POST /api/learn/reset", t.Route(m.reset))

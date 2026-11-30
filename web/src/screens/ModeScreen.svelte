@@ -27,8 +27,8 @@
     freetype: freetypeSource,
   };
   const source = $derived.by(() => {
-    // the choices each source reads, so a change makes a new one
-    void [app.kind[mode], app.level, app.list, app.length];
+    // the choices each source reads, and the data under them, so a change makes a new one
+    void [app.kind[mode], app.level, app.list, app.length, app.replaced];
     return make[mode]();
   });
 

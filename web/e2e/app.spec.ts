@@ -1,6 +1,7 @@
 // What a person does on the site, typed in a real browser. Every test is a
 // new browser, so a new guest with no rounds.
 
+import { execFileSync } from "node:child_process";
 import { expect, type Page, test } from "@playwright/test";
 import { returning } from "./seed.ts";
 
@@ -331,6 +332,31 @@ test("settings: export, and restarting Learn, which Learn's stats count", async 
   // the restart is counted, and Learn's stats say so
   await page.keyboard.press("Backquote");
   await expect(page.getByText("restarted once", { exact: true })).toBeVisible();
+});
+
+test("settings: replacing the data (Restart Learn) starts a new round from it", async ({ page }) => {
+  await page.goto("/");
+  const demo = execFileSync("go", ["-C", "..", "run", "./tools/demo"], { encoding: "utf8" });
+  expect((await page.request.post("/api/import", { data: demo })).ok()).toBe(true);
+  await page.evaluate(() => localStorage.setItem("tt.checkedIn", "true"));
+  await page.reload();
+  await page.getByRole("button", { name: "Learn", exact: true }).click();
+  const text = page.getByRole("region", { name: "Text to type" });
+  await expect(text).toHaveAttribute("aria-busy", "false");
+  await page.keyboard.press("Escape");
+  const dialog = page.getByRole("dialog", { name: "Settings" });
+  await dialog.getByRole("button", { name: "Restart Learn" }).click();
+  await dialog.getByRole("button", { name: "Restart Learn" }).click();
+  await expect(dialog).toBeHidden();
+  const stats = await page.request.get("/api/learn/stats").then((r) => r.json());
+  const open = new Set<string>(
+    stats.letters.filter((l: { open: boolean }) => l.open).map((l: { char: string }) => l.char),
+  );
+  // the round in front of you uses only the letters open now, not the ones of before the restart
+  await expect(text).toHaveAttribute("aria-busy", "false");
+  await expect
+    .poll(async () => [...(await untyped(page)).join("")].filter((c) => c.trim() && !open.has(c)).join(""))
+    .toBe("");
 });
 
 test("alt+1 to alt+4 open the modes from anywhere, the typing screen too, with no mouse", async ({ page }) => {

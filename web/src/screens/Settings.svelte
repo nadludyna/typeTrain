@@ -21,7 +21,11 @@
   // the page under the dialog takes no keys; Escape closes it (the dialog's own)
   layer(Rank.settings);
 
-  const refresh = () => Promise.all([refreshLearn(), refreshReinforce(), refreshFreetype()]);
+  // the data changed under the page: every mode's stats again, and a new round from them
+  async function refresh() {
+    await Promise.all([refreshLearn(), refreshReinforce(), refreshFreetype()]);
+    app.replaced++;
+  }
 
   async function exportFile() {
     const file = await get<File>("/api/export");

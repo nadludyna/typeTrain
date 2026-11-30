@@ -86,7 +86,7 @@
     <button
       type="button"
       class="flex h-10 items-center gap-1.5 rounded-[10px] px-2.5 font-mono text-[13px] font-semibold text-dim uppercase hover:text-ink"
-      aria-label={T.nav.language}
+      aria-label="{app.lang} {T.nav.language}"
       title={T.nav.language}
       onclick={() => swap(() => app.setLang(nextLang))}
     >

@@ -61,6 +61,7 @@ function build(lang: Lang) {
       rounds: (n: number) => s("footer.rounds", {}, n),
       newRound: s("footer.newRound"),
       keyboard: s("footer.keyboard"),
+      modes: s("footer.modes"),
       github: s("footer.github"),
     },
     what: { learn: s("what.learn"), reinforce: s("what.reinforce"), freetype: s("what.freetype") },

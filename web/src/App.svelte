@@ -1,10 +1,11 @@
 <script lang="ts">
   // The page: the header with the modes, and the screen of the one you are in.
-  // ~ opens that mode's stats, alt+k shows or hides its keyboard, Esc the settings.
+  // ~ opens that mode's stats, alt+k shows or hides its keyboard, Esc the
+  // settings, alt+1 to alt+4 open the modes.
   import { onMount } from "svelte";
   import { get, sendUnsaved } from "./core/api";
   import type { Layout } from "./core/api-types";
-  import { app, keep, type Mode } from "./core/state.svelte";
+  import { app, keep, type Mode, SCREENS } from "./core/state.svelte";
   import { keys } from "./core/route.svelte";
   import { T } from "./core/texts.svelte";
   import { saved, todayKey } from "./core/today";
@@ -67,7 +68,13 @@
 
   // the page's own keys; a layer over the page (stats, settings, a card) takes them instead
   keys((e) => {
-    if (mode && e.altKey && e.code === "KeyK") {
+    const n = e.altKey && !e.ctrlKey && !e.metaKey ? /^Digit([1-9])$/.exec(e.code) : null;
+    const to = n ? SCREENS[Number(n[1]) - 1] : undefined;
+    if (to) {
+      // the modes from the keyboard alone: Tab is the typing screen's new round
+      e.preventDefault();
+      app.go(to);
+    } else if (mode && e.altKey && e.code === "KeyK") {
       e.preventDefault();
       app.toggleKeyboard(mode);
     } else if (mode && e.code === "Backquote") {

@@ -230,6 +230,7 @@ function build(lang: Lang) {
     welcome: {
       title: [0, 1, 2, 3, 4].map((i) => s(`welcome.title.${i}` as Key)),
       text: [0, 1, 2, 3, 4].map((i) => s(`welcome.text.${i}` as Key)),
+      step: (n: number, of: number) => s("welcome.step", { n, of }),
       doneTitle: s("welcome.doneTitle"),
       doneText: (n: number) => s("welcome.doneText", { n }, n),
       skip: s("welcome.skip"),

@@ -43,7 +43,10 @@
   const waiting = $derived(learn ? learn.letters[learn.unlocked] : undefined);
 
   // the board: open letters by how right they are; the marked key and the keys hit instead of it
-  const letters = $derived(mode === "learn" ? (learn?.letters ?? []) : (app.reinforce?.letters ?? []));
+  // Freetype keeps no letters: its card shows the stumble pairs and the bests instead of the board
+  const letters = $derived(
+    mode === "learn" ? (learn?.letters ?? []) : mode === "reinforce" ? (app.reinforce?.letters ?? []) : [],
+  );
   const heat = $derived(Object.fromEntries(letters.filter((l) => l.open && l.count > 0).map((l) => [l.char, Math.round(l.level)])));
   const mark = $derived(mode === "learn" ? (newest?.char ?? "") : "");
   const slips = $derived(
@@ -157,7 +160,7 @@
   {/if}
 {/snippet}
 
-<section class="enter grid w-full max-w-[1136px] grid-cols-12 gap-4 max-md:grid-cols-1" aria-label="{T.nav[mode]} {T.nav.stats}">
+<section class="enter grid w-full max-w-[1136px] grid-cols-12 content-start gap-4 max-md:grid-cols-1" aria-label="{T.nav[mode]} {T.nav.stats}">
   {#if !history || history.count === 0}
     <div class="col-span-full flex flex-col items-center gap-4 py-16">
       {#if elsewhere.length}
@@ -235,29 +238,38 @@
         {/if}
       </div>
     {:else if mode === "freetype" && app.freetype}
-      <div class="card col-span-8 flex flex-col gap-4 px-6 py-5 max-md:col-span-full">
-        <span class="caption text-ink">{T.stats.stumbles}</span>
-        <ul class="flex flex-wrap gap-3">
-          {#each app.freetype.rhythm.pairs as p (p.pair)}
-            <li class="flex items-center gap-2.5">
-              <b class="rounded-lg bg-bad-soft px-2.5 py-1 font-mono text-lg text-bad">{p.pair}</b>
-              <span class="font-mono text-[15px] text-sub">{Math.round(p.rate * 100)}%</span>
-            </li>
-          {:else}
-            <li class="text-sub">{T.stats.even}</li>
-          {/each}
-        </ul>
-        <span class="caption mt-2 text-ink">{T.stats.bestTitle}</span>
-        <ul class="flex flex-wrap gap-x-6 gap-y-2 font-mono">
-          {#each Object.entries(app.freetype.history.bests) as [len, r] (len)}
-            <li><span class="text-sub">{T.len(len)}</span> <b>{Math.round(r.wpm)}</b> <span class="text-sub">{T.live.wpm}</span></li>
-          {/each}
-        </ul>
+      <!-- under the three numbers, the whole width: Freetype has no board to stand beside them -->
+      <div class="card order-1 col-span-full grid grid-cols-2 gap-x-8 gap-y-3 px-6 py-5 max-md:grid-cols-1">
+        <div class="flex flex-col gap-3">
+          <span class="caption text-ink">{T.stats.stumbles}</span>
+          <ul class="flex flex-wrap gap-3">
+            {#each app.freetype.rhythm.pairs as p (p.pair)}
+              <li class="flex items-center gap-2.5">
+                <b class="rounded-lg bg-bad-soft px-2.5 py-1 font-mono text-lg text-bad">{p.pair}</b>
+                <span class="font-mono text-[15px] text-sub">{Math.round(p.rate * 100)}%</span>
+              </li>
+            {:else}
+              <li class="text-sub">{T.stats.even}</li>
+            {/each}
+          </ul>
+        </div>
+        <div class="flex flex-col gap-3">
+          <span class="caption text-ink">{T.stats.bestTitle}</span>
+          <ul class="flex flex-wrap gap-x-6 gap-y-2 font-mono">
+            {#each Object.entries(app.freetype.history.bests) as [len, r] (len)}
+              <li><span class="text-sub">{T.len(len)}</span> <b>{Math.round(r.wpm)}</b> <span class="text-sub">{T.live.wpm}</span></li>
+            {/each}
+          </ul>
+        </div>
       </div>
     {/if}
 
     <!-- 3. Am I getting better: each number with its last 20 rounds, today's in the accent. -->
-    <div class="col-span-4 flex flex-col gap-4 max-md:col-span-full">
+    <div
+      class="flex flex-col gap-4 max-md:col-span-full {mode === 'freetype'
+        ? 'col-span-full grid grid-cols-3 max-md:grid-cols-1'
+        : 'col-span-4'}"
+    >
       {#each tiles as t (t.label)}
         <div class="card flex flex-1 flex-col gap-3.5 px-5 py-[18px]">
           <div class="flex items-baseline justify-between gap-2">
@@ -286,5 +298,5 @@
     {/if}
   {/if}
 
-  <span class="col-span-full flex justify-center gap-1.5 text-sm font-medium text-sub"><kbd class="kbd">esc</kbd>{T.stats.back}</span>
+  <span class="order-2 col-span-full flex justify-center gap-1.5 text-sm font-medium text-sub"><kbd class="kbd">esc</kbd>{T.stats.back}</span>
 </section>

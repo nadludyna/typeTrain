@@ -115,7 +115,8 @@
     } else if (isLit) {
       top = mix(color, base, 70);
       side = mix(top, "#000", 68);
-      ink = "#f5f5f7";
+      // the heatmap's colours are light (yellow, green): white on them does not read
+      ink = heat ? "#16161a" : "#f5f5f7";
     } else if (c.mod) {
       [top, side, ink] = dark ? ["#131316", "#0b0b0d", "#7d7f87"] : ["#dedcd5", "#c4c2ba", "#6b6a70"];
     } else {
@@ -138,7 +139,7 @@
       face:
         `color:${ink};background:linear-gradient(180deg,${mix(top, "#fff", 94)},${top} 45%,${mix(top, "#000", 96)});` +
         `box-shadow:0 0 0 1px ${mix(top, "#000", 70)},inset 0 1px 0 rgb(255 255 255/.14);` +
-        (isLit || isNext ? "text-shadow:0 1px 1px rgb(0 0 0/.35);" : ""),
+        ((isLit && !heat) || isNext ? "text-shadow:0 1px 1px rgb(0 0 0/.35);" : ""),
       pct: heat && showPct && isLit ? `${heat[c.char]}%` : "",
     };
   }
@@ -197,7 +198,7 @@
                 {#if !c.mod && !lettersOnly && SHIFTED[c.char]}<span class="text-xs opacity-75">{SHIFTED[c.char]}</span>{/if}
                 <span>{c.label}</span>
               </span>
-              {#if l.pct}<span class="absolute right-1.5 bottom-[5px] font-mono text-xs font-semibold text-white/80 normal-case">{l.pct}</span>{/if}
+              {#if l.pct}<span class="absolute right-1.5 bottom-[5px] font-mono text-xs font-semibold normal-case">{l.pct}</span>{/if}
               {#if c.char === "f" || c.char === "j"}<span class="absolute bottom-1.5 left-1/2 -ml-[5px] h-0.5 w-2.5 rounded-[1px] bg-current opacity-60"></span>{/if}
             </span>
             {#if slips[c.char]}

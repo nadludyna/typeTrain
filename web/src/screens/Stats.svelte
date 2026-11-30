@@ -6,11 +6,12 @@
   // back to typing, Esc or ~ closes.
   import { layer, Rank } from "../core/route.svelte";
   import type { Round } from "../core/api-types";
-  import { deep, fingerColor } from "../core/keys";
+  import { fingerColor } from "../core/keys";
   import { app, type Mode } from "../core/state.svelte";
-  import { T } from "../core/texts.svelte";
+  import { type Part, T } from "../core/texts.svelte";
   import { refreshFreetype, setList } from "../modes/freetype";
   import { toast } from "../ui/messages.svelte";
+  import LetterTile from "../modes/LetterTile.svelte";
   import Keyboard from "../typing/Keyboard.svelte";
   import Gauge from "../ui/Gauge.svelte";
 
@@ -109,15 +110,17 @@
     gold: "bg-clean/15 text-clean",
   };
 
-  // the one next step
+  // the one next step; Learn's letters stand in tiles, as on its road
+  const plain = (text: string): Part[] => [{ text, letter: false }];
   const step = $derived.by(() => {
     if (mode === "learn") {
-      if (!newest || !waiting) return { title: T.stats.allOpen, sub: T.stats.toReinforce, button: T.nav.reinforce, go: "reinforce" as const };
+      if (!newest || !waiting)
+        return { title: plain(T.stats.allOpen), sub: plain(T.stats.toReinforce), button: plain(T.nav.reinforce), go: "reinforce" as const };
       const close = (learn?.mastery ?? 90) - newest.level <= 10;
       return {
-        title: close ? T.stats.oneStep(waiting.char) : T.stats.isNext(waiting.char),
-        sub: T.stats.bring(newest.char, learn?.mastery ?? 90, waiting.char),
-        button: T.stats.train(newest.char),
+        title: close ? T.stats.tiled.oneStep(waiting.char) : T.stats.tiled.isNext(waiting.char),
+        sub: T.stats.tiled.bring(newest.char, learn?.mastery ?? 90, waiting.char),
+        button: T.stats.tiled.train(newest.char),
         go: null,
       };
     }
@@ -126,14 +129,19 @@
       const next = s.wordLevels[app.level];
       const left = Math.max(0, s.standing.passesUp - s.standing.passes);
       return {
-        title: next ? T.toNext(left, T.words(next)) : T.stats.topLevel,
-        sub: T.stats.hold(s.goal),
-        button: T.stats.keepGoing,
+        title: plain(next ? T.toNext(left, T.words(next)) : T.stats.topLevel),
+        sub: plain(T.stats.hold(s.goal)),
+        button: plain(T.stats.keepGoing),
         go: null,
       };
     }
     const pair = app.freetype?.rhythm.pairs[0];
-    return { title: pair ? T.stats.stumble(pair.pair) : T.stats.even, sub: pair ? T.stats.weakSpots : T.stats.keepEven, button: T.stats.keepGoing, go: null };
+    return {
+      title: plain(pair ? T.stats.stumble(pair.pair) : T.stats.even),
+      sub: plain(pair ? T.stats.weakSpots : T.stats.keepEven),
+      button: plain(T.stats.keepGoing),
+      go: null,
+    };
   });
   function act() {
     app.statsOpen = false;
@@ -148,6 +156,15 @@
   });
 </script>
 
+
+<!-- a text with its letters in tiles: the open letter in its finger's colour, the waiting one outlined -->
+{#snippet text(parts: Part[])}
+  {#each parts as p, i (i)}{#if p.letter}{@const char = p.text.toLowerCase()}<LetterTile
+        {char}
+        state={char === newest?.char ? "open" : "next"}
+        class="mx-[0.1em] inline-grid h-[1.2em] min-w-[1.2em] rounded-[0.28em] align-[-0.1em] text-[0.85em] leading-none"
+      />{:else}{p.text}{/if}{/each}
+{/snippet}
 
 <!-- how many times Learn was finished and restarted: only once there is something to count -->
 {#snippet counts(place: string)}
@@ -187,11 +204,11 @@
         {/if}
         <div class="flex flex-col gap-1.5">
           <span class="caption text-accent-text">{T.stats.next[mode]}</span>
-          <b class="text-[34px] leading-tight font-bold max-md:text-[22px]">{step.title}</b>
-          <span class="text-[17px] font-medium text-sub max-md:text-sm">{step.sub}</span>
+          <b class="text-[34px] leading-tight font-bold max-md:text-[22px]">{@render text(step.title)}</b>
+          <span class="text-[17px] font-medium text-sub max-md:text-sm">{@render text(step.sub)}</span>
         </div>
         <div class="ml-auto flex flex-col items-center gap-2 max-md:ml-0 max-md:w-full">
-          <button type="button" class="primary max-md:w-full" onclick={act}>{step.button}</button>
+          <button type="button" class="primary max-md:w-full" onclick={act}>{@render text(step.button)}</button>
           <kbd class="kbd max-md:hidden">tab</kbd>
         </div>
       </div>
@@ -200,15 +217,12 @@
           <span class="caption max-md:hidden">{T.stats.letters}</span>
           <div class="flex flex-1 flex-wrap justify-between gap-1">
             {#each learn.letters as l, i (l.char)}
-              <span
-                class="grid size-7 place-items-center rounded-[7px] font-mono text-sm font-semibold uppercase max-md:size-[22px] max-md:text-xs {l.open
-                  ? 'text-[#f5f5f7] [text-shadow:0_1px_1px_rgb(0_0_0/.35)]'
-                  : i === learn.unlocked
-                    ? 'text-accent-text shadow-[inset_0_0_0_1.5px_currentColor]'
-                    : 'text-muted shadow-[inset_0_0_0_1px_var(--line)]'}"
-                style:background={l.open ? deep(fingerColor(l.char)) : undefined}
-                title={l.open ? T.letter.accuracy(Math.round(l.level)) : i === learn.unlocked ? T.letter.next : T.letter.later}>{l.char}</span
-              >
+              <LetterTile
+                char={l.char}
+                state={l.open ? "open" : i === learn.unlocked ? "next" : "later"}
+                class="grid size-7 rounded-[7px] text-sm max-md:size-[22px] max-md:text-xs"
+                title={l.open ? T.letter.accuracy(Math.round(l.level)) : i === learn.unlocked ? T.letter.next : T.letter.later}
+              />
             {/each}
           </div>
           <span class="font-mono text-[15px] whitespace-nowrap text-sub"><b class="text-ink">{learn.unlocked}</b> / {learn.letters.length}</span>

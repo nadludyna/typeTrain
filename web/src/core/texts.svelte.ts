@@ -17,6 +17,19 @@ const tables: Record<Lang, Table> = { en, pl, ru };
 
 const up = (s: string) => s.toUpperCase();
 
+/** A piece of a text: words, or a letter that stands in a tile. */
+export interface Part {
+  text: string;
+  letter: boolean;
+}
+
+/** tiles cuts a text at its letter gaps ({L}, {N}) and fills each with its letter in capitals. */
+const tiles = (text: string, letters: Record<string, string>): Part[] =>
+  text
+    .split(/\{([A-Z])\}/)
+    .map((p, i) => (i % 2 ? { text: up(letters[p] ?? p), letter: true } : { text: p, letter: false }))
+    .filter((p) => p.text);
+
 /** words reads a language's texts: s(key, fill, count) is the text with its gaps filled, in the form for count. */
 function words(lang: Lang) {
   const rules = new Intl.PluralRules(lang);
@@ -185,10 +198,14 @@ function build(lang: Lang) {
       restarts: (n: number) => s("stats.restarts", { n }, n),
       allOpen: s("stats.allOpen"),
       toReinforce: s("stats.toReinforce"),
-      oneStep: (c: string) => s("stats.oneStep", { L: up(c) }),
-      isNext: (c: string) => s("stats.isNext", { L: up(c) }),
       bring: (l: string, at: number, next: string) => s("stats.bring", { L: up(l), at, N: up(next) }),
-      train: (l: string) => s("stats.train", { L: up(l) }),
+      /** the same texts with their letters apart: a stand-alone O reads as a zero */
+      tiled: {
+        oneStep: (c: string) => tiles(s("stats.oneStep"), { L: c }),
+        isNext: (c: string) => tiles(s("stats.isNext"), { L: c }),
+        bring: (l: string, at: number, next: string) => tiles(s("stats.bring", { at }), { L: l, N: next }),
+        train: (l: string) => tiles(s("stats.train"), { L: l }),
+      },
       topLevel: s("stats.topLevel"),
       hold: (goal: number) => s("stats.hold", { goal }),
       keepGoing: s("stats.keepGoing"),

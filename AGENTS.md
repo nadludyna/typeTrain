@@ -1,24 +1,28 @@
-Be concise. Code, comments, commits: English.
-First find out what is being done and why; say it back in a sentence and wait for a yes. Unclear words, data or flow: settle them before code.
-Run: `cd web && npm ci && npm run build`, then `go run ./cmd/typetrain` → http://localhost:3000; `npm run dev` in `web/` for the page with hot reload. `DATABASE_URL=postgres://…` keeps data in PostgreSQL, else memory.
-Check before a PR: `go run ./tools/check`. It runs every linter and test; what it enforces is not repeated here.
-An interface change follows `DESIGN.md` and is checked against it before it is shown.
-Every tunable number lives in `internal/config`. Comments say why, never history: history is git.
-A change to the typing screen is measured against `main` before the PR: `node e2e/perf.ts --against main` in `web/`.
-A change to how a mode picks words: show `go run ./tools/sim` before and after.
-Ask before: a new dependency, a change to a mode's algorithm, cutting or adding a feature.
-One topic, one branch from fresh `main`, one PR. Push and PRs only when the maintainer says so; never push to `main`.
-Merging, and turning on auto-merge, only when the maintainer says so for that PR: green CI shows nothing broke, not that the right thing was done.
-PR body: what changed, what else it touches, how it was checked (commands and numbers).
-Names follow `DESIGN.md` and the words the page already shows; a clash between a term and an identifier is raised, not worked around.
-Before changing an engine or a mode, read its tests and `git log` for why it is so.
-Data is deleted only where the person asked for it (resetting progress); anywhere else it is marked, not dropped.
-An interface you're unsure of: throwaway variants first; the chosen one is written again to these rules, never copied.
-Work bigger than one PR: dependency-ordered steps, shared code first; additive first (a new migration, a new component), destructive last (dropping a column, changing the API).
-No comment excuses a workaround: fix the adapter, or name the edge case in a test.
-TypeScript: `as` only where outside data comes in (`core/api.ts`, `core/stored.ts`); `interface extends`, not `&`; no magic strings for routes and keys.
-The server only through `core/api.ts`, every promise handled. A new `$effect` goes into a `.svelte.ts` module, not a component.
-A touched file leaves no worse: no new `as`, no new effect in a component, no new warning.
-A bug: a failing test or e2e check first, then the fix, then the same check passing.
-Searches, logs and self-contained tasks go to sub-agents; decisions go into the repo before `/compact`.
-`AGENTS.local.md`, if present, holds the maintainer's personal rules and wins over this file.
+# Rules for AI agents working on typeTrain
+
+- **Be concise.** Code, comments and commits are in English.
+- **Ask first.** Before starting, find out what the task is and why. Restate it in one sentence and wait for a yes. Settle unclear terms, data or flow before writing code.
+- **Write plainly.** Commits, PRs, comments and docs: the point first, in normal technical English. Commit subject = imperative verb + what (+ where), one topic per commit. Don't copy the riddle style of older commits ("focus: while you type, all but the text steps back"); write "Dim everything except the text while typing".
+- **Run locally:** `cd web && npm ci && npm run build`, then `go run ./cmd/typetrain` → http://localhost:3000. For the page with hot reload: `npm run dev` in `web/`. With `DATABASE_URL=postgres://…` data is stored in PostgreSQL, otherwise in memory.
+- **Before a PR, run `go run ./tools/check`.** It runs every linter and test; the rules it enforces are not repeated here.
+- **Follow `DESIGN.md` for interface changes** and check the result against it before showing it.
+- **Put every tunable number in `internal/config`.**
+- **Comments explain why, not history.** History is in git.
+- **Typing screen changes:** measure performance against `main` before the PR: `node e2e/perf.ts --against main` in `web/`.
+- **Word selection changes:** show `go run ./tools/sim` output before and after.
+- **Ask before** adding a dependency, changing a mode's algorithm, or removing or adding a feature.
+- **One topic = one branch from fresh `main` = one PR.** Push and open PRs only when the maintainer says so. Never push to `main`.
+- **Only the maintainer merges.** Merge a PR or turn on auto-merge only when the maintainer says so for that PR. Green CI only shows that nothing broke, not that the right thing was done.
+- **PR description:** what changed, what else it affects, how it was checked (commands and numbers).
+- **Use the project's terms.** Names follow `DESIGN.md` and the words already shown on the page. If a term and an identifier don't match, raise it instead of working around it.
+- **Before changing an engine or a mode,** read its tests and its `git log` to understand why it works that way.
+- **Delete data only where the user asked for it** (resetting progress). Everywhere else, mark it as deleted instead of dropping it.
+- **Prototype, then rewrite.** When unsure about an interface, build throwaway variants first. Then rewrite the chosen one to these rules; never copy the prototype code as is.
+- **Order changes bigger than one PR by dependency.** Shared code first. Additive changes first (a new migration, a new component), destructive last (dropping a column, changing the API).
+- **No comments that excuse a workaround.** Fix the adapter, or cover the edge case with a test.
+- **TypeScript:** use `as` only where external data enters (`core/api.ts`, `core/stored.ts`); `interface extends`, not `&`; no magic strings for routes and keys.
+- **Call the server only through `core/api.ts`** and handle every promise. Put new `$effect`s in a `.svelte.ts` module, not in a component.
+- **Leave files no worse.** In any file you touch, add no new `as`, no new effect in a component, no new warning.
+- **Reproduce a bug before fixing it.** Write a failing test or e2e check first, then fix it, then show the same check passing.
+- **Save context.** Hand searches, logs and self-contained tasks to sub-agents. Write decisions into the repo before `/compact`.
+- **`AGENTS.local.md`**, if present, contains the maintainer's personal rules and overrides this file.

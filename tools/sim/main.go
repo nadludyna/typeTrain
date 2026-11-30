@@ -152,7 +152,7 @@ func rhythm(cfg config.Config, p sim.Params) error {
 		p.Runs, p.FreetypeRounds, p.StumblePairs, p.CommonPairs, p.StumbleMs, p.Window, lists[len(lists)-1], p.ControlRounds)
 	fmt.Printf("| typist | words | consistency at the start | at the end | last list | pairs named (right) | pair delay left |\n" +
 		"|---|---|--:|--:|--:|--:|--:|\n")
-	for _, k := range sim.Kinds(p) {
+	for _, k := range append(sim.Kinds(p), sim.SlowPairs(p)) {
 		for _, from := range sources {
 			res, err := each(k.P.Runs, func(seed int64) (sim.Rhythm, error) { return sim.RunRhythm(cfg, k.P, seed, from, false) })
 			if err != nil {

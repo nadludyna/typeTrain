@@ -20,7 +20,8 @@ type Kind struct {
 func Kinds(p Params) []Kind {
 	kind := func(errMin, errMax, timeMin, timeMax, learn float64) Params {
 		q := p
-		q.ErrMin, q.ErrMax, q.TimeMin, q.TimeMax, q.LearnRate = errMin, errMax, timeMin, timeMax, learn
+		q.ErrMin, q.ErrMax, q.TimeMin, q.TimeMax = errMin, errMax, timeMin, timeMax
+		q.LearnRate, q.PairRate = learn, learn
 		return q
 	}
 	return []Kind{
@@ -28,6 +29,14 @@ func Kinds(p Params) []Kind {
 		{"middle", kind(0.04, 0.08, 250, 450, p.LearnRate)},
 		{"fast, steady", kind(0.02, 0.04, 120, 250, 0)},
 	}
+}
+
+// SlowPairs is the fast, steady typist who still learns their stumble pairs,
+// SlowPairRate per press: Freetype's extra row.
+func SlowPairs(p Params) Kind {
+	k := Kinds(p)[2]
+	k.Name, k.P.PairRate = "fast, steady, learns pairs slowly", p.SlowPairRate
+	return k
 }
 
 // Unlock is how many Learn rounds a typist needed to open half the letters

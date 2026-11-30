@@ -17,6 +17,8 @@ type Progress struct {
 	Unlocked int                       `json:"unlocked"` // Learn's open letters
 	Lap      int                       `json:"lap"`      // Reinforce's speed goal step
 	Mastery  int                       `json:"mastery"`  // the accuracy in % a letter is mastered at, 0 for the usual
+	Finished int                       `json:"finished"` // how many times every letter of Learn was opened
+	Restarts int                       `json:"restarts"` // how many times Learn was started over
 }
 
 // Round is one finished round of any mode, with every press it was typed with.
@@ -137,7 +139,8 @@ type Store interface {
 	// mode), newest first, at most limit (0: all of them).
 	Rounds(user, prefix string, limit int) ([]Round, error)
 	// Reset deletes everything of the typist; ResetLearn deletes Learn's and
-	// Reinforce's progress and rounds and keeps Freetype's.
+	// Reinforce's progress and rounds, keeps Freetype's and keeps Learn's
+	// counts (Finished, Restarts), one restart more.
 	Reset(user string) error
 	ResetLearn(user string) error
 	// Import replaces everything of the typist, all or nothing. rounds are

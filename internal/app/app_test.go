@@ -368,3 +368,37 @@ func nullIn(v any, at string) string {
 	}
 	return ""
 }
+
+func TestLearnCountsFinishesAndRestarts(t *testing.T) {
+	h := newApp(t)
+	stats := func() map[string]any {
+		_, st := call(t, h, "GET", "/api/learn/stats", "")
+		return st
+	}
+	// clean rounds of every open letter until all of them are open
+	for range 100 {
+		st := stats()
+		if st["unlocked"] == 26.0 {
+			break
+		}
+		var open strings.Builder
+		for _, l := range st["letters"].([]any) {
+			if l := l.(map[string]any); l["open"] == true {
+				open.WriteString(l["char"].(string))
+			}
+		}
+		call(t, h, "POST", "/api/learn/results", result(presses(open.String(), 30), ""))
+	}
+	if st := stats(); st["unlocked"] != 26.0 || st["finished"] != 1.0 || st["restarts"] != 0.0 {
+		t.Fatalf("opening the last letter finishes Learn once: %v %v %v", st["unlocked"], st["finished"], st["restarts"])
+	}
+	call(t, h, "POST", "/api/learn/results", result(presses("saldfe", 30), ""))
+	call(t, h, "POST", "/api/learn/reset", "")
+	if st := stats(); st["unlocked"] != 6.0 || st["finished"] != 1.0 || st["restarts"] != 1.0 {
+		t.Fatalf("a round after the finish counts nothing; starting over keeps the finish and counts itself: %v %v %v", st["unlocked"], st["finished"], st["restarts"])
+	}
+	call(t, h, "POST", "/api/reset", "")
+	if st := stats(); st["finished"] != 0.0 || st["restarts"] != 0.0 {
+		t.Fatalf("a reset deletes the counts too: %v %v", st["finished"], st["restarts"])
+	}
+}

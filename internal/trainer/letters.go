@@ -76,6 +76,9 @@ func (t *Trainer) Learn(user string, samples []engine.Sample, reinforce bool) (L
 	}
 	if p.Unlocked > before {
 		out.NewLetter = gen.Order()[p.Unlocked-1]
+		if p.Unlocked == all {
+			p.Finished++
+		}
 	}
 	open := p.Unlocked
 	if reinforce {

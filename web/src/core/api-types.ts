@@ -122,6 +122,8 @@ export interface LearnStats {
   profile: Profile;
   confusions: Confusion[];
   tired: boolean;
+  finished: number;
+  restarts: number;
 }
 
 export interface Letter {
@@ -184,6 +186,8 @@ export interface Progress {
   unlocked: number;
   lap: number;
   mastery: number;
+  finished: number;
+  restarts: number;
 }
 
 export interface ReinforceResult {

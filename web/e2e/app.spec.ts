@@ -263,7 +263,7 @@ test("stats open on the key left of 1, whatever the layout, and Escape closes th
   await expect(page.getByRole("region", { name: "Learn Stats" })).toBeHidden();
 });
 
-test("settings: export, and starting Learn over", async ({ page }) => {
+test("settings: export, and restarting Learn, which Learn's stats count", async ({ page }) => {
   await toLearn(page);
   await typeRound(page);
   await page.keyboard.press("Escape");
@@ -279,6 +279,9 @@ test("settings: export, and starting Learn over", async ({ page }) => {
   await expect(dialog).toBeHidden();
   const stats = await page.request.get("/api/learn/stats").then((r) => r.json());
   expect(stats.history.count).toBe(0);
+  // the restart is counted, and Learn's stats say so
+  await page.keyboard.press("Backquote");
+  await expect(page.getByText("restarted once", { exact: true })).toBeVisible();
 });
 
 test("the language button goes round the languages and the choice stays", async ({ page }) => {

@@ -101,6 +101,8 @@ type Stats struct {
 	Profile    profile.Profile     `json:"profile"`
 	Confusions []history.Confusion `json:"confusions"` // the keys typed instead of others
 	Tired      bool                `json:"tired"`
+	Finished   int                 `json:"finished"` // how many times every letter was opened
+	Restarts   int                 `json:"restarts"` // how many times Learn was started over
 }
 
 func (m mode) stats(w http.ResponseWriter, r *http.Request, user string) {
@@ -120,6 +122,7 @@ func (m mode) stats(w http.ResponseWriter, r *http.Request, user string) {
 		Letters: m.t.Letters(p, open), Unlocked: open, Mastery: float64(m.t.Mastery(p)), Masteries: c.Masteries,
 		History: trainer.HistoryOf(rounds, ""), Profile: m.t.Profile(rounds),
 		Confusions: history.Confusions(rounds, c.ConfusionMin, c.ConfusionShown), Tired: m.t.Tired(rounds),
+		Finished: p.Finished, Restarts: p.Restarts,
 	})
 }
 

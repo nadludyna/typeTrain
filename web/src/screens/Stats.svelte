@@ -130,9 +130,23 @@
 </script>
 
 
+<!-- how many times Learn was finished and restarted: only once there is something to count -->
+{#snippet counts(place: string)}
+  {#if learn && (learn.finished || learn.restarts)}
+    <p class="text-sm font-medium text-sub {place}">
+      {[learn.finished ? T.stats.finished(learn.finished) : "", learn.restarts ? T.stats.restarts(learn.restarts) : ""]
+        .filter(Boolean)
+        .join(" · ")}
+    </p>
+  {/if}
+{/snippet}
+
 <section class="enter grid w-full max-w-[1136px] grid-cols-12 gap-4 max-md:grid-cols-1" aria-label="{T.nav[mode]} {T.nav.stats}">
   {#if !history || history.count === 0}
-    <p class="col-span-full py-16 text-center text-lg font-medium text-sub">{T.stats.none}</p>
+    <div class="col-span-full flex flex-col items-center gap-2 py-16">
+      <p class="text-lg font-medium text-sub">{T.stats.none}</p>
+      {#if mode === "learn"}{@render counts("")}{/if}
+    </div>
   {:else}
     <!-- 1. Where I am and what I do next: one goal, one button. -->
     <div class="card col-span-full flex flex-col gap-4 px-7 pt-6 pb-5 max-md:px-4">
@@ -168,6 +182,8 @@
           </div>
           <span class="font-mono text-[15px] whitespace-nowrap text-sub"><b class="text-ink">{learn.unlocked}</b> / {learn.letters.length}</span>
         </div>
+        <!-- under the letters, not beside them: the row has no room to spare -->
+        {@render counts("-mt-2 self-end")}
       {/if}
     </div>
 

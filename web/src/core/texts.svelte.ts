@@ -177,6 +177,8 @@ function build(lang: Lang) {
       none: s("stats.none"),
       next: { learn: s("stats.next.learn"), reinforce: s("stats.next.reinforce"), freetype: s("stats.next.freetype") },
       letters: s("stats.letters"),
+      finished: (n: number) => s("stats.finished", { n }, n),
+      restarts: (n: number) => s("stats.restarts", { n }, n),
       allOpen: s("stats.allOpen"),
       toReinforce: s("stats.toReinforce"),
       oneStep: (c: string) => s("stats.oneStep", { L: up(c) }),

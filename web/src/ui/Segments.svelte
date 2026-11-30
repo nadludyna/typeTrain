@@ -1,6 +1,7 @@
 <script lang="ts" generics="T extends string | number">
   // A row of buttons read as one switch: the chosen one is tinted with the
-  // group's colour.
+  // group's colour. The wheel over it steps to the next or the one before.
+  import { wheel } from "./wheel";
   interface Option {
     value: T;
     label: string;
@@ -14,9 +15,15 @@
     color = "#e9c85e",
     mono = false,
   }: { label: string; options: Option[]; value: T; pick: (v: T) => void; color?: string; mono?: boolean } = $props();
+
+  function step(by: 1 | -1) {
+    const at = options.findIndex((o) => o.value === value);
+    const o = options[Math.min(options.length - 1, Math.max(0, at + by))];
+    if (o && o.value !== value) pick(o.value);
+  }
 </script>
 
-<div class="flex flex-wrap gap-[3px]" role="group" aria-label={label}>
+<div class="flex flex-wrap gap-[3px]" role="group" aria-label={label} use:wheel={step}>
   {#each options as o (o.value)}
     {@const on = o.value === value}
     <button

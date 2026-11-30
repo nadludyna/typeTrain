@@ -8,6 +8,7 @@
   import ControlLine from "../ui/ControlLine.svelte";
   import Field from "../ui/Field.svelte";
   import Picker from "../ui/Picker.svelte";
+  import { wheel } from "../ui/wheel";
   import KindPicker from "./KindPicker.svelte";
   import { refreshReinforce, setLevel } from "./reinforce";
 
@@ -51,7 +52,14 @@
     </Field>
     <span class="ml-auto max-md:contents">
       <Field label={T.goal.label}>
-        <span class="flex items-center gap-0.5" role="group" aria-label={T.goal.label}>
+        <span
+          class="flex items-center gap-0.5"
+          role="group"
+          aria-label={T.goal.label}
+          use:wheel={(by) => {
+            if (by < 0 ? s.step > 0 : s.step < s.lastStep) step(by);
+          }}
+        >
           <button type="button" class={stepper} aria-label={T.goal.down} disabled={s.step === 0} onclick={() => step(-1)}>−</button>
           <span class="min-w-[64px] text-center font-mono text-sm font-semibold whitespace-nowrap tabular-nums"
             >{s.goal} <span class="font-medium text-dim">{T.live.wpm}</span></span

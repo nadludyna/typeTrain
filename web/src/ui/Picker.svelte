@@ -5,6 +5,7 @@
   // label chip (Learn's ring), keeping the arrows beside them.
   import type { Snippet } from "svelte";
   import { T } from "../core/texts.svelte";
+  import { wheel } from "./wheel";
 
   interface Option {
     value: T;
@@ -25,26 +26,11 @@
     if (o && o.value !== value) pick(o.value);
   }
 
-  // The wheel: up is the next option, down the one before. A trackpad sends many small moves,
-  // so they add up to a step.
-  function wheel(node: HTMLElement) {
-    let sum = 0;
-    const on = (e: WheelEvent) => {
-      e.preventDefault();
-      sum += e.deltaY;
-      if (Math.abs(sum) < 40) return;
-      step(sum < 0 ? 1 : -1);
-      sum = 0;
-    };
-    node.addEventListener("wheel", on, { passive: false });
-    return { destroy: () => node.removeEventListener("wheel", on) };
-  }
-
   const arrow = "grid h-[13px] w-4 place-items-center text-dim hover:text-ink disabled:opacity-30";
 </script>
 
 <span
-  use:wheel
+  use:wheel={step}
   role="spinbutton"
   tabindex="0"
   aria-label={label}

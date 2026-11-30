@@ -454,6 +454,17 @@ func TestFreetypeCountsRoundsPerList(t *testing.T) {
 	}
 }
 
+func TestAnswersAreNotStored(t *testing.T) {
+	h := newApp(t)
+	for _, path := range []string{"/api/learn/stats", "/api/export"} {
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, httptest.NewRequest("GET", path, nil))
+		if got := rec.Header().Get("Cache-Control"); got != "no-store" {
+			t.Errorf("%s: Cache-Control %q, want no-store: it is one guest's own data", path, got)
+		}
+	}
+}
+
 func TestSecurityHeaders(t *testing.T) {
 	h := newApp(t)
 	for _, path := range []string{"/", "/api/learn/stats", "/no-such-page"} {
@@ -472,6 +483,10 @@ func TestSecurityHeaders(t *testing.T) {
 		}
 		if got.Get("X-Content-Type-Options") != "nosniff" || got.Get("Referrer-Policy") != "no-referrer" || got.Get("X-Frame-Options") != "DENY" {
 			t.Errorf("%s: headers %v", path, got)
+		}
+		if got.Get("Cross-Origin-Opener-Policy") != "same-origin" || got.Get("Cross-Origin-Resource-Policy") != "same-origin" ||
+			got.Get("Cross-Origin-Embedder-Policy") != "require-corp" || !strings.Contains(got.Get("Permissions-Policy"), "camera=()") {
+			t.Errorf("%s: cross-origin and permissions headers %v", path, got)
 		}
 	}
 }

@@ -2,12 +2,12 @@
   // A Freetype round's result: on top the same line as Learn's and
   // Reinforce's (steadiness on its scale, the notch where the word list grows,
   // speed and accuracy, what the round changed); under it every word shaded by
-  // its speed (red only for a mistake), its speed, accuracy and time shown
+  // its speed, slowest first (red only for a mistake), its speed, accuracy and time shown
   // over it when pointed at, and why the round's words came. Tab or Enter
   // goes on, as the strip's hint says.
   import { keys } from "../core/route.svelte";
   import { T } from "../core/texts.svelte";
-  import type { RoundResult, WordSpeed } from "./result";
+  import { type RoundResult, slowestFirst, type WordSpeed } from "./result";
   import ResultStrip from "./ResultStrip.svelte";
 
   let { result, done }: { result: RoundResult; done: () => void } = $props();
@@ -21,7 +21,8 @@
     tip = { w, x: el.offsetLeft + el.offsetWidth / 2, y: el.offsetTop - list.scrollTop };
   }
 
-  // the words from slow to fast, by the round's own spread
+  // the words from slow to fast, shaded by the round's own spread
+  const words = $derived(slowestFirst(result.words));
   const speeds = $derived(result.words.map((w) => w.wpm).filter((v): v is number => v !== null));
   const lo = $derived(Math.min(...speeds));
   const hi = $derived(Math.max(...speeds));
@@ -60,7 +61,7 @@
       >
     </div>
     <p bind:this={list} class="flex min-h-0 flex-wrap gap-x-1.5 gap-y-1.5 overflow-y-auto" onscroll={() => (tip = null)}>
-      {#each result.words as w, i (i)}
+      {#each words as w, i (i)}
         <!-- svelte-ignore a11y_no_static_element_interactions -->
         <span
           class="cursor-default rounded-md px-1.5 py-0.5 font-mono text-base hover:outline-1 hover:outline-sub"

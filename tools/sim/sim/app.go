@@ -65,6 +65,9 @@ func NewApp(cfg config.Config, seed int64) (*App, error) {
 	if err != nil {
 		return nil, err
 	}
+	// a simulated typist sends hundreds of rounds a second, far past what the
+	// limits allow a person: they guard the server, not the trainer
+	cfg.Limits = config.Limits{}
 	t := trainer.New(cfg, storage.NewMemoryStore(), words)
 	mux := http.NewServeMux()
 	learn.Register(mux, t)

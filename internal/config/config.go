@@ -27,6 +27,8 @@ type Config struct {
 
 	ImportFutureTolerance time.Duration
 
+	Limits Limits
+
 	Alphabet string   // the letters of the language
 	Lengths  []string // the round lengths a round may have
 
@@ -47,6 +49,23 @@ type Config struct {
 	Time                  profile.TimeParams // forgetting, warm-up, tiredness
 	Checkin               Checkin
 	Masteries             []int // the accuracies, in %, a typist may pick for a mastered letter; 0 keeps Engine.AccMaster
+}
+
+// Limits is how often one guest may send what costs the server most, and how
+// many imports it reads at once from everyone: a new guest is only a cookie
+// away, so the last one bounds the memory however many guests there are.
+// A Rate with Every 0 is no limit.
+type Limits struct {
+	Results       Rate          // a finished round, in any mode
+	Imports       Rate          // a backup file read in
+	ImportsAtOnce int           // imports read at the same time, from every guest
+	ImportWait    time.Duration // how long an import waits for its turn before the server says it is busy
+}
+
+// Rate lets Burst requests through at once, then one every Every.
+type Rate struct {
+	Every time.Duration
+	Burst int
 }
 
 // Checkin is Learn's first visit: one question sets the first letters.
@@ -85,6 +104,14 @@ func Default() Config {
 		MaxImportRounds: 50000,
 
 		ImportFutureTolerance: 5 * time.Minute,
+
+		// a round takes seconds to type, a backup is rare: far above what a person does
+		Limits: Limits{
+			Results:       Rate{Every: time.Second, Burst: 30},
+			Imports:       Rate{Every: time.Minute, Burst: 10},
+			ImportsAtOnce: 2,
+			ImportWait:    20 * time.Second,
+		},
 
 		Alphabet: "abcdefghijklmnopqrstuvwxyz",
 		Lengths:  []string{"words-10", "words-15", "words-20", "words-30", "words-50", "words-100", "time-15", "time-30", "time-60"},

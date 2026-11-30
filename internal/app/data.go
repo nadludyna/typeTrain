@@ -39,7 +39,7 @@ func registerData(mux *http.ServeMux, t *trainer.Trainer) {
 		slices.Reverse(rounds)
 		trainer.JSON(w, File{Progress: p, Rounds: rounds})
 	}))
-	mux.HandleFunc("POST /api/import", t.Route(func(w http.ResponseWriter, r *http.Request, user string) {
+	imports := trainer.OneAtATime(t.Cfg.Limits.ImportsAtOnce, t.Cfg.Limits.ImportWait, func(w http.ResponseWriter, r *http.Request, user string) {
 		var f File
 		if !trainer.Read(w, r, t.Cfg.MaxImportBytes, &f) {
 			return
@@ -55,7 +55,8 @@ func registerData(mux *http.ServeMux, t *trainer.Trainer) {
 			return
 		}
 		trainer.JSON(w, Imported{Rounds: len(f.Rounds)})
-	}))
+	})
+	mux.HandleFunc("POST /api/import", t.Route(trainer.Limited(t.Cfg.Limits.Imports, imports)))
 	mux.HandleFunc("POST /api/reset", t.Route(func(w http.ResponseWriter, r *http.Request, user string) {
 		t.Write.Lock()
 		defer t.Write.Unlock()

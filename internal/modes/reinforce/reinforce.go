@@ -19,7 +19,7 @@ type mode struct{ t *trainer.Trainer }
 func Register(mux *http.ServeMux, t *trainer.Trainer) {
 	m := mode{t}
 	mux.HandleFunc("POST /api/reinforce/portion", t.Route(m.portion))
-	mux.HandleFunc("POST /api/reinforce/results", t.Route(m.results))
+	mux.HandleFunc("POST /api/reinforce/results", t.Route(trainer.Limited(t.Cfg.Limits.Results, m.results)))
 	mux.HandleFunc("GET /api/reinforce/stats", t.Route(m.stats))
 	mux.HandleFunc("POST /api/reinforce/step", t.Route(m.step))
 }

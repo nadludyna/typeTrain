@@ -9,6 +9,8 @@
   import { deep, fingerColor } from "../core/keys";
   import { app, type Mode } from "../core/state.svelte";
   import { T } from "../core/texts.svelte";
+  import { refreshFreetype, setList } from "../modes/freetype";
+  import { toast } from "../ui/messages.svelte";
   import Keyboard from "../typing/Keyboard.svelte";
   import Gauge from "../ui/Gauge.svelte";
 
@@ -18,6 +20,20 @@
     mode === "learn" ? app.learn?.history : mode === "reinforce" ? app.reinforce?.history : app.freetype?.history,
   );
   const rounds = $derived([...(history?.rounds ?? [])].reverse().slice(-20)); // oldest first
+  // Freetype's word lists with rounds on them, when the open one has none
+  const elsewhere = $derived(
+    mode === "freetype" && app.freetype
+      ? app.freetype.lists.map((list, i) => ({ list, count: app.freetype?.counts[i] ?? 0 })).filter((l) => l.count > 0)
+      : [],
+  );
+  async function openList(list: number) {
+    setList(list);
+    try {
+      await refreshFreetype();
+    } catch {
+      toast(T.server);
+    }
+  }
   const today = new Date().toDateString();
   const isToday = (r: Round) => new Date(r.finishedAt).toDateString() === today;
 
@@ -143,8 +159,20 @@
 
 <section class="enter grid w-full max-w-[1136px] grid-cols-12 gap-4 max-md:grid-cols-1" aria-label="{T.nav[mode]} {T.nav.stats}">
   {#if !history || history.count === 0}
-    <div class="col-span-full flex flex-col items-center gap-2 py-16">
-      <p class="text-lg font-medium text-sub">{T.stats.none}</p>
+    <div class="col-span-full flex flex-col items-center gap-4 py-16">
+      {#if elsewhere.length}
+        <!-- Freetype keeps its stats per word list: rounds on other lists are one click away -->
+        <p class="text-lg font-medium text-sub">{T.stats.noneOnList(T.words(app.list))}</p>
+        <div class="flex flex-wrap justify-center gap-2">
+          {#each elsewhere as l (l.list)}
+            <button type="button" class="btn font-semibold" onclick={() => openList(l.list)}
+              >{T.words(l.list)} · {l.count} {T.footer.rounds(l.count)}</button
+            >
+          {/each}
+        </div>
+      {:else}
+        <p class="text-lg font-medium text-sub">{T.stats.none}</p>
+      {/if}
       {#if mode === "learn"}{@render counts("")}{/if}
     </div>
   {:else}

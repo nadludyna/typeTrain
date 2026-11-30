@@ -116,14 +116,14 @@ func TestLearnCheckin(t *testing.T) {
 
 func TestLearnMastery(t *testing.T) {
 	h := newApp(t)
-	if _, out := call(t, h, "GET", "/api/learn/stats", ""); out["mastery"] != 90.0 {
-		t.Fatalf("the usual mastery: %v", out["mastery"])
+	if _, out := call(t, h, "GET", "/api/learn/stats", ""); out["mastery"] != 90.0 || out["slip"] != 85.0 {
+		t.Fatalf("the usual mastery and slip line: %v, %v", out["mastery"], out["slip"])
 	}
 	if code, _ := call(t, h, "POST", "/api/learn/mastery", `{"mastery":95}`); code != 200 {
 		t.Fatalf("mastery 95: %d", code)
 	}
-	if _, out := call(t, h, "GET", "/api/learn/stats", ""); out["mastery"] != 95.0 {
-		t.Fatalf("the picked mastery: %v", out["mastery"])
+	if _, out := call(t, h, "GET", "/api/learn/stats", ""); out["mastery"] != 95.0 || out["slip"] != 90.0 {
+		t.Fatalf("the picked mastery and its slip line: %v, %v", out["mastery"], out["slip"])
 	}
 	for _, bad := range []string{`{"mastery":0}`, `{"mastery":42}`, `{}`} {
 		if code, _ := call(t, h, "POST", "/api/learn/mastery", bad); code != 400 {
@@ -202,6 +202,9 @@ func TestFreetypeRhythm(t *testing.T) {
 	}
 	if st := stats(200); get(st, "standing", "level") != 1.0 || get(st, "rhythm", "presses") != 0.0 {
 		t.Fatalf("a new typist: list 1, no rhythm: %v", st)
+	}
+	if st := stats(200); st["pass"] != 80.0 {
+		t.Fatalf("the steadiness a round passes at: %v", st["pass"])
 	}
 	// "the quick " ten times: every press 150 ms, and "qu" 700 ms in half of them.
 	var keys []string
@@ -400,5 +403,27 @@ func TestLearnCountsFinishesAndRestarts(t *testing.T) {
 	call(t, h, "POST", "/api/reset", "")
 	if st := stats(); st["finished"] != 0.0 || st["restarts"] != 0.0 {
 		t.Fatalf("a reset deletes the counts too: %v %v", st["finished"], st["restarts"])
+	}
+}
+
+func TestFreetypeCountsRoundsPerList(t *testing.T) {
+	h := newApp(t)
+	for range 2 {
+		call(t, h, "POST", "/api/freetype/results", `{"wpm":60,"accuracy":99,"chars":3,"length":"time-30","list":1000,"keys":`+presses("the", 1)+`}`)
+	}
+	_, st := call(t, h, "GET", "/api/freetype/stats?list=200", "")
+	lists, _ := st["lists"].([]any)
+	counts, _ := st["counts"].([]any)
+	if len(counts) != len(lists) {
+		t.Fatalf("a count for every list offered: %v for %v", counts, lists)
+	}
+	for i, n := range lists {
+		want := 0.0
+		if n == 1000.0 {
+			want = 2
+		}
+		if counts[i] != want {
+			t.Errorf("list %v: %v rounds, want %v", n, counts[i], want)
+		}
 	}
 }

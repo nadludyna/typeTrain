@@ -23,6 +23,17 @@ export async function setMastery(mastery: number) {
   }
 }
 
+/** learnFocus is the letter this round leans on: the server's pick, else the newest open letter. */
+export function learnFocus(
+  s: Pick<LearnStats, "letters" | "unlocked"> | null = app.learn,
+  pick = app.learnFocus,
+): string {
+  if (!s) return "";
+  const open = s.letters.slice(0, s.unlocked);
+  if (open.some((l) => l.char === pick)) return pick;
+  return open.at(-1)?.char ?? "";
+}
+
 export function learnSource(): Source {
   const stream = new LetterStream("learn", "");
   return {
@@ -30,7 +41,11 @@ export function learnSource(): Source {
     oneAtATime: true,
     maxMistakes: 0,
     length: () => ({ kind: "words", n: ROUND_WORDS }),
-    start: () => stream.start(),
+    async start() {
+      const pieces = await stream.start();
+      app.learnFocus = pieces[0]?.focus ?? "";
+      return pieces;
+    },
     next: (k, r) => stream.next(k, r, ROUND_WORDS),
     async finish(r) {
       const res = await stream.send<LearnResult>(r, "words-30");

@@ -47,11 +47,13 @@ export interface FreetypeResult {
 
 export interface FreetypeStats {
   lists: number[];
+  counts: number[];
   list: number;
   history: History;
   rhythm: Rhythm;
   weakSpots: number;
   standing: Standing;
+  pass: number;
   owned: number[];
   tired: boolean;
 }
@@ -117,6 +119,7 @@ export interface LearnStats {
   letters: Letter[];
   unlocked: number;
   mastery: number;
+  slip: number;
   masteries: number[];
   history: History;
   profile: Profile;

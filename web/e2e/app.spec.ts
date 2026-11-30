@@ -253,6 +253,21 @@ test("the footer shows and hides the keyboard, and the wheel steps a picker", as
   await expect(goal).toHaveAttribute("aria-valuetext", "20 min");
 });
 
+test("the wheel steps every switch: the kind of round and Reinforce's goal", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Reinforce" }).click();
+  const kinds = page.getByRole("group", { name: "Round" });
+  await expect(kinds.getByRole("button", { pressed: true })).toHaveText("Standard");
+  await kinds.hover();
+  await page.mouse.wheel(0, -100);
+  await expect(kinds.getByRole("button", { pressed: true })).not.toHaveText("Standard");
+  const goal = page.getByRole("group", { name: "Goal" });
+  await expect(goal).toContainText("30");
+  await goal.hover();
+  await page.mouse.wheel(0, -100);
+  await expect(goal).toContainText("40");
+});
+
 test("stats open on the key left of 1, whatever the layout, and Escape closes them", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Learn", exact: true }).click();

@@ -28,6 +28,8 @@ export interface WordSpeed {
   word: string;
   wrong: boolean;
   wpm: number | null;
+  acc: number; // % of its letters right on the first try
+  ms: number; // the time its timed presses took
   why: string;
 }
 

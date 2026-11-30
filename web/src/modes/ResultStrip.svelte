@@ -1,46 +1,56 @@
 <script lang="ts">
-  // A Learn or Reinforce round's result, where its text stood: the mode's own
-  // measure against the rounds before, the other two, and what the round
-  // changed. The next round's first letter takes it away (typing/Typing.svelte).
+  // A Learn or Reinforce round's result, where its text stood, read in one
+  // look: the mode's own measure as a big number on its scale, the notch at
+  // the mode's mark (green once reached), its change against the rounds
+  // before; what the round changed, as the headline on the right; under it,
+  // quietly, the other two measures and the way on. The next round's first
+  // letter takes it away (typing/Typing.svelte).
   import { T } from "../core/texts.svelte";
   import Chip from "./Chip.svelte";
-  import { changeChip, deltaChip, MEASURE, markLabel } from "./look";
+  import { against, changeChip, deltaChip, MEASURE, markLabel } from "./look";
   import type { RoundResult } from "./result";
+  import ResultScale from "./ResultScale.svelte";
 
-  let { result }: { result: RoundResult } = $props();
+  // hint: the way on, under the result; Freetype's card has its own buttons for it, and is the region itself
+  let {
+    result,
+    hint = T.result.goOn,
+    region = true,
+  }: { result: RoundResult; hint?: string; region?: boolean } = $props();
 
   const main = $derived(result.measures[0]);
   const rest = $derived(result.measures.slice(1));
 </script>
 
-<section class="enter flex h-full w-full items-center gap-8 font-ui max-md:gap-5" aria-label="Result">
-  {#if main}
-    <div class="flex flex-col gap-1.5">
+<section class="enter flex h-full w-full flex-col justify-center gap-2.5 font-ui" aria-label={region ? "Result" : undefined}>
+  <div class="flex items-center gap-6">
+    {#if main}
+      <b class="font-mono text-[52px] leading-none font-semibold text-ink tabular-nums"
+        >{Math.round(main.value)}<span class="ml-1 text-2xl text-sub">{MEASURE[main.kind].unit()}</span></b
+      >
+      <span class="w-56 flex-none max-md:w-28"><ResultScale m={main} color={MEASURE[main.kind].bar} /></span>
+      <span class="flex items-center gap-2 whitespace-nowrap">
+        <Chip chip={deltaChip(main)} mono />
+        <span class="text-sm text-sub max-md:hidden">{against(main)}</span>
+      </span>
+    {/if}
+    <span class="ml-auto flex flex-wrap justify-end gap-2">
+      {#each result.changes as c (c.kind)}<Chip chip={changeChip(c)} big />{/each}
+    </span>
+  </div>
+  <div class="flex items-baseline gap-6 whitespace-nowrap">
+    {#if main}
       <span class="caption {MEASURE[main.kind].color}"
         >{MEASURE[main.kind].label()}{#if main.mark !== undefined}&ensp;·&ensp;{markLabel(main)}{/if}</span
       >
-      <span class="flex items-baseline gap-3">
-        <b class="font-mono text-[44px] leading-none font-semibold text-ink"
-          >{Math.round(main.value)}<span class="ml-1 text-xl text-sub">{MEASURE[main.kind].unit()}</span></b
-        >
-        <Chip chip={deltaChip(main)} mono />
-      </span>
-    </div>
-  {/if}
-  {#each rest as m (m.kind)}
-    <div class="flex flex-col gap-1.5 self-end pb-0.5 max-md:hidden">
-      <span class="caption {MEASURE[m.kind].color}">{MEASURE[m.kind].label()}</span>
-      <b class="font-mono text-[22px] leading-none font-semibold text-ink"
-        >{Math.round(m.value)}<span class="ml-1 text-sm text-sub">{MEASURE[m.kind].unit()}</span></b
-      >
-    </div>
-  {/each}
-  <div class="ml-auto flex flex-col items-end gap-2 text-right">
-    {#if result.changes.length}
-      <div class="flex flex-wrap justify-end gap-2">
-        {#each result.changes as c (c.kind)}<Chip chip={changeChip(c)} />{/each}
-      </div>
     {/if}
-    <span class="text-sm text-sub">{#if result.tired}{T.tired}&ensp;·&ensp;{/if}{T.result.goOn}</span>
+    {#each rest as m (m.kind)}
+      <span class="flex items-baseline gap-1.5 max-md:hidden">
+        <b class="font-mono text-lg font-semibold text-ink tabular-nums">{Math.round(m.value)}</b>
+        <span class="text-sm text-sub">{MEASURE[m.kind].unit()}</span>
+        <span class="text-sm {MEASURE[m.kind].color}">{MEASURE[m.kind].label()}</span>
+      </span>
+    {/each}
+    <span class="ml-auto text-sm text-sub">{[result.tired ? T.tired : "", hint].filter(Boolean).join(" · ")}</span>
   </div>
 </section>

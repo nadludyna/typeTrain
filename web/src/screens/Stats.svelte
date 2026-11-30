@@ -287,10 +287,10 @@
     </div>
 
     {#if mode === "reinforce" && app.reinforce?.pairs.length}
-      <div class="card col-span-full flex items-center gap-4 px-6 py-4">
+      <div class="card col-span-full flex items-center gap-4 px-6 py-4 max-md:flex-wrap max-md:gap-y-2 max-md:px-3">
         <span class="caption">{T.stats.slowPairs}</span>
         {#each app.reinforce.pairs.slice(0, 8) as p (p.pair)}
-          <span class="flex items-baseline gap-1.5"
+          <span class="flex items-baseline gap-1.5 whitespace-nowrap"
             ><b class="rounded-lg bg-raised px-2 py-0.5 font-mono text-base">{p.pair}</b><span class="font-mono text-sm text-sub">{Math.round(p.cost)} ms</span></span
           >
         {/each}

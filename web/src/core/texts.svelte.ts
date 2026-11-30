@@ -102,6 +102,7 @@ function build(lang: Lang) {
       keyboard: { title: s("guide.keyboard.title"), text: s("guide.keyboard.text") },
       day: { title: s("guide.day.title"), text: s("guide.day.text") },
       keys: { title: s("guide.keys.title"), text: s("guide.keys.text") },
+      step: (n: number, of: number) => s("guide.step", { n, of }),
       next: s("guide.next"),
       back: s("guide.back"),
       skip: s("guide.skip"),

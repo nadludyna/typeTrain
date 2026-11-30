@@ -454,6 +454,17 @@ func TestFreetypeCountsRoundsPerList(t *testing.T) {
 	}
 }
 
+func TestAnswersAreNotStored(t *testing.T) {
+	h := newApp(t)
+	for _, path := range []string{"/api/learn/stats", "/api/export"} {
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, httptest.NewRequest("GET", path, nil))
+		if got := rec.Header().Get("Cache-Control"); got != "no-store" {
+			t.Errorf("%s: Cache-Control %q, want no-store: it is one guest's own data", path, got)
+		}
+	}
+}
+
 func TestSecurityHeaders(t *testing.T) {
 	h := newApp(t)
 	for _, path := range []string{"/", "/api/learn/stats", "/no-such-page"} {

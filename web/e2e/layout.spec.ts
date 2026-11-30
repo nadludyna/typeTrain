@@ -9,8 +9,9 @@ import { ru } from "../src/core/texts/ru.ts";
 import { layoutProblems } from "./layout.ts";
 
 // a laptop, a small laptop, a desktop, a phone (which shows the page but does not type)
+const LAPTOP = { width: 1366, height: 768 };
 const SIZES = [
-  { width: 1366, height: 768 },
+  LAPTOP,
   { width: 1280, height: 720 },
   { width: 1920, height: 1080 },
   { width: 390, height: 844 },
@@ -73,8 +74,16 @@ for (const size of SIZES) {
           await check(page, screen);
           if (screen !== "welcome") {
             await page.keyboard.press("Backquote");
-            await expect(page.getByRole("region", { name: `${t(`nav.${screen}`)} ${t("nav.stats")}` })).toBeVisible();
+            const stats = page.getByRole("region", { name: `${t(`nav.${screen}`)} ${t("nav.stats")}` });
+            await expect(stats).toBeVisible();
             await check(page, `${screen}: stats`);
+            if (size.width >= LAPTOP.width && size.height >= LAPTOP.height) {
+              // on a laptop the stats are one screen: nothing hides below, "esc back" included
+              const hidden = await stats.evaluate((el) =>
+                el.parentElement ? el.parentElement.scrollHeight - el.parentElement.clientHeight : 0,
+              );
+              expect(hidden, `${screen}: stats scroll by`).toBeLessThanOrEqual(1);
+            }
             await page.keyboard.press("Escape");
           }
           await page.keyboard.press("Escape");

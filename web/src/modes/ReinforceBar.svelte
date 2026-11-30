@@ -35,7 +35,7 @@
         options={s.wordLevels.map((n, i) => ({ value: i + 1, label: T.words(n) }))}
       />
       <span
-        class="flex items-center gap-2 text-[13px] font-medium whitespace-nowrap text-sub"
+        class="flex items-center gap-2 text-[13px] font-medium whitespace-nowrap text-sub max-md:whitespace-normal"
         role="img"
         aria-label={T.standing(s.standing.passes, s.standing.passesUp)}
         title={T.standing(s.standing.passes, s.standing.passesUp)}

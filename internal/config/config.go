@@ -133,7 +133,7 @@ func Default() Config {
 			RankStep:    200,
 			RankPenalty: 0.5,
 
-			PairBoost:   2,
+			PairBoost:   8,
 			FingerShare: 0.3, FingerBoost: 2, OwnedPenalty: 0.3,
 
 			AccWindow: 100,

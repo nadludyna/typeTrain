@@ -16,6 +16,7 @@ func Default() Params {
 		ErrFloor:  0.01,
 		TimeFloor: 200,
 		LearnRate: 0.02,
+		PairRate:  0.02,
 		TimeNoise: 0.25,
 		SpaceMs:   250,
 
@@ -32,6 +33,7 @@ func Default() Params {
 		FreetypeRounds: 100,
 		StumblePairs:   6,
 		StumbleMs:      400,
+		SlowPairRate:   0.002,
 		CommonPairs:    30,
 		Window:         10,
 
@@ -42,13 +44,15 @@ func Default() Params {
 
 // Params is a kind of typist and how long they are simulated. Each letter
 // starts with a share of mistakes and a time per press drawn between the
-// bounds, and moves toward the floor by LearnRate with every press of it.
+// bounds, and moves toward the floor by LearnRate with every press of it; a
+// stumble pair's extra time shrinks by PairRate with every press of the pair.
 type Params struct {
 	ErrMin, ErrMax   float64
 	TimeMin, TimeMax float64
 	ErrFloor         float64
 	TimeFloor        float64
 	LearnRate        float64
+	PairRate         float64
 	TimeNoise        float64 // a press takes the letter's time ± this share
 	SpaceMs          float64
 
@@ -65,6 +69,7 @@ type Params struct {
 	FreetypeRounds int     // Freetype rounds each typist types
 	StumblePairs   int     // pairs a typist stumbles on, drawn among the CommonPairs most common
 	StumbleMs      float64 // the extra time of a stumble pair at the start
+	SlowPairRate   float64 // PairRate of the typist who learns pairs slowly (SlowPairs)
 	CommonPairs    int
 	Window         int // rounds whose median consistency is told, at the start and at the end
 
@@ -136,7 +141,7 @@ func (t *Typist) Type(text string) []engine.Sample {
 			smp.Ms = t.time[c] * (1 + t.p.TimeNoise*(2*t.rng.Float64()-1))
 			if d, ok := t.pairs[prev+c]; ok {
 				smp.Ms += d
-				t.pairs[prev+c] = d * (1 - t.p.LearnRate)
+				t.pairs[prev+c] = d * (1 - t.p.PairRate)
 			}
 			t.err[c] = t.p.ErrFloor + (t.err[c]-t.p.ErrFloor)*(1-t.p.LearnRate)
 			t.time[c] = t.p.TimeFloor + (t.time[c]-t.p.TimeFloor)*(1-t.p.LearnRate)

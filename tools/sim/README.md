@@ -36,11 +36,11 @@ Median of 20 typists; stuck: did not open every letter in 1000 rounds.
 
 | typist | words | half the letters | all 26 | stuck |
 |---|---|--:|--:|--:|
-| beginner | the app | 64 | 106 | 0 |
+| beginner | the app | 69 | 113 | 0 |
 | beginner | random words | 257 | 754 | 0 |
-| middle | the app | 36 | 63 | 0 |
+| middle | the app | 36 | 60 | 0 |
 | middle | random words | 102 | 408 | 0 |
-| fast, steady | the app | 29 | 52 | 0 |
+| fast, steady | the app | 30 | 52 | 0 |
 | fast, steady | random words | 104 | 346 | 0 |
 
 The app opens every letter 6–7 times faster than random words for every kind of typist, and no typist gets stuck. The gap is largest for the last letters: random words rarely contain a newly opened rare letter, so it takes long to collect enough presses of it.
@@ -51,7 +51,7 @@ Mean share of mistakes of 20 beginners when every letter is open.
 
 | words | rounds | seen | hidden | the other letters |
 |---|--:|--:|--:|--:|
-| the app | 114 | 2.1 % | 6.8 % | 2.1 % |
+| the app | 108 | 2.0 % | 6.8 % | 2.1 % |
 | random words | 774 | 1.6 % | 2.4 % | 1.8 % |
 
 With the app, the weak letters it never saw are three times as weak as those it saw, which are as good as the rest: the gain comes from targeting the weak letters. With random words both groups end up close. The small gap that remains comes from the order of opening: when the seen letter of a pair opens first, the next letter waits until it is mastered, so it gets more rounds of practice. For one typist the hidden letters can end up as good as the seen ones when they are common letters, so the claim holds for the mean, not for every typist.
@@ -66,11 +66,11 @@ Every letter is open from the first round; the store is empty, as for a typist w
 
 | typist | words | first goal | stuck | goal then, wpm | word level then | own wpm then |
 |---|---|--:|--:|--:|--:|--:|
-| beginner | the app | 33 | 0 | 60 | 10 (25000 words) | 60 |
+| beginner | the app | 32 | 0 | 60 | 10 (25000 words) | 60 |
 | beginner | random words | 259 | 4 | 60 | 10 (25000 words) | 58 |
 | middle | the app | 21 | 0 | 60 | 9 (15000 words) | 60 |
 | middle | random words | 137 | 0 | 60 | 10 (25000 words) | 59 |
-| fast, steady | the app | 22 | 0 | 60 | 10 (25000 words) | 64 |
+| fast, steady | the app | 23 | 0 | 60 | 10 (25000 words) | 64 |
 | fast, steady | random words | 139 | 2 | 60 | 10 (25000 words) | 64 |
 
 The app reaches the first goal 6–8 times faster than random words. After that the goal follows the typist and stops at 60 wpm, where their rounds are (their floor is 200 ms per letter), and the word level climbs to the last levels.
@@ -83,10 +83,10 @@ Mean time per press of 20 beginners after 30 rounds; later every letter reaches 
 
 | words | seen | hidden | the other letters |
 |---|--:|--:|--:|
-| the app | 254 ms | 321 ms | 241 ms |
+| the app | 253 ms | 322 ms | 240 ms |
 | random words | 319 ms | 333 ms | 292 ms |
 
-With the app the slow letters it saw catch up with the rest, while those it never saw stay 67 ms slower; with random words both groups stay slow. The gain comes from targeting the slow letters.
+With the app the slow letters it saw catch up with the rest, while those it never saw stay 69 ms slower; with random words both groups stay slow. The gain comes from targeting the slow letters.
 
 ## Freetype
 
@@ -104,11 +104,13 @@ Freetype never updates the letter model. It reads the stumble pairs from the las
 | middle | random words | 80 | 89 | 19 | 3.0 (3.0) | 185 ms |
 | fast, steady | the app | 78 | 75 | stuck | 3.0 (3.0) | 400 ms |
 | fast, steady | random words | 79 | 80 | 35 | 3.0 (3.0) | 400 ms |
+| fast, steady, learns pairs slowly | the app | 78 | 83 | 51 | 3.0 (3.0) | 353 ms |
+| fast, steady, learns pairs slowly | random words | 79 | 83 | 30 | 3.0 (3.0) | 367 ms |
 
-Freetype finds the stumble pairs: for the middle and the fast typist every pair it names is a real one; for beginners some are not, because their letters differ a lot in speed. Bringing those pairs more often removes their delay faster: 127–145 ms left against 185–195 ms with random words. Two results are input for task 15:
+Freetype finds the stumble pairs: for the middle and the fast typist every pair it names is a real one; for beginners some are not, because their letters differ a lot in speed. Bringing those pairs more often removes their delay faster: 127–145 ms left against 185–195 ms with random words. Two more results:
 
 - **Consistency does not show the gain.** It grows from 72–80 to about 90 with or without targeting, because it follows the letters getting faster, not the pairs.
-- **Targeting holds a typist who does not improve at the first lists.** The fast, steady typist does not learn, so the pairs Freetype brings more often stay slow, consistency falls to 75, rounds fail, and the list never reaches 25 000; with random words the same typist gets there in 35 rounds. For typists who learn, the list reaches 25 000 in 18–31 rounds either way.
+- **Targeting holds a typist who does not improve at the first lists.** The fast, steady typist does not learn, so the pairs Freetype brings more often stay slow, consistency falls to 75, rounds fail, and the list never reaches 25 000; with random words the same typist gets there in 35 rounds. For typists who learn, the list reaches 25 000 in 18–31 rounds either way. The last two rows give the same typist pairs that get 0.2 % faster with every press, ten times slower than the others learn: the list then reaches 25 000 in 51 rounds against 30 with random words, and the pairs keep less delay. So Freetype trades a slower climb for practice on the pairs only for a typist who barely learns them, and never holds one who learns at all. Freetype is left as it is.
 
 ### The control group
 
@@ -135,15 +137,15 @@ Each level is switched off with the app's own setting, everything else unchanged
 
 | words | Learn: all letters | Reinforce: first goal | finger named | finger mistakes | pair delay left |
 |---|--:|--:|--:|--:|--:|
-| the app | 114 | 35 | 6 of 20 | 10.6 % | 191 ms |
-| without the letters | 121 | 80 | 8 of 20 | 11.7 % | 152 ms |
+| the app | 111 | 34 | 7 of 20 | 10.4 % | 169 ms |
+| without the letters | 117 | 80 | 8 of 20 | 11.6 % | 121 ms |
 | without the pairs | 115 | 35 | 5 of 20 | 10.9 % | 216 ms |
-| without the finger | 118 | 35 | 5 of 20 | 10.7 % | 188 ms |
+| without the finger | 119 | 33 | 7 of 20 | 10.4 % | 165 ms |
 | random words | 779 | 264 | 10 of 20 | 13.2 % | 187 ms |
 
-- **Letters** carry most of the gain in Reinforce: without them the first goal takes 80 rounds instead of 35. In Learn they change little (121 against 114), because Learn's focus letter and the opening rule do the work there.
-- **Pairs** give something on their own (216 → 191 ms), but less than the letters take away: the letter level pulls the words toward weak letters and away from the pairs, so without it the pairs improve fastest (152 ms), and the app as a whole is no better on the pairs than random words. Input for task 15.
-- **The finger** gives nothing measurable. The profile names the weak finger for only 6 of 20 typists in the first 10 rounds, and its letters are already among the weak letters, so the letter level targets them anyway. Input for task 15.
+- **Letters** carry most of the gain in Reinforce: without them the first goal takes 80 rounds instead of 34. In Learn they change little (117 against 111), because Learn's focus letter and the opening rule do the work there.
+- **Pairs** leave 169 ms of delay against 216 ms without them and 187 ms with random words. The letter level still pulls the words toward weak letters and away from the pairs: without it the pairs improve fastest (121 ms). A word with a slow pair weighs `Engine.PairBoost` + 1 times more; at 2 (3 times) the app was no better on the pairs than random words (191 against 187 ms), so it is 8 (9 times) now. 4 gave 180 ms and 16 gave 158 ms, but at 16 opening every letter in Learn moved more; at 8 the first goal and opening the letters stay where they were (34 and 111 rounds against 35 and 114).
+- **The finger** gives nothing measurable on its own. The profile names the weak finger for only 7 of 20 typists in the first 10 rounds, and its letters are already among the weak letters, so the letter level targets them anyway. It stays: it costs nothing measurable either, and the stats show the typist which finger is weak.
 
 ## The picture: one trainer, two typists
 
@@ -151,4 +153,4 @@ Each level is switched off with the app's own setting, everything else unchanged
 
 Two typists with the same letters and different weak spots: A has a weak left pinky (+10 % mistakes on a, z, q) and stumbles on th and er; B has a weak right index finger and stumbles on in and ou (+400 ms). They do not learn, so the weak spots are still there after 20 Reinforce rounds of the same app. The picture shows what the app's stats found then, and the first words of the next round, each coloured by the reason the app gives for it (`trainer.Spots.Why`), the letters behind the reason underlined.
 
-The same trainer gives A words with er, as and us, and B words with ou and with the letters in focus s, w and u. It found A's weak finger but not B's, and missed A's pair th; it also names pairs that were not planted (us, as, at), made slow by the letters both typists share. The picture is the same on every run: every random source has a fixed seed.
+The same trainer gives A words with er, as and us and words for the left pinky (am, say, are), and B words with ou, in and as and with the letters in focus s, w and t. It found A's weak finger but not B's, found both of B's pairs, and missed A's pair th; it also names pairs that were not planted (as, us), made slow by the letters both typists share. The picture is the same on every run: every random source has a fixed seed.

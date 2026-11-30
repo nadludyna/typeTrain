@@ -28,7 +28,7 @@ const pictureRounds = 20
 // pictureRounds Reinforce rounds of the same app. They do not learn, so the
 // weak spots are still there when the words are taken.
 func Picture(cfg config.Config, p Params) ([]Pictured, error) {
-	p.LearnRate = 0
+	p.LearnRate, p.PairRate = 0, 0
 	typists := []Pictured{
 		{Name: "A", Finger: "lp", Pairs: []string{"th", "er"}},
 		{Name: "B", Finger: "ri", Pairs: []string{"in", "ou"}},

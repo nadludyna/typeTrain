@@ -1,0 +1,88 @@
+// Every screen and layer with a history in it, at every window size, in
+// both themes and every language, must pass the layout check (layout.ts).
+
+import { execFileSync } from "node:child_process";
+import { expect, type Page, test } from "@playwright/test";
+import { en, type Key } from "../src/core/texts/en.ts";
+import { pl } from "../src/core/texts/pl.ts";
+import { ru } from "../src/core/texts/ru.ts";
+import { layoutProblems } from "./layout.ts";
+
+// a laptop, a small laptop, a desktop, a phone (which shows the page but does not type)
+const SIZES = [
+  { width: 1366, height: 768 },
+  { width: 1280, height: 720 },
+  { width: 1920, height: 1080 },
+  { width: 390, height: 844 },
+];
+const THEMES = ["dark", "light"];
+const LANGS = { en, pl, ru };
+const FONTS = ["Geist Mono", "Space Grotesk"];
+const SCREENS: ("welcome" | "learn" | "reinforce" | "freetype")[] = ["welcome", "learn", "reinforce", "freetype"];
+
+let demo = "";
+test.beforeAll(() => {
+  demo = execFileSync("go", ["-C", "..", "run", "./tools/demo"], { encoding: "utf8" });
+});
+
+/** settled waits until every animation that ends has ended. */
+async function settled(page: Page) {
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          document
+            .getAnimations()
+            // a looping animation (the key a screen waits for) never ends
+            .filter((a) => a.playState === "running" && a.effect?.getComputedTiming().iterations !== Infinity).length,
+      ),
+    )
+    .toBe(0);
+}
+
+async function check(page: Page, state: string) {
+  await settled(page);
+  expect(await page.evaluate(layoutProblems, FONTS), state).toEqual([]);
+}
+
+for (const size of SIZES) {
+  for (const theme of THEMES) {
+    for (const [lang, table] of Object.entries(LANGS)) {
+      const t = (k: Key) => table[k] ?? en[k];
+      test(`layout at ${size.width}×${size.height}, ${theme}, ${lang}`, async ({ page }) => {
+        await page.setViewportSize(size);
+        await page.addInitScript(
+          (kept) => {
+            for (const [k, v] of Object.entries(kept)) localStorage.setItem(`tt.${k}`, JSON.stringify(v));
+          },
+          { introSeen: true, guideSeen: true, welcomed: true, theme, lang },
+        );
+        await page.goto("/");
+        await check(page, "a new visitor's Basics");
+        await page.evaluate(() => localStorage.setItem("tt.screen", JSON.stringify("learn")));
+        await page.reload();
+        await check(page, "Learn's check-in");
+
+        expect((await page.request.post("/api/import", { data: demo })).ok()).toBe(true);
+        await page.evaluate(() => localStorage.setItem("tt.checkedIn", "true"));
+        for (const screen of SCREENS) {
+          await page.evaluate((s) => localStorage.setItem("tt.screen", JSON.stringify(s)), screen);
+          await page.reload();
+          await expect(page.getByRole("region", { name: /./ }).first()).toBeVisible();
+          await check(page, screen);
+          if (screen !== "welcome") {
+            await page.keyboard.press("Backquote");
+            await expect(page.getByRole("region", { name: `${t(`nav.${screen}`)} ${t("nav.stats")}` })).toBeVisible();
+            await check(page, `${screen}: stats`);
+            await page.keyboard.press("Escape");
+          }
+          await page.keyboard.press("Escape");
+          await expect(page.getByRole("dialog")).toBeVisible();
+          await check(page, `${screen}: settings`);
+          await page.keyboard.press("Escape");
+          await expect(page.getByRole("dialog")).toHaveCount(0);
+        }
+      });
+    }
+  }
+}

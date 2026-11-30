@@ -3,16 +3,16 @@
   // whole page, so the screen sits on a field rather than in a frame. Strewn
   // the way things fall, not laid out: thicker in a few patches, thin between
   // them, keys of different sizes, a different number at each side, some
-  // over the window's edge. Keys with letters lie only out at the sides; over
-  // the middle, where the text and the keyboard stand, there are only dots
-  // and sparks, at half strength, so nothing competes with the text. The header and the footer get the same
+  // over the window's edge. Everything lies out at the sides: the middle,
+  // where the text and the keyboard stand, stays clear, so nothing competes
+  // with the text. Every key has its letter; a blank one read as a glitch. The header and the footer get the same
   // small things in their empty stretches (between the name and the modes;
   // either side of the footer's keys), where no button or word stands at any
   // width. Thin lines in the accent, faint, laid out once from a fixed seed
   // (the same every visit), still; a window with no room at the sides has
   // none of it.
 
-  type Kind = "dot" | "plus" | "cap" | "key";
+  type Kind = "dot" | "plus" | "key";
   type Thing = { x: number; y: number; kind: Kind; o: number; s: number; tilt: number; label: string };
 
   const LABELS = ["Q", "W", "E", "R", "T", "A", "Z", "X", "~", "?", "%", "&", "@", "#", "!", ";", "7", "tab", "ctrl", "alt", "shift", "enter", "caps", "esc", "fn"];
@@ -50,7 +50,7 @@
 
   const SEED = 1475; // a seed with a different number of keys at each side, one over each edge, none in a column
   const WIDE = 2.1; // how much wider than tall the field is, so spacing looks even
-  const SIDE = 34; // how far from the middle (in % of the width) letter keys may lie
+  const SIDE = 38.5; // how far from the middle (in % of the width) the clear column reaches: the widest content at 1366 px, and half a key
 
   /** field strews things over the page (x, y in %): thick in a few patches, thin between them, never two too close. */
   function field(seed: number, count: number) {
@@ -67,13 +67,8 @@
       if (r() > t) continue;
       const gap = 6 + (1 - t) * 10;
       if (!out.every((o) => Math.hypot((o.x - x) * WIDE, o.y - y) > Math.max(gap, o.gap))) continue;
-      const side = Math.abs(x - 50) > SIDE;
-      out.push({
-        gap,
-        ...(side
-          ? thing(r, x, y, [["key", 0.28], ["cap", 0.45], ["plus", 0.7], ["dot", 1]], 1)
-          : thing(r, x, y, [["plus", 0.4], ["dot", 1]], 0.5)),
-      });
+      if (Math.abs(x - 50) <= SIDE) continue;
+      out.push({ gap, ...thing(r, x, y, [["key", 0.35], ["plus", 0.65], ["dot", 1]], 1) });
     }
     // no two keys with the same label
     const labels = [...LABELS].sort(() => r() - 0.5);
@@ -91,7 +86,7 @@
       for (let i = 0; i < n; i++) {
         const x = from + ((i + 0.2 + r() * 0.6) / n) * (to - from);
         const y = ((10 + r() * (height - 20)) / height) * 100;
-        out.push(thing(r, x, y, [["dot", 0.45], ["plus", 0.75], ["cap", 1]], 1));
+        out.push(thing(r, x, y, [["dot", 0.5], ["plus", 1]], 1));
       }
     }
     return out;
@@ -100,7 +95,7 @@
   // the empty stretches, the same at every width from 1200 px up (measured at 1280, 1366 and 1920)
   const TOP = band(11, [[25, 57, 9]], 74);
   const BOTTOM = band(19, [[26.5, 30.5, 1], [71, 93, 6]], 54);
-  const FIELD = field(SEED, 50);
+  const FIELD = field(SEED, 18);
 </script>
 
 <script lang="ts">
@@ -149,10 +144,8 @@
     >
       {#if b.kind === "dot"}
         <circle cx="10" cy="10" r={b.s} fill="currentColor" fill-opacity={b.o.toFixed(2)} stroke="none" />
-      {:else if b.kind === "plus"}
-        <path d="M{10 - 3 * b.s} 10h{6 * b.s}M10 {10 - 3 * b.s}v{6 * b.s}" stroke-opacity={b.o.toFixed(2)} stroke-width="1.3" />
       {:else}
-        <rect x="3" y="3" width="14" height="14" rx="4" stroke-opacity={b.o.toFixed(2)} stroke-width="1.3" transform="rotate({b.tilt.toFixed(0)} 10 10)" />
+        <path d="M{10 - 3 * b.s} 10h{6 * b.s}M10 {10 - 3 * b.s}v{6 * b.s}" stroke-opacity={b.o.toFixed(2)} stroke-width="1.3" />
       {/if}
     </svg>
   {/if}

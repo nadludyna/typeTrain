@@ -17,6 +17,8 @@ class State {
   screen = $state<Screen>(kept("screen", "welcome"));
   layout = $state<Layout | null>(null);
   learn = $state<LearnStats | null>(null);
+  /** learnFocus: the letter Learn's words lean on this round, as the server picked it */
+  learnFocus = $state("");
   reinforce = $state<ReinforceStats | null>(null);
   freetype = $state<FreetypeStats | null>(null);
   statsOpen = $state(false);

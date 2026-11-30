@@ -5,6 +5,7 @@ package learn
 
 import (
 	"fmt"
+	"math"
 	"net/http"
 
 	"typetrain/internal/history"
@@ -96,6 +97,7 @@ type Stats struct {
 	Letters    []trainer.Letter    `json:"letters"` // in the order they open
 	Unlocked   int                 `json:"unlocked"`
 	Mastery    float64             `json:"mastery"`   // the accuracy a letter is mastered at, in %
+	Slip       float64             `json:"slip"`      // an open letter under this accuracy, in %, holds the next one back
 	Masteries  []int               `json:"masteries"` // the ones a typist may pick
 	History    trainer.History     `json:"history"`
 	Profile    profile.Profile     `json:"profile"`
@@ -119,8 +121,9 @@ func (m mode) stats(w http.ResponseWriter, r *http.Request, user string) {
 	open := m.t.Words.Gen.Clamp(p.Unlocked)
 	c := m.t.Cfg
 	trainer.JSON(w, Stats{
-		Letters: m.t.Letters(p, open), Unlocked: open, Mastery: float64(m.t.Mastery(p)), Masteries: c.Masteries,
-		History: trainer.HistoryOf(rounds, ""), Profile: m.t.Profile(rounds),
+		Letters: m.t.Letters(p, open), Unlocked: open, Mastery: float64(m.t.Mastery(p)), Slip: math.Round(100 * m.t.ParamsOf(p).AccSlip),
+		Masteries: c.Masteries,
+		History:   trainer.HistoryOf(rounds, ""), Profile: m.t.Profile(rounds),
 		Confusions: history.Confusions(rounds, c.ConfusionMin, c.ConfusionShown), Tired: m.t.Tired(rounds),
 		Finished: p.Finished, Restarts: p.Restarts,
 	})

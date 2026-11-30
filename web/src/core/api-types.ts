@@ -117,6 +117,7 @@ export interface LearnStats {
   letters: Letter[];
   unlocked: number;
   mastery: number;
+  slip: number;
   masteries: number[];
   history: History;
   profile: Profile;

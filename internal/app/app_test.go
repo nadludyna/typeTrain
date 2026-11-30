@@ -116,14 +116,14 @@ func TestLearnCheckin(t *testing.T) {
 
 func TestLearnMastery(t *testing.T) {
 	h := newApp(t)
-	if _, out := call(t, h, "GET", "/api/learn/stats", ""); out["mastery"] != 90.0 {
-		t.Fatalf("the usual mastery: %v", out["mastery"])
+	if _, out := call(t, h, "GET", "/api/learn/stats", ""); out["mastery"] != 90.0 || out["slip"] != 85.0 {
+		t.Fatalf("the usual mastery and slip line: %v, %v", out["mastery"], out["slip"])
 	}
 	if code, _ := call(t, h, "POST", "/api/learn/mastery", `{"mastery":95}`); code != 200 {
 		t.Fatalf("mastery 95: %d", code)
 	}
-	if _, out := call(t, h, "GET", "/api/learn/stats", ""); out["mastery"] != 95.0 {
-		t.Fatalf("the picked mastery: %v", out["mastery"])
+	if _, out := call(t, h, "GET", "/api/learn/stats", ""); out["mastery"] != 95.0 || out["slip"] != 90.0 {
+		t.Fatalf("the picked mastery and its slip line: %v, %v", out["mastery"], out["slip"])
 	}
 	for _, bad := range []string{`{"mastery":0}`, `{"mastery":42}`, `{}`} {
 		if code, _ := call(t, h, "POST", "/api/learn/mastery", bad); code != 400 {

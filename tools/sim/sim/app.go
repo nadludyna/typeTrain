@@ -52,6 +52,7 @@ type App struct {
 	list   int      // Freetype's word list: the n most common words
 	pairs  []string // Freetype's stumble pairs, as its stats name them
 	weak   string   // the weak finger Reinforce's stats name
+	slow   []string // the slow pairs Reinforce's stats name
 	sent   int
 }
 
@@ -87,6 +88,31 @@ func (a *App) Fingers() map[string][]string {
 // WeakFinger is the weak finger Reinforce's stats named after the last round,
 // "" for none.
 func (a *App) WeakFinger() string { return a.weak }
+
+// SlowPairs is the slow pairs Reinforce's stats named after the last round.
+func (a *App) SlowPairs() []string { return a.slow }
+
+// NextReinforce is the words the next Reinforce round starts with, and why
+// each came ("" for a word that came by itself), as the app answers the
+// round's first request.
+func (a *App) NextReinforce() (words, why []string, err error) {
+	var got trainer.Portions
+	req := trainer.PortionRequest{Round: fmt.Sprintf("sim-%d", a.sent+1), Start: true, Level: a.level}
+	if err := a.post("/api/reinforce/portion", req, &got); err != nil {
+		return nil, nil, err
+	}
+	for _, p := range got.Portions {
+		words = append(words, p.Words...)
+		for i := range p.Words {
+			w := ""
+			if i < len(p.Why) {
+				w = p.Why[i]
+			}
+			why = append(why, w)
+		}
+	}
+	return words, why, nil
+}
 
 // Corpus is every word, the most common first.
 func (a *App) Corpus() []string { return a.corpus }
@@ -146,7 +172,10 @@ func (a *App) ReinforceRound(t *Typist, from Words, rng *rand.Rand) error {
 	if st.Standing.Moved != 0 {
 		a.level = st.Standing.Level
 	}
-	a.weak = st.Profile.Weak
+	a.weak, a.slow = st.Profile.Weak, a.slow[:0]
+	for _, x := range st.Pairs {
+		a.slow = append(a.slow, x.Pair)
+	}
 	return nil
 }
 

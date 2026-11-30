@@ -8,7 +8,7 @@ Run it again with one command from the repository root (a few minutes on 4 cores
 go run ./tools/sim
 ```
 
-`-runs N` sets the number of typists per row (default 20). The output is the Markdown tables below. `go test ./tools/sim/...` checks the same claims on 3 typists.
+`-runs N` sets the number of typists per row (default 20). The output is the Markdown tables below. `go run ./tools/sim -svg docs/simulation.svg` draws the picture at the end instead. `go test ./tools/sim/...` checks the same claims on 3 typists.
 
 ## How it works
 
@@ -142,3 +142,11 @@ Each level is switched off with the app's own setting, everything else unchanged
 - **Letters** carry most of the gain in Reinforce: without them the first goal takes 80 rounds instead of 35. In Learn they change little (121 against 114), because Learn's focus letter and the opening rule do the work there.
 - **Pairs** give something on their own (216 → 191 ms), but less than the letters take away: the letter level pulls the words toward weak letters and away from the pairs, so without it the pairs improve fastest (152 ms), and the app as a whole is no better on the pairs than random words. Input for task 15.
 - **The finger** gives nothing measurable. The profile names the weak finger for only 6 of 20 typists in the first 10 rounds, and its letters are already among the weak letters, so the letter level targets them anyway. Input for task 15.
+
+## The picture: one trainer, two typists
+
+![Two typists with different weak spots get different words from the same trainer](../../docs/simulation.svg)
+
+Two typists with the same letters and different weak spots: A has a weak left pinky (+10 % mistakes on a, z, q) and stumbles on th and er; B has a weak right index finger and stumbles on in and ou (+400 ms). They do not learn, so the weak spots are still there after 20 Reinforce rounds of the same app. The picture shows what the app's stats found then, and the first words of the next round, each coloured by the reason the app gives for it (`trainer.Spots.Why`), the letters behind the reason underlined.
+
+The same trainer gives A words with er, as and us, and B words with ou and with the letters in focus s, w and u. It found A's weak finger but not B's, and missed A's pair th; it also names pairs that were not planted (us, as, at), made slow by the letters both typists share. The picture is the same on every run: every random source has a fixed seed.

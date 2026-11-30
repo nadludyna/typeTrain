@@ -18,8 +18,16 @@ import (
 func main() {
 	p := sim.Default()
 	flag.IntVar(&p.Runs, "runs", p.Runs, "typists per table row")
+	svg := flag.String("svg", "", "write the picture of two typists to this file instead of the tables")
 	flag.Parse()
 	cfg := config.Default()
+	if *svg != "" {
+		if err := writePicture(*svg, cfg, p); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		return
+	}
 	if err := learn(cfg, p); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
@@ -212,6 +220,22 @@ func levels(cfg config.Config, p sim.Params) error {
 			median(goal, p.ReinforceRounds+1), named, len(res), 100*finger/n, pairs/n)
 	}
 	return nil
+}
+
+func writePicture(path string, cfg config.Config, p sim.Params) error {
+	ps, err := sim.Picture(cfg, p)
+	if err != nil {
+		return err
+	}
+	f, err := os.Create(path)
+	if err != nil {
+		return err
+	}
+	if err := picture(f, ps); err != nil {
+		f.Close()
+		return err
+	}
+	return f.Close()
 }
 
 // mid is the median.

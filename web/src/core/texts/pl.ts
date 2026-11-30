@@ -172,6 +172,8 @@ export const pl: Table = {
   "settings.reset": "Wyczyść wszystko",
   "settings.confirmLearn": "Usunie odblokowane litery i rundy z Nauki — tego nie da się cofnąć.",
   "settings.confirmReset": "Usunie wszystkie twoje rundy, statystyki i litery — tego nie da się cofnąć.",
+  "settings.confirmImport":
+    "Zastąpi twoją {n} rundę rundami z pliku — tego nie da się cofnąć. | Zastąpi twoje {n} rundy rundami z pliku — tego nie da się cofnąć. | Zastąpi twoich {n} rund rundami z pliku — tego nie da się cofnąć.",
   "settings.cancel": "Anuluj",
   "welcome.title.0": "Znajdź bazę",
   "welcome.text.0": "Wyczuj wskazującymi wypustki na F i J bez patrzenia. Wciśnij F, potem J.",

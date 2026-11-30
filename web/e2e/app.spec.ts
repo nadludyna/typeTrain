@@ -359,6 +359,29 @@ test("settings: replacing the data (Restart Learn) starts a new round from it", 
     .toBe("");
 });
 
+test("settings: an import over rounds you have asks before it replaces them", async ({ page, browser }) => {
+  // a backup with no rounds: what a new device exports
+  const fresh = await browser.newContext();
+  const empty = await (await fresh.request.get(`${test.info().project.use.baseURL}/api/export`)).text();
+  await fresh.close();
+  await page.goto("/");
+  const demo = execFileSync("go", ["-C", "..", "run", "./tools/demo"], { encoding: "utf8" });
+  expect((await page.request.post("/api/import", { data: demo })).ok()).toBe(true);
+  const rounds = async () => (await page.request.get("/api/export").then((r) => r.json())).rounds.length;
+  const mine = await rounds();
+  await page.reload();
+  await page.keyboard.press("Escape");
+  const dialog = page.getByRole("dialog", { name: "Settings" });
+  const file = { name: "backup.json", mimeType: "application/json", buffer: Buffer.from(empty) };
+  await dialog.locator("input[type=file]").setInputFiles(file);
+  await expect(dialog.getByText(`${mine} rounds`, { exact: false })).toBeVisible();
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  expect(await rounds()).toBe(mine);
+  await dialog.locator("input[type=file]").setInputFiles(file);
+  await dialog.getByRole("button", { name: "Import" }).last().click();
+  await expect.poll(rounds).toBe(0);
+});
+
 test("alt+1 to alt+4 open the modes from anywhere, the typing screen too, with no mouse", async ({ page }) => {
   await toLearn(page);
   const open = (name: string) =>

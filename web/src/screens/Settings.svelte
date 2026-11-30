@@ -13,7 +13,12 @@
 
   let { close }: { close: () => void } = $props();
   let dialog = $state<HTMLDialogElement>();
-  let asking = $state<"learn" | "all" | null>(null);
+  let asking = $state<"learn" | "all" | "import" | null>(null);
+  // a backup read and waiting for a yes: an import replaces every round you have
+  let pending: unknown = null;
+  const mine = $derived(
+    (app.learn?.history.count ?? 0) + (app.reinforce?.history.count ?? 0) + (app.freetype?.counts.reduce((s, n) => s + n, 0) ?? 0),
+  );
 
   $effect(() => {
     dialog?.showModal();
@@ -36,10 +41,25 @@
   }
 
   async function importFile(e: Event) {
-    const f = (e.target as HTMLInputElement).files?.[0];
+    const input = e.currentTarget;
+    if (!(input instanceof HTMLInputElement)) return;
+    const f = input.files?.[0];
+    input.value = ""; // the same file can be picked again after a cancel
     if (!f) return;
     try {
-      const out = await post<Imported>("/api/import", JSON.parse(await f.text()));
+      const data: unknown = JSON.parse(await f.text());
+      if (mine > 0) {
+        pending = data;
+        asking = "import";
+      } else await send(data);
+    } catch {
+      toast(T.settings.importFail);
+    }
+  }
+
+  async function send(data: unknown) {
+    try {
+      const out = await post<Imported>("/api/import", data);
       await refresh();
       toast(T.settings.imported(out.rounds));
     } catch {
@@ -48,6 +68,13 @@
   }
 
   async function confirm() {
+    if (asking === "import") {
+      const data = pending;
+      asking = null;
+      pending = null;
+      await send(data);
+      return;
+    }
     await post(asking === "learn" ? "/api/learn/reset" : "/api/reset");
     asking = null;
     await refresh();
@@ -82,11 +109,20 @@
     </div>
     {#if asking}
       <div class="flex flex-col gap-3 rounded-xl bg-bad-soft p-4">
-        <span>{asking === "learn" ? T.settings.confirmLearn : T.settings.confirmReset}</span>
+        <span
+          >{asking === "learn" ? T.settings.confirmLearn : asking === "import" ? T.settings.confirmImport(mine) : T.settings.confirmReset}</span
+        >
         <div class="flex gap-2">
-          <button type="button" class="btn" onclick={() => (asking = null)}>{T.settings.cancel}</button>
+          <button
+            type="button"
+            class="btn"
+            onclick={() => {
+              asking = null;
+              pending = null;
+            }}>{T.settings.cancel}</button
+          >
           <button type="button" class="rounded-lg bg-bad px-3 py-2 text-white" onclick={confirm}
-            >{asking === "learn" ? T.settings.restartLearn : T.settings.reset}</button
+            >{asking === "learn" ? T.settings.restartLearn : asking === "import" ? T.settings.import : T.settings.reset}</button
           >
         </div>
       </div>

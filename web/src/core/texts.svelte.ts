@@ -220,6 +220,7 @@ function build(lang: Lang) {
       reset: s("settings.reset"),
       confirmLearn: s("settings.confirmLearn"),
       confirmReset: s("settings.confirmReset"),
+      confirmImport: (n: number) => s("settings.confirmImport", { n }, n),
       cancel: s("settings.cancel"),
       imported: (n: number) => s("settings.imported", { n }, n),
       importFail: s("settings.importFail"),

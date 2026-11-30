@@ -170,6 +170,8 @@ export const en = {
   "settings.reset": "Reset everything",
   "settings.confirmLearn": "Clears your unlocked letters and Learn history — this can't be undone.",
   "settings.confirmReset": "Wipes all your rounds, stats, and letters — this can't be undone.",
+  "settings.confirmImport":
+    "Replaces your {n} round with the file's — this can't be undone. | Replaces your {n} rounds with the file's — this can't be undone.",
   "settings.cancel": "Cancel",
   "welcome.title.0": "Find home",
   "welcome.text.0": "Feel the bumps on F and J with index fingers — no looking. Press F, then J.",

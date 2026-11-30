@@ -32,6 +32,10 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
+	if err := levels(cfg, p); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
 }
 
 var sources = []sim.Words{sim.AppWords, sim.RandomWords}
@@ -175,6 +179,37 @@ func rhythm(cfg config.Config, p sim.Params) error {
 		}
 		n := float64(len(res))
 		fmt.Printf("| %s | %.0f ms | %.0f ms |\n", from, seen/n, hidden/n)
+	}
+	return nil
+}
+
+func levels(cfg config.Config, p sim.Params) error {
+	fmt.Printf("\n### The levels switched off one at a time\n\n")
+	fmt.Printf("%d beginners who also stumble on %d common pairs (+%.0f ms) and have a weak finger (+%.0f %% mistakes on\n"+
+		"each of its letters) type Learn until every letter is open and, from a new start, Reinforce until the first\n"+
+		"speed goal. Medians of the rounds; after %d Reinforce rounds, how many typists' weak finger the stats named\n"+
+		"and the mean share of its mistakes; after %d, the mean delay left on the pairs.\n\n",
+		p.Runs, p.StumblePairs, p.StumbleMs, 100*p.WeakFingerErr, p.LevelRounds, p.ControlRounds)
+	fmt.Printf("| words | Learn: all letters | Reinforce: first goal | finger named | finger mistakes | pair delay left |\n" +
+		"|---|--:|--:|--:|--:|--:|\n")
+	for _, v := range sim.Variants() {
+		res, err := each(p.Runs, func(seed int64) (sim.Levels, error) { return sim.RunLevels(cfg, p, seed, v) })
+		if err != nil {
+			return err
+		}
+		var learn, goal []int
+		named, finger, pairs := 0, 0.0, 0.0
+		for _, r := range res {
+			learn = append(learn, orMax(r.LearnRounds, p.MaxRounds))
+			goal = append(goal, orMax(r.FirstGoal, p.ReinforceRounds+1))
+			if r.Named {
+				named++
+			}
+			finger, pairs = finger+r.Finger, pairs+r.Pairs
+		}
+		n := float64(len(res))
+		fmt.Printf("| %s | %s | %s | %d of %d | %.1f %% | %.0f ms |\n", v.Name, median(learn, p.MaxRounds),
+			median(goal, p.ReinforceRounds+1), named, len(res), 100*finger/n, pairs/n)
 	}
 	return nil
 }

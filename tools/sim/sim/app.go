@@ -51,6 +51,7 @@ type App struct {
 	step   int      // Reinforce's speed goal step
 	list   int      // Freetype's word list: the n most common words
 	pairs  []string // Freetype's stumble pairs, as its stats name them
+	weak   string   // the weak finger Reinforce's stats name
 	sent   int
 }
 
@@ -71,6 +72,21 @@ func NewApp(cfg config.Config, seed int64) (*App, error) {
 	return &App{h: mux, t: t, corpus: corpus, words: cfg.Engine.RoundPortions * cfg.Engine.PortionWords,
 		open: words.Gen.Clamp(0), level: cfg.Levels.LevelStart, list: cfg.Freetype.Lists[0]}, nil
 }
+
+// Fingers is the letters each finger presses, in the order Learn opens them.
+func (a *App) Fingers() map[string][]string {
+	out := map[string][]string{}
+	for _, c := range a.Letters() {
+		if at, ok := a.t.Words.Places[c]; ok {
+			out[at.Finger] = append(out[at.Finger], c)
+		}
+	}
+	return out
+}
+
+// WeakFinger is the weak finger Reinforce's stats named after the last round,
+// "" for none.
+func (a *App) WeakFinger() string { return a.weak }
 
 // Corpus is every word, the most common first.
 func (a *App) Corpus() []string { return a.corpus }
@@ -130,6 +146,7 @@ func (a *App) ReinforceRound(t *Typist, from Words, rng *rand.Rand) error {
 	if st.Standing.Moved != 0 {
 		a.level = st.Standing.Level
 	}
+	a.weak = st.Profile.Weak
 	return nil
 }
 

@@ -1,58 +1,58 @@
-# How typeTrain looks and behaves
+# typeTrain interface rules
 
-Every interface change is checked against this list before it is shown.
+Check every interface change against this list before showing it.
 
-## The whole
+## Layout
 
-1. **One frame.** Every screen is drawn in the same fixed frame, scaled to the window. The same slot means the same place on every screen:
+1. **One fixed frame.** Every screen uses the same fixed frame, scaled to the window. The same slot is in the same place on every screen:
    - the mode line;
    - the text;
    - the keyboard.
-2. **Things stay put.** Nothing jumps, appears or disappears beside other things and pushes them. A control that only sometimes applies sits where it does not move its neighbours.
-3. **A control lives where it acts.** Settings of the keyboard are on the keyboard. Keys of the page are in the footer. The modes are in the header.
-4. **One kind of control, one look.** Buttons of the same kind have the same height, padding, key chips and states, wherever they are. A key or a combination is one chip: `tab`, `alt+k`.
+2. **No layout shift.** Nothing appears, disappears or resizes in a way that pushes other elements. A control that only sometimes applies is placed where it doesn't move its neighbours.
+3. **Controls sit next to what they affect.** Keyboard settings are on the keyboard. Page shortcuts are in the footer. Modes are in the header.
+4. **Same kind of control, same look.** Buttons of the same kind have the same height, padding, key chips and states everywhere. A key or key combination is one chip: `tab`, `alt+k`.
 5. **No dropdowns.**
-   - A choice from many is a picker you scroll or step through in place.
-   - Two to four options are a segmented control.
-6. **Simple first.** If something can be shown or done more simply, it is. Nothing is added "because it could be". Every element answers two questions: *what am I shown* and *what do I do with it*. If an element answers neither, it goes.
-7. **Shows, not tells.** Use bars, colour, position and chips. Words are short labels, never sentences to read.
-8. **Room to breathe.** Text and the letter rows get the space. The keyboard sits low. At 100 % zoom on a laptop screen nothing looks cramped or tiny.
-9. **Easy on the eyes.** Dark stays dark. No surface is a bright white block in the dark theme.
-10. **Look at the whole and the part at once.** Every change is looked at in two ways:
-    - across all screens (does it sit in the set?);
+   - Choosing from many options: an in-place picker you scroll or step through.
+   - Two to four options: a segmented control.
+6. **Simplest version wins.** If something can be shown or done more simply, do that. Don't add anything just because it's possible. Every element must answer two questions: *what is this showing me* and *what do I do with it*. An element that answers neither is removed.
+7. **Show, don't explain.** Use bars, colour, position and chips. Text is short labels, never sentences to read.
+8. **Enough space.** The text and the letter rows get the most space. The keyboard sits low. At 100 % zoom on a laptop screen nothing looks cramped or tiny.
+9. **Comfortable dark theme.** Dark stays dark: no bright white surfaces in the dark theme.
+10. **Check the whole and the detail.** Review every change two ways:
+    - across all screens (does it fit with the rest?);
     - up close (edges, alignment, a 14 px label).
-11. **Cheap on every key.** Nothing on the typing screen recalculates or animates per frame. A key press moves at most a transform.
+11. **Cheap per keystroke.** Nothing on the typing screen recalculates or animates every frame. A key press changes at most a `transform`.
 
 ## Motion
 
-- **Motion means something:** something arrives, leaves, or the one key a screen waits for. Nothing blinks for decoration.
-- **Only `transform` and `opacity` move**, never what lays the page out again. A view transition (the theme, the language) is drawn by the browser from pictures of the page, which counts as the same.
-- **Never per key.** While a round is typed nothing starts a motion on a key press: the caret, the hand and the lit key jump to their place. The flash over a typed letter is a box that is moved and faded, not a transition. A transition started per key costs a style recalculation per key.
-- **Fast switching never waits.** A screen, a card or a value comes in; the one it replaces goes at once. A motion asked again starts over instead of queuing.
-- **One easing:** `cubic-bezier(0.2, 0.7, 0.2, 1)`, quick out, soft landing. No bounce, no overshoot.
-- **How long:**
+- **Animate only for a reason:** something appears, something leaves, or the one key a screen is waiting for. No decorative blinking.
+- **Animate only `transform` and `opacity`**, never properties that trigger layout. View transitions (theme, language) are rendered by the browser from page snapshots, so they count as the same.
+- **No animation per keystroke.** During a round, a key press never starts an animation: the caret, the hand and the highlighted key jump straight to their position. The flash over a typed letter is a box that is moved and faded, not a CSS transition: a transition started on every key costs a style recalculation on every key.
+- **Fast switching never waits.** When a screen, card or value comes in, the one it replaces leaves immediately. A repeated animation restarts instead of queuing.
+- **One easing curve:** `cubic-bezier(0.2, 0.7, 0.2, 1)`: fast start, soft landing. No bounce, no overshoot.
+- **Durations:**
 
-  | what changes | how long |
+  | change | duration |
   |---|---|
-  | hover, press, a chosen option's tint | 150 ms |
-  | a value in place (a picker's choice), a toast | 160–180 ms |
-  | a screen, a card, a dialog, a Basics step, a mode tab | 200 ms |
-  | the keyboard shown or hidden, with the text gliding | 240 ms |
-  | a ring filling | 300–400 ms |
-  | the page around the text fading for focus / coming back | 600 ms / 200 ms |
-  | the page rising in, the theme's circle | 420–480 ms |
-  | the first visit's logo | about 3 s, any key ends it |
+  | hover, press, selected option's tint | 150 ms |
+  | value changing in place (picker choice), toast | 160–180 ms |
+  | screen, card, dialog, Basics step, mode tab | 200 ms |
+  | keyboard shown or hidden, with the text sliding | 240 ms |
+  | progress ring filling | 300–400 ms |
+  | page around the text fading out for focus / back in | 600 ms / 200 ms |
+  | page entrance, theme switch circle | 420–480 ms |
+  | first-visit logo intro | about 3 s, any key skips it |
 
-- **What it looks like:** a screen or card rises 6 px and fades in; a dialog or a new letter's tile grows from 94 %; a value slides 5 px up; a toast drops 8 px; a leaving keyboard sinks 16 px and fades.
-- **Reduced motion:** with it set in the system nothing moves; every change is simply made.
+- **Animation shapes:** a screen or card moves up 6 px and fades in; a dialog or a new letter's tile scales up from 94 %; a value slides up 5 px; a toast drops 8 px; the keyboard moves down 16 px and fades out when hidden.
+- **Reduced motion:** when the system setting is on, nothing animates; every change is applied instantly.
 
-## Words
+## UI text
 
-- The maintainer writes every text the user sees. New interface gets placeholder texts.
-- Every text lives in `web/src/core/texts/`, one flat table per language (English is the whole one; a missing text falls back to it). Forms for numbers are written `one | other` (English) or `one | few | many` (Polish, Russian).
-- The interface comes in English, Polish and Russian.
+- The maintainer writes all user-facing text. New interface gets placeholder text.
+- All UI strings are in `web/src/core/texts/`, one flat table per language. English is complete; a missing string falls back to it. Plural forms are written `one | other` (English) or `one | few | many` (Polish, Russian).
+- The interface is available in English, Polish and Russian.
 
-## Learning the page
+## Onboarding
 
-- A first-time visitor is shown around: the logo intro, then a short guide that points at each part.
-- Anything hidden is announced: a picker says it scrolls, a clickable step looks clickable.
+- First-time visitors get a tour: the logo intro, then a short guide that points at each part of the page.
+- Every hidden interaction is signposted: a picker shows that it scrolls, a clickable step looks clickable.

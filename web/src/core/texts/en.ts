@@ -165,6 +165,7 @@ export const en = {
   "settings.first": "First visit",
   "settings.replayIntro": "Replay intro",
   "settings.replayGuide": "Replay guide",
+  "settings.over": "Start over",
   "settings.restartLearn": "Restart Learn",
   "settings.reset": "Reset everything",
   "settings.confirmLearn": "Clears your unlocked letters and Learn history — this can't be undone.",

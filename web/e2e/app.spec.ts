@@ -307,6 +307,7 @@ test("settings: export, and restarting Learn, which Learn's stats count", async 
   await page.keyboard.press("Escape");
   const dialog = page.getByRole("dialog", { name: "Settings" });
   await expect(dialog).toBeVisible();
+  await expect(dialog).toBeFocused(); // not its first button, whose ring reads as chosen
   const [download] = await Promise.all([
     page.waitForEvent("download"),
     dialog.getByRole("button", { name: "Export" }).click(),

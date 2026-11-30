@@ -167,6 +167,7 @@ export const ru: Table = {
   "settings.first": "Первый визит",
   "settings.replayIntro": "Повторить заставку",
   "settings.replayGuide": "Показать гайд",
+  "settings.over": "Начать заново",
   "settings.restartLearn": "Сбросить Обучение",
   "settings.reset": "Сбросить всё",
   "settings.confirmLearn": "Сотрёт открытые буквы и раунды Обучения — отменить это нельзя.",

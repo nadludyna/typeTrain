@@ -167,6 +167,7 @@ export const pl: Table = {
   "settings.first": "Pierwsza wizyta",
   "settings.replayIntro": "Odtwórz wstęp",
   "settings.replayGuide": "Pokaż przewodnik",
+  "settings.over": "Od nowa",
   "settings.restartLearn": "Zresetuj Naukę",
   "settings.reset": "Wyczyść wszystko",
   "settings.confirmLearn": "Usunie odblokowane litery i rundy z Nauki — tego nie da się cofnąć.",

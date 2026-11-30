@@ -242,6 +242,7 @@ function build(lang: Lang) {
       first: s("settings.first"),
       replayIntro: s("settings.replayIntro"),
       replayGuide: s("settings.replayGuide"),
+      over: s("settings.over"),
     },
     welcome: {
       title: [0, 1, 2, 3, 4].map((i) => s(`welcome.title.${i}` as Key)),

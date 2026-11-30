@@ -35,7 +35,7 @@
       {#each result.changes as c (c.kind)}<Chip chip={changeChip(c)} big />{/each}
     </span>
   </div>
-  <div class="flex items-baseline gap-6 whitespace-nowrap">
+  <div class="flex items-baseline gap-6 whitespace-nowrap max-md:flex-wrap max-md:gap-y-2">
     {#if main}
       <span class="caption {MEASURE[main.kind].color}"
         >{MEASURE[main.kind].label()}{#if main.mark !== undefined}&ensp;·&ensp;{markLabel(main)}{/if}</span

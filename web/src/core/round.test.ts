@@ -53,8 +53,8 @@ describe("Round", () => {
     typeAll(r, "abxy ");
     expect(extras[2]).toEqual(["x", "y"]);
     expect(r.samples[2]?.errors).toBe(2);
-    r.backspace(false);
-    r.backspace(false);
+    r.backspace(false, 3000);
+    r.backspace(false, 3000);
     expect(extras[2]).toEqual(["x"]);
   });
 
@@ -69,9 +69,9 @@ describe("Round", () => {
     const { r, marks } = newRound();
     r.append([["ab", "cd", "ef"]]);
     typeAll(r, "xb cd ");
-    r.backspace(false); // into "cd"
-    r.backspace(true); // the whole of "cd"
-    r.backspace(false); // not further back
+    r.backspace(false, 3000); // into "cd"
+    r.backspace(true, 3100); // the whole of "cd"
+    r.backspace(false, 3200); // not further back
     expect(r.pos).toBe(3);
     expect(marks[3]).toBe(Mark.Untyped);
     expect(r.samples[0]?.errors).toBe(1);
@@ -83,7 +83,7 @@ describe("Round", () => {
     r.append([["abc"]]);
     r.type("a", 0);
     r.type("x", 100);
-    r.backspace(false);
+    r.backspace(false, 500);
     r.type("b", 900);
     expect(r.samples[1]).toEqual({ char: "b", errors: 1, ms: 100, typed: "x" });
     r.type("c", 1000);
@@ -94,8 +94,8 @@ describe("Round", () => {
     const { r } = newRound();
     r.append([["ab", "cd"]]);
     typeAll(r, "ab c");
-    r.backspace(false);
-    r.backspace(false);
+    r.backspace(false, 4000);
+    r.backspace(false, 4000);
     typeAll(r, " cd ", 5000);
     expect(r.mistyped(0)).toEqual([]);
   });
@@ -124,6 +124,20 @@ describe("Round", () => {
     expect(r.lastTime).toBe(61_000);
     expect(r.startTime).toBe(60_000);
     expect(r.wpm()).toBeCloseTo(3 / 5 / (1 / 60));
+  });
+
+  it("takes a pause out when a Backspace ends it, and counts the Backspace as a key", () => {
+    const { r } = newRound();
+    r.append([["abcd"]]);
+    r.type("a", 0);
+    r.type("x", 1000);
+    r.pause(1000);
+    r.backspace(false, 61_000);
+    expect(r.paused).toBe(false);
+    expect(r.startTime).toBe(60_000);
+    expect(r.lastKey).toBe(61_000);
+    r.type("b", 61_500);
+    expect(r.wpm()).toBeCloseTo(2 / 5 / (1.5 / 60));
   });
 
   it("gives each word its speed", () => {

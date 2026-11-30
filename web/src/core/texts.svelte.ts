@@ -226,7 +226,7 @@ function build(lang: Lang) {
       again: s("welcome.again"),
     },
     warn: { caps: s("warn.caps"), layout: s("warn.layout") },
-    pause: s("pause"),
+    pause: { quiet: s("pause.quiet"), away: s("pause.away") },
     tired: s("tired"),
     levelUp: (n: number) => s("levelUp", { n }),
     levelDown: (n: number) => s("levelDown", { n }),

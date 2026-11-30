@@ -47,7 +47,8 @@ export class Round {
   endAt = -1;
 
   startTime: number | null = null;
-  lastTime: number | null = null;
+  lastTime: number | null = null; // the last letter or space: where the next press is timed from
+  lastKey: number | null = null; // the last key of any kind, Backspace too: how long the typist has been still
   presses = 0;
   rightPresses = 0;
   rightChars = 0;
@@ -147,15 +148,16 @@ export class Round {
         out.roundDone = true;
       }
     }
-    this.lastTime = now;
+    this.lastTime = this.lastKey = now;
     this.untimed = false;
     return out;
   }
 
-  /** backspace takes back one letter, or with whole the word so far. */
-  backspace(whole: boolean) {
+  /** backspace takes back one letter, or with whole the word so far, at now (ms). */
+  backspace(whole: boolean, now: number) {
     if (this.startTime === null) return;
-    if (this.pausedAt !== null) this.resume(this.pausedAt);
+    if (this.pausedAt !== null) this.resume(now);
+    this.lastKey = now;
     if (this.pos === this.wordStart(this.pos)) {
       const space = this.pos - 1;
       if (space < 0 || this.backWord >= 0) return;

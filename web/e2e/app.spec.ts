@@ -202,6 +202,23 @@ test("Freetype: a time round ends when its time is up", async ({ page }) => {
   await expect(result).toBeVisible();
 });
 
+test("a quiet pause: the clock stops soon after the last key, and any key goes on", async ({ page }) => {
+  test.slow(); // it waits for the pause and for its second line
+  await page.goto("/");
+  await page.getByRole("button", { name: "Freetype" }).click();
+  await spinTo(page, "Length", "30 s");
+  for (let i = 0; i < 3; i++) await page.keyboard.press((await untyped(page))[0] ?? "a");
+  const quiet = page.getByText("paused", { exact: true });
+  await expect(quiet).toBeVisible({ timeout: 3000 });
+  const left = await counter(page);
+  await page.waitForTimeout(3000);
+  expect(await counter(page)).toBe(left);
+  await expect(page.getByText("nothing's lost · any key", { exact: true })).toBeVisible({ timeout: 8000 });
+  expect(await counter(page)).toBe(left);
+  await page.keyboard.press((await untyped(page))[0] ?? "a");
+  await expect(page.getByText(/^paused$|^nothing's lost/)).toHaveCount(0);
+});
+
 test("the footer shows and hides the keyboard, and the wheel steps a picker", async ({ page }) => {
   await toLearn(page);
   const keyboard = page.getByRole("button", { name: /Keyboard/ });

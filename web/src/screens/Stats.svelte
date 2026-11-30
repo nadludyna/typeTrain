@@ -192,7 +192,7 @@
         </div>
         <div class="ml-auto flex flex-col items-center gap-2 max-md:ml-0 max-md:w-full">
           <button type="button" class="primary max-md:w-full" onclick={act}>{step.button}</button>
-          <span class="text-sm font-medium text-sub max-md:hidden">press <b class="font-mono text-ink">tab</b></span>
+          <kbd class="kbd max-md:hidden">tab</kbd>
         </div>
       </div>
       {#if mode === "learn" && learn}

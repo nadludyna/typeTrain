@@ -3,7 +3,7 @@
   // ~ opens that mode's stats, alt+k shows or hides its keyboard, Esc the
   // settings, alt+1 to alt+4 open the modes.
   import { onMount } from "svelte";
-  import { get, sendUnsaved } from "./core/api";
+  import { get, onNewGuest, sendUnsaved } from "./core/api";
   import type { Layout } from "./core/api-types";
   import { app, keep, type Mode, SCREENS } from "./core/state.svelte";
   import { keys } from "./core/route.svelte";
@@ -41,6 +41,13 @@
       toast(T.server);
     }
   }
+
+  // the guest cookie went (expired or cleared): the page is a new guest's now, so say so and show its data;
+  // the round in front of you goes on and is kept for the new guest
+  onNewGuest(() => {
+    toast(T.session.new);
+    refreshAll().catch(() => toast(T.server));
+  });
 
   onMount(() => {
     (async () => {

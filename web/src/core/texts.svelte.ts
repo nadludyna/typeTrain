@@ -247,6 +247,7 @@ function build(lang: Lang) {
     cleanOver: (n: number) => s("cleanOver", { n }, n),
     save: { failed: s("save.failed"), again: s("save.again"), done: s("save.done") },
     server: s("server"),
+    session: { new: s("session.new") },
     fingers: {
       lp: s("fingers.lp"),
       lr: s("fingers.lr"),

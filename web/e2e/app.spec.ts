@@ -382,6 +382,32 @@ test("settings: an import over rounds you have asks before it replaces them", as
   await expect.poll(rounds).toBe(0);
 });
 
+test("a session that ends mid-round: the round is kept for a new guest, and the page says so", async ({
+  page,
+  context,
+}) => {
+  test.slow(); // a whole round at a human pace, beside the other tests
+  await page.goto("/");
+  const demo = execFileSync("go", ["-C", "..", "run", "./tools/demo"], { encoding: "utf8" });
+  expect((await page.request.post("/api/import", { data: demo })).ok()).toBe(true);
+  await page.evaluate(() => localStorage.setItem("tt.checkedIn", "true"));
+  await page.reload();
+  await page.getByRole("button", { name: "Reinforce" }).click();
+  await expect(page.getByRole("region", { name: "Text to type" })).toHaveAttribute("aria-busy", "false");
+  await page.keyboard.press((await untyped(page))[0] ?? "a");
+  await context.clearCookies(); // the guest cookie expires, or is cleared, mid-round
+  // the next call to the server finds no cookie: the page says so at once, and the round goes on
+  const said = page.getByText("A new session started", { exact: false });
+  for (let i = 0; i < 300 && !(await said.count()); i++) await page.keyboard.press((await untyped(page))[0] ?? "a");
+  await expect(said).toBeVisible();
+  await typeRound(page);
+  await expect(page.getByRole("region", { name: "Result" })).toBeVisible();
+  // the whole page is the new guest's: Learn has no rounds, not the old guest's
+  await page.keyboard.press("Alt+2");
+  await page.keyboard.press("Backquote");
+  await expect(page.getByText("Finish one round and your stats appear here.")).toBeVisible();
+});
+
 test("alt+1 to alt+4 open the modes from anywhere, the typing screen too, with no mouse", async ({ page }) => {
   await toLearn(page);
   const open = (name: string) =>

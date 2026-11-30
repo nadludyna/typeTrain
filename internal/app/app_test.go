@@ -334,6 +334,27 @@ func TestGuestsApart(t *testing.T) {
 	}
 }
 
+// A request without the cookie (it expired, or was cleared mid-round) is a new
+// guest; the answer says so, so the page can tell the typist and reload.
+func TestNewGuestSaid(t *testing.T) {
+	h := newApp(t)
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, httptest.NewRequest("GET", "/api/learn/stats", nil))
+	if got := rec.Header().Get("X-New-Guest"); got != "1" {
+		t.Fatalf("an answer to a request without the cookie: X-New-Guest %q, want 1", got)
+	}
+	if code, _ := call(t, h, "GET", "/api/learn/stats", ""); code != 200 {
+		t.Fatal(code)
+	}
+	rec = httptest.NewRecorder()
+	req := httptest.NewRequest("GET", "/api/learn/stats", nil)
+	req.AddCookie(&http.Cookie{Name: "tt_guest", Value: "guest-1"})
+	h.ServeHTTP(rec, req)
+	if got := rec.Header().Get("X-New-Guest"); got != "" {
+		t.Fatalf("a known guest: X-New-Guest %q, want none", got)
+	}
+}
+
 func TestPageNotBuilt(t *testing.T) {
 	rec := httptest.NewRecorder()
 	page(fstest.MapFS{}).ServeHTTP(rec, httptest.NewRequest("GET", "/", nil))

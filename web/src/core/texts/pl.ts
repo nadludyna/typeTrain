@@ -37,6 +37,7 @@ export const pl: Table = {
   "save.again": "Zapisz ponownie",
   "save.done": "Zapisano",
   server: "Serwer nie odpowiada — spróbuj za chwilę.",
+  "session.new": "Zaczęła się nowa sesja: wcześniejszych rund tu nie ma. Zaimportuj kopię, aby je przywrócić.",
   "keyboard.hands": "Ręka",
   "letter.next": "Następna w kolejce",
   "letter.later": "jeszcze zamknięta",

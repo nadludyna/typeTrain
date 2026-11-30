@@ -473,6 +473,10 @@ func TestSecurityHeaders(t *testing.T) {
 		if got.Get("X-Content-Type-Options") != "nosniff" || got.Get("Referrer-Policy") != "no-referrer" || got.Get("X-Frame-Options") != "DENY" {
 			t.Errorf("%s: headers %v", path, got)
 		}
+		if got.Get("Cross-Origin-Opener-Policy") != "same-origin" || got.Get("Cross-Origin-Resource-Policy") != "same-origin" ||
+			got.Get("Cross-Origin-Embedder-Policy") != "require-corp" || !strings.Contains(got.Get("Permissions-Policy"), "camera=()") {
+			t.Errorf("%s: cross-origin and permissions headers %v", path, got)
+		}
 	}
 }
 

@@ -104,6 +104,26 @@ test("a Learn round is typed and saved, its result stands where the text was, an
   await expect(result).toBeHidden();
 });
 
+test("a round whose save the connection drops is saved when the browser is online again", async ({ page, context }) => {
+  test.slow(); // a whole round at a human pace, beside the other tests
+  await toLearn(page);
+  // online up to the last two words, then the connection drops for the end of the round
+  for (let pass = 0; pass < 40 && !(await counter(page)).startsWith("28 /"); pass++) {
+    for (const c of await untyped(page)) {
+      await page.keyboard.press(c === " " ? "Space" : c, { delay: 0 });
+      await page.waitForTimeout(DELAY);
+      if ((await counter(page)).startsWith("28 /")) break;
+    }
+  }
+  await context.setOffline(true);
+  await typeRound(page);
+  await expect(page.getByText("Offline — couldn't save this round.")).toBeVisible();
+  await context.setOffline(false);
+  await expect(page.getByText("Saved", { exact: true })).toBeVisible();
+  const stats = await page.request.get("/api/learn/stats").then((r) => r.json());
+  expect(stats.history.count).toBe(1);
+});
+
 test("Reinforce: the result stands where the text was, and the next round's first letter goes on", async ({ page }) => {
   test.slow(); // a whole round at a human pace, beside the other tests
   await page.goto("/");

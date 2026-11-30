@@ -81,7 +81,7 @@ export const en = {
   "goal.up": "Raise goal",
   "goal.wpm": "{n} wpm",
   standing: "{up} of {of} rounds to next level",
-  toNext: "{left} round to {words} | {left} rounds to {words}",
+  toNext: "{left} round at your goal → {words} words | {left} rounds at your goal → {words} words",
   cleanOver: "Third strike — {n} clean words.",
   list: "Word list",
   "lenKind.label": "Length",

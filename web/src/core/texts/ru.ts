@@ -82,7 +82,8 @@ export const ru: Table = {
   "goal.up": "Поднять цель",
   "goal.wpm": "{n} сл/мин",
   standing: "{up} из {of} раундов до следующего уровня",
-  toNext: "{left} раунд до {words} | {left} раунда до {words} | {left} раундов до {words}",
+  toNext:
+    "{left} раунд на цели → {words} слов | {left} раунда на цели → {words} слов | {left} раундов на цели → {words} слов",
   cleanOver: "Третья ошибка — {n} слов без промаха.",
   list: "Набор слов",
   "lenKind.label": "Длина",

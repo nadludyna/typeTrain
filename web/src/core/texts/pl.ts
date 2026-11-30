@@ -82,7 +82,8 @@ export const pl: Table = {
   "goal.up": "Podnieś cel",
   "goal.wpm": "{n} sł./min",
   standing: "{up} z {of} rund do kolejnego poziomu",
-  toNext: "{left} runda do {words} | {left} rundy do {words} | {left} rund do {words}",
+  toNext:
+    "{left} runda na celu → {words} słów | {left} rundy na celu → {words} słów | {left} rund na celu → {words} słów",
   cleanOver: "Trzeci błąd — {n} czystych słów.",
   list: "Zestaw słów",
   "lenKind.label": "Długość",

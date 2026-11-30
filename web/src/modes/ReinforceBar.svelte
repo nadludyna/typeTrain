@@ -38,6 +38,7 @@
         class="flex items-center gap-2 text-[13px] font-medium whitespace-nowrap text-sub"
         role="img"
         aria-label={T.standing(s.standing.passes, s.standing.passesUp)}
+        title={T.standing(s.standing.passes, s.standing.passesUp)}
       >
         <span class="flex gap-1">
           {#each Array(s.standing.passesUp) as _, i (i)}

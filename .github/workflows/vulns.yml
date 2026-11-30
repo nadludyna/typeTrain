@@ -1,0 +1,25 @@
+# Known holes in the Go code's dependencies and standard library, with
+# govulncheck: on every pull request and every Monday, so a hole found after
+# a merge shows up without a new pull request. It needs vuln.go.dev, so it is
+# not part of go run ./tools/check. Pinned like staticcheck: a new version is
+# a pull request of its own.
+name: Vulnerabilities
+
+on:
+  pull_request:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  govulncheck:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...

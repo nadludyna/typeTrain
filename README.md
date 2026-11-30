@@ -54,7 +54,7 @@ An adaptive touch-typing trainer that uses real words. It tracks which letters s
 
 ### // Run from source
 
-Needs [Go](https://go.dev/dl/) 1.25+ and [Node](https://nodejs.org/) 24+.
+Needs [Go](https://go.dev/dl/) 1.27.4+ and [Node](https://nodejs.org/) 24+.
 
 ```sh
 cd web && npm ci && npm run build && cd ..

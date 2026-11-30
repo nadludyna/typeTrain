@@ -91,7 +91,7 @@ func Default() Config {
 
 		ConsistencyMinSeconds: 5,
 		ConfusionMin:          3,
-		Laps:                  engine.LapParams{StepWPM: 10, MaxWPM: 200},
+		Laps:                  engine.LapParams{StepWPM: 10, MaxWPM: 200, Rounds: 3},
 		Masteries:             []int{85, 90, 95},
 		Checkin:               Checkin{SomeLetters: 10},
 		ConfusionShown:        6,

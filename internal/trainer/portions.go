@@ -61,7 +61,7 @@ func (t *Trainer) LetterPortions(user string, req PortionRequest, reinforce bool
 	}
 	t.Write.Lock()
 	defer t.Write.Unlock()
-	now, err := t.Learn(user, nil, reinforce)
+	now, err := t.Learn(user, nil, 0, reinforce)
 	if err != nil {
 		return Portions{}, err
 	}

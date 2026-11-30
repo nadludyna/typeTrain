@@ -42,3 +42,26 @@ func TestLaps(t *testing.T) {
 		t.Error("the next lap is done at once")
 	}
 }
+
+func TestRoundsReach(t *testing.T) {
+	lp := LapParams{Rounds: 3}
+	cases := []struct {
+		name string
+		wpms []float64
+		want bool
+	}{
+		{"the last three reach it", []float64{40, 36, 50}, true},
+		{"older rounds do not count", []float64{40, 36, 50, 10}, true},
+		{"one of the last three is slower", []float64{40, 35, 50}, false},
+		{"too few rounds at the step", []float64{40, 40}, false},
+		{"no rounds", nil, false},
+	}
+	for _, c := range cases {
+		if got := RoundsReach(c.wpms, 36, lp); got != c.want {
+			t.Errorf("%s: %v", c.name, got)
+		}
+	}
+	if !RoundsReach(nil, 36, LapParams{}) {
+		t.Error("with no rounds asked for, mastered letters are enough")
+	}
+}

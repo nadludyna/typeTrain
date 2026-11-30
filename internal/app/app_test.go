@@ -193,6 +193,31 @@ func TestReinforce(t *testing.T) {
 	}
 }
 
+func TestReinforceGoalWaitsForTheRounds(t *testing.T) {
+	h := newApp(t)
+	mastered := presses("abcdefghijklmnopqrstuvwxyz", 40)
+	round := func(wpm int) float64 {
+		t.Helper()
+		code, out := call(t, h, "POST", "/api/reinforce/results", result(mastered, fmt.Sprintf(`,"level":1,"wpm":%d,"accuracy":100`, wpm)))
+		if code != 200 {
+			t.Fatalf("round: %d %v", code, out)
+		}
+		return out["newGoal"].(float64)
+	}
+	if got := round(20); got != 0 {
+		t.Fatalf("every letter is mastered, but a 20 wpm round must not step the goal up to %v", got)
+	}
+	// The next goal is 40 wpm; a round passes on to it at 90 % of it, 36 wpm.
+	for i := range 2 {
+		if got := round(36); got != 0 {
+			t.Fatalf("round %d at 36 wpm: the 20 wpm round is still among the last three, yet the goal stepped to %v", i+1, got)
+		}
+	}
+	if got := round(36); got != 40 {
+		t.Fatalf("three rounds at 90 %% of the next goal step it up to 40 wpm, got %v", got)
+	}
+}
+
 func TestFreetypeRhythm(t *testing.T) {
 	h := newApp(t)
 	stats := func(list int) map[string]any {

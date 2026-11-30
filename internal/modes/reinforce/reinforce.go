@@ -77,7 +77,7 @@ func (m mode) results(w http.ResponseWriter, r *http.Request, user string) {
 	if again {
 		learnt = nil
 	}
-	done, err := m.t.Learn(user, learnt, true)
+	done, err := m.t.Learn(user, learnt, res.WPM, true)
 	if err != nil {
 		trainer.Fail(w, err)
 		return

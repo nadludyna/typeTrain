@@ -76,8 +76,10 @@
      screen lives in the same frame, one column of fixed size with fixed places
      (the mode's line, the text, the keyboard), so nothing moves between
      screens; a window too small for the frame scales it down whole, the same
-     for every screen (ui/fit.ts). -->
-<div class="flex h-dvh flex-col overflow-hidden">
+     for every screen (ui/fit.ts). Under 768 px the frame takes the height of
+     what it holds instead, so the page scrolls when the window is short: a
+     phone on its side, a laptop zoomed to 200 %. -->
+<div class="flex h-dvh flex-col overflow-hidden max-md:h-auto max-md:min-h-dvh max-md:overflow-visible">
   <Backdrop />
   <div class="calm {app.calm ? 'away' : ''}"><Header /></div>
 

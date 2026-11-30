@@ -29,8 +29,8 @@
   const icon = "grid size-10 place-items-center rounded-[10px] text-dim hover:text-ink";
 </script>
 
-<!-- the modes drop to a line of their own only on a narrow phone; a short screen keeps one slim line -->
-<header class="grid grid-cols-[1fr_auto] items-center gap-6 px-8 py-3 [@media(max-height:960px)]:py-2.5 [@media(max-height:800px)]:py-1.5 max-md:gap-3 max-md:px-4 max-[560px]:grid-cols-[auto_1fr]">
+<!-- under 768 px the modes drop to a line of their own (their names do not fit beside the logo in every language), and on a narrow phone show only their icons; a short screen keeps one slim line -->
+<header class="grid grid-cols-[1fr_auto] items-center gap-6 px-8 py-3 [@media(max-height:960px)]:py-2.5 [@media(max-height:800px)]:py-1.5 max-md:grid-cols-[auto_1fr] max-md:gap-3 max-md:px-4">
   <!-- pointing at the logo types the site's idea after the name: a small reward for the curious -->
   <a
     href="/"
@@ -46,14 +46,14 @@
     <Logo idea={reveal.shown} />
   </a>
 
-  <div class="flex items-center gap-4 justify-self-end max-[560px]:contents">
-  <nav aria-label="Modes" class="relative flex items-center gap-1 max-[560px]:order-last max-[560px]:col-span-full" use:underline={`${app.screen} ${app.lang}`}>
+  <div class="flex items-center gap-4 justify-self-end max-md:contents">
+  <nav aria-label="Modes" class="relative flex items-center gap-1 max-md:order-last max-md:col-span-full" use:underline={`${app.screen} ${app.lang}`}>
     {#each TABS as t (t.id)}
       {@const on = app.screen === t.id}
       {@const color = app.theme === "light" ? t.light : t.color}
       <button
         type="button"
-        class="flex h-10 items-center gap-2 rounded-[10px] px-3 text-[15px] font-semibold whitespace-nowrap transition-colors duration-150 max-[560px]:flex-auto max-[560px]:justify-center {on
+        class="flex h-10 items-center gap-2 rounded-[10px] px-3 text-[15px] font-semibold whitespace-nowrap transition-colors duration-150 max-md:flex-auto max-md:justify-center {on
           ? 'text-ink'
           : 'text-dim hover:text-ink'}"
         aria-current={on ? "page" : undefined}

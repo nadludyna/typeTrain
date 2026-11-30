@@ -14,6 +14,7 @@ const SIZES = [
   { width: 1280, height: 720 },
   { width: 1920, height: 1080 },
   { width: 390, height: 844 },
+  { width: 683, height: 384 }, // a laptop at 200 % zoom
 ];
 const THEMES = ["dark", "light"];
 const LANGS = { en, pl, ru };

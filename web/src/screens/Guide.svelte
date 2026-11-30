@@ -86,10 +86,12 @@
     style:left="{cardAt.left}px"
     style:top="{cardAt.top}px"
   >
-    <div class="flex items-center justify-between">
+    <!-- it reads as a guide, and where in it you are: its name and step, a bar a step -->
+    <div class="flex flex-col gap-2">
+      <span class="caption text-accent-text">{T.guide.step(at + 1, parts.length)}</span>
       <h2 class="text-lg font-bold">{step.title}</h2>
-      <span class="flex gap-1.5" aria-label="{at + 1} / {parts.length}" role="img">
-        {#each parts as _, i (i)}<span class="size-2 rounded-full {i === at ? 'bg-accent' : i < at ? 'bg-sub' : 'bg-track'}"></span>{/each}
+      <span class="flex gap-1" aria-hidden="true">
+        {#each parts as _, i (i)}<span class="h-1 flex-1 rounded-full transition-colors duration-200 {i <= at ? 'bg-accent' : 'bg-track'}"></span>{/each}
       </span>
     </div>
     <p class="text-[15px] leading-snug text-sub">{step.text}</p>
@@ -103,8 +105,9 @@
             ><kbd class="kbd">←</kbd>{T.guide.back}</button
           >
         {/if}
-        <button type="button" class="ghost font-semibold text-ink hover:text-accent-text" onclick={() => go(1)}
-          >{at + 1 < parts.length ? T.guide.next : T.guide.done}<kbd class="kbd">enter</kbd></button
+        <!-- the way on is the one filled button -->
+        <button type="button" class="rounded-lg bg-accent px-3 py-1.5 font-semibold text-on-accent" onclick={() => go(1)}
+          >{at + 1 < parts.length ? T.guide.next : T.guide.done} →</button
         >
       </span>
     </div>

@@ -101,7 +101,10 @@ jobs:
         run: |
           status=0
           for mode in learn freetype; do
-            node e2e/perf.ts --mode "$mode" --goal 15 2>&1 | tee -a speed.txt || status=1
+            node e2e/perf.ts --mode "$mode" --goal 15 2>&1 | tee "$mode.txt" || status=1
+            # the three numbers on the pull request too, as a note
+            echo "::notice title=speed, $mode::$(grep -E 'recalc|caret|slow frames' "$mode.txt" | tr -s ' ' | paste -sd ';')"
+            cat "$mode.txt" >> speed.txt
           done
           { echo '```'; cat speed.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           exit $status

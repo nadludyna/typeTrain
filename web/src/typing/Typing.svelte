@@ -226,6 +226,8 @@
         return;
       }
       const a = await source.finish(round, why);
+      // saved, the round is in today's history: its running time stops counting, else a card shown before the next round (Freetype's result) counts it twice
+      app.roundSeconds = 0;
       if (a.show === "strip") {
         shown = a.result;
         following = a.next;

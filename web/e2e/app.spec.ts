@@ -228,6 +228,20 @@ test("Freetype: a 10-word round ends on its result, and Enter goes on", async ({
   await expect.poll(() => counter(page)).toBe("0 / 10");
 });
 
+test("Freetype: today's clock counts a finished round once, while its result shows", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Freetype" }).click();
+  await spinTo(page, "Length", "10 words");
+  await expect.poll(() => counter(page)).toBe("0 / 10");
+  await typeRound(page);
+  await expect(page.getByRole("region", { name: "Result" })).toBeVisible();
+  const clock = page.locator("footer").getByText(/^\d+:\d\d$/);
+  await page.waitForTimeout(1500); // a clock still running would move on
+  const shown = await clock.textContent();
+  await page.reload(); // the clock from the saved rounds alone
+  await expect(clock).toHaveText(shown ?? "");
+});
+
 test("Freetype: a time round ends when its time is up", async ({ page }) => {
   test.slow(); // a whole round at a human pace, beside the other tests
   await page.goto("/");

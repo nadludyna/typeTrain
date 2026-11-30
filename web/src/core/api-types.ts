@@ -47,6 +47,7 @@ export interface FreetypeResult {
 
 export interface FreetypeStats {
   lists: number[];
+  counts: number[];
   list: number;
   history: History;
   rhythm: Rhythm;

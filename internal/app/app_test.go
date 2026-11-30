@@ -405,3 +405,25 @@ func TestLearnCountsFinishesAndRestarts(t *testing.T) {
 		t.Fatalf("a reset deletes the counts too: %v %v", st["finished"], st["restarts"])
 	}
 }
+
+func TestFreetypeCountsRoundsPerList(t *testing.T) {
+	h := newApp(t)
+	for range 2 {
+		call(t, h, "POST", "/api/freetype/results", `{"wpm":60,"accuracy":99,"chars":3,"length":"time-30","list":1000,"keys":`+presses("the", 1)+`}`)
+	}
+	_, st := call(t, h, "GET", "/api/freetype/stats?list=200", "")
+	lists, _ := st["lists"].([]any)
+	counts, _ := st["counts"].([]any)
+	if len(counts) != len(lists) {
+		t.Fatalf("a count for every list offered: %v for %v", counts, lists)
+	}
+	for i, n := range lists {
+		want := 0.0
+		if n == 1000.0 {
+			want = 2
+		}
+		if counts[i] != want {
+			t.Errorf("list %v: %v rounds, want %v", n, counts[i], want)
+		}
+	}
+}

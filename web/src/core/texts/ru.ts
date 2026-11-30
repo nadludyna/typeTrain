@@ -124,6 +124,7 @@ export const ru: Table = {
   "goalDone.text": "На сегодня можно выдохнуть — или печатать дальше, пока идёт поток.",
   "goalDone.keep": "Продолжить",
   "stats.none": "Пробеги один раунд, и здесь появится статистика.",
+  "stats.noneOnList": "На {words} самых частых словах раундов пока нет. Твои раунды здесь:",
   "stats.next.learn": "Следующая буква",
   "stats.next.reinforce": "Следующий уровень",
   "stats.next.freetype": "Следующий шаг",

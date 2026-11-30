@@ -124,6 +124,7 @@ export const pl: Table = {
   "goalDone.text": "Możesz skończyć na dziś albo pisać dalej, póki czujesz rytm.",
   "goalDone.keep": "Pisz dalej",
   "stats.none": "Ukończ pierwszą rundę, a pojawią się tu twoje wyniki.",
+  "stats.noneOnList": "Brak rund na {words} najczęstszych słowach. Twoje rundy są tutaj:",
   "stats.next.learn": "Następna litera",
   "stats.next.reinforce": "Następny poziom",
   "stats.next.freetype": "Następny krok",

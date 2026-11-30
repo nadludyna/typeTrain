@@ -177,6 +177,7 @@ function build(lang: Lang) {
     },
     stats: {
       none: s("stats.none"),
+      noneOnList: (words: string) => s("stats.noneOnList", { words }),
       next: { learn: s("stats.next.learn"), reinforce: s("stats.next.reinforce"), freetype: s("stats.next.freetype") },
       letters: s("stats.letters"),
       finished: (n: number) => s("stats.finished", { n }, n),

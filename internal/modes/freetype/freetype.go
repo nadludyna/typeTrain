@@ -152,7 +152,8 @@ func (m mode) results(w http.ResponseWriter, r *http.Request, user string) {
 
 // Stats is Freetype's stats of one word list and what its bar shows.
 type Stats struct {
-	Lists     []int            `json:"lists"` // the word lists offered
+	Lists     []int            `json:"lists"`  // the word lists offered
+	Counts    []int            `json:"counts"` // the rounds typed on each of them
 	List      int              `json:"list"`
 	History   trainer.History  `json:"history"` // of this list
 	Rhythm    freetype.Rhythm  `json:"rhythm"`
@@ -189,9 +190,22 @@ func (m mode) stats(w http.ResponseWriter, r *http.Request, user string) {
 		trainer.Fail(w, err)
 		return
 	}
+	every, err := m.t.Store.Rounds(user, storage.FreetypePrefix, 0)
+	if err != nil {
+		trainer.Fail(w, err)
+		return
+	}
+	counts := make([]int, len(lists))
+	for _, r := range every {
+		if n, ok := storage.FreetypeList(r.Mode); ok {
+			if i := slices.Index(lists, n); i >= 0 {
+				counts[i]++
+			}
+		}
+	}
 	rhythm := m.t.Rhythm(rounds)
 	trainer.JSON(w, Stats{
-		Lists: lists, List: list, History: trainer.HistoryOf(ofList, r.URL.Query().Get("length")),
+		Lists: lists, Counts: counts, List: list, History: trainer.HistoryOf(ofList, r.URL.Query().Get("length")),
 		Rhythm: rhythm, WeakSpots: len(rhythm.Pairs), Standing: m.standing(rounds, lists), Pass: m.t.Cfg.Levels.ConsPass,
 		Owned: m.t.OwnedPerList(v, lists), Tired: m.t.Tired(rounds),
 	})

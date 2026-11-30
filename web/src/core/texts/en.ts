@@ -123,6 +123,7 @@ export const en = {
   "goalDone.text": "Wrap up here, or keep going while you're in flow.",
   "goalDone.keep": "Keep going",
   "stats.none": "Finish one round and your stats appear here.",
+  "stats.noneOnList": "No rounds with the {words} most common words yet. Your rounds are here:",
   "stats.next.learn": "Next letter",
   "stats.next.reinforce": "Next level",
   "stats.next.freetype": "Next step",

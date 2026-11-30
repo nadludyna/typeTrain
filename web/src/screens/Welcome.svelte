@@ -56,6 +56,7 @@
 
   keys(onKey);
   function onKey(e: KeyboardEvent) {
+    if (e.altKey || e.ctrlKey || e.metaKey) return; // a shortcut, never a key of the lesson
     if (e.key === "Enter" || e.key === "ArrowRight") {
       e.preventDefault();
       if (!finished) go(stage + 1);

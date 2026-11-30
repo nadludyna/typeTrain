@@ -23,6 +23,7 @@ export const en = {
   "footer.rounds": "round | rounds",
   "footer.newRound": "New round",
   "footer.keyboard": "Keyboard",
+  "footer.modes": "Modes",
   "footer.github": "Open source code on GitHub",
   "picker.hint": "scroll or use arrow keys",
   "live.wpm": "wpm",

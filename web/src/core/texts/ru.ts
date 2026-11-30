@@ -23,6 +23,7 @@ export const ru: Table = {
   "footer.rounds": "раунд | раунда | раундов",
   "footer.newRound": "Новый раунд",
   "footer.keyboard": "Клавиатура",
+  "footer.modes": "Режимы",
   "footer.github": "Исходный код на GitHub",
   "picker.hint": "крути колесо или жми стрелки",
   "live.wpm": "сл/мин",

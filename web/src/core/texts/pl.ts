@@ -23,6 +23,7 @@ export const pl: Table = {
   "footer.rounds": "runda | rundy | rund",
   "footer.newRound": "Nowa runda",
   "footer.keyboard": "Klawiatura",
+  "footer.modes": "Tryby",
   "footer.github": "Kod źródłowy na GitHubie",
   "picker.hint": "przewiń lub użyj strzałek",
   "live.wpm": "sł./min",

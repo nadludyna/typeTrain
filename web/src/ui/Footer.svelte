@@ -2,7 +2,7 @@
   // The footer: how much you typed today against your daily goal (the ring
   // fills as you type) and the keys of the page as buttons, all of one look.
   // In a narrow window only the first key stays.
-  import { app, keep, type Mode } from "../core/state.svelte";
+  import { app, keep, type Mode, SCREENS } from "../core/state.svelte";
   import { clock, saved } from "../core/today";
   import Picker from "./Picker.svelte";
   import { T } from "../core/texts.svelte";
@@ -38,14 +38,23 @@
       key: { key: "Escape", code: "Escape" },
       act: () => (app.settingsOpen = true),
     };
+    // the next mode, round from the last to the first: what the chip does when clicked
+    const next = (SCREENS.indexOf(app.screen) + 1) % SCREENS.length + 1;
+    const modes: Hint = {
+      chip: "alt+1–4",
+      label: T.footer.modes,
+      shortcut: `Alt+${next}`,
+      key: { key: String(next), code: `Digit${next}`, altKey: true },
+    };
     return mode
       ? [
           { chip: "tab", label: T.footer.newRound, shortcut: "Tab", key: { key: "Tab", code: "Tab" } },
           settings,
           { chip: "~", label: T.nav.stats, shortcut: "`", key: { key: "`", code: "Backquote" } },
           { chip: "alt+k", label: T.footer.keyboard, shortcut: "Alt+K", key: { key: "k", code: "KeyK", altKey: true } },
+          modes,
         ]
-      : [settings];
+      : [settings, modes];
   });
   const press = (key: KeyboardEventInit) => {
     window.dispatchEvent(new KeyboardEvent("keydown", { ...key, cancelable: true }));

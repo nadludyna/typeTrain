@@ -319,6 +319,26 @@ test("settings: export, and restarting Learn, which Learn's stats count", async 
   await expect(page.getByText("restarted once", { exact: true })).toBeVisible();
 });
 
+test("alt+1 to alt+4 open the modes from anywhere, the typing screen too, with no mouse", async ({ page }) => {
+  await toLearn(page);
+  const open = (name: string) =>
+    expect(page.getByRole("navigation", { name: "Modes" }).getByRole("button", { name, exact: true })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  await page.keyboard.press("j"); // the round has started
+  for (const [key, name] of [
+    ["Alt+3", "Reinforce"],
+    ["Alt+4", "Freetype"],
+    ["Alt+1", "Basics"],
+    ["Alt+2", "Learn"],
+  ]) {
+    await page.keyboard.press(key);
+    await open(name);
+  }
+  await expect(page.getByRole("button", { name: "Learn", exact: true })).toHaveAttribute("aria-keyshortcuts", "Alt+2");
+});
+
 test("the language button goes round the languages and the choice stays", async ({ page }) => {
   await page.goto("/");
   const lang = page.getByRole("button", { name: "Switch language" });

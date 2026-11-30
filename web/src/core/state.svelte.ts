@@ -10,6 +10,8 @@ export { keep };
 
 export type Mode = "learn" | "reinforce" | "freetype";
 export type Screen = "welcome" | Mode;
+/** SCREENS is the modes in the header's order: alt+1 opens the first. */
+export const SCREENS: Screen[] = ["welcome", "learn", "reinforce", "freetype"];
 export type Kind = "" | "weak" | "clean" | "sprint";
 type Theme = "dark" | "light";
 

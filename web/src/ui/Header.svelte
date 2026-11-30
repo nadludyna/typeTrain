@@ -4,7 +4,7 @@
   // with its colour as a chosen option is (ui/Segments.svelte), and the page's
   // own buttons: language and theme. Stats and settings are in the footer,
   // with their keys.
-  import { app, type Screen } from "../core/state.svelte";
+  import { app, SCREENS, type Screen } from "../core/state.svelte";
   import { LANGS, T } from "../core/texts.svelte";
   import Logo from "./Logo.svelte";
   import { Reveal } from "./reveal.svelte";
@@ -59,6 +59,7 @@
         style:background={on ? `color-mix(in srgb, ${color} 14%, transparent)` : undefined}
         style:box-shadow={on ? `inset 0 0 0 1px color-mix(in srgb, ${color} 34%, transparent)` : undefined}
         aria-current={on ? "page" : undefined}
+        aria-keyshortcuts="Alt+{SCREENS.indexOf(t.id) + 1}"
         aria-label={T.nav[t.id]}
         title={t.id === "welcome" ? undefined : T.what[t.id]}
         onclick={() => app.go(t.id)}

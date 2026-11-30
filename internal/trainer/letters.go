@@ -51,11 +51,12 @@ func (t *Trainer) ValidMastery(n int) bool { return slices.Contains(t.Cfg.Master
 
 func (t *Trainer) LastLap() int { return t.Cfg.Engine.LastLap(t.Cfg.Laps) }
 
-// Learn applies a round's presses to the typist's letters. A Reinforce round
-// trains every letter as a Learn round would, but only a Learn round opens
-// the next letter; the speed goal steps on every letter, open in Learn or
-// not. The caller holds Write.
-func (t *Trainer) Learn(user string, samples []engine.Sample, reinforce bool) (Learned, error) {
+// Learn applies a round's presses to the typist's letters; wpm is the
+// round's speed. A Reinforce round trains every letter as a Learn round
+// would, but only a Learn round opens the next letter. The speed goal steps
+// up when every letter, open in Learn or not, is mastered at it and the
+// rounds reach the next goal (reachesNext). The caller holds Write.
+func (t *Trainer) Learn(user string, samples []engine.Sample, wpm float64, reinforce bool) (Learned, error) {
 	p, err := t.Store.Progress(user)
 	if err != nil {
 		return Learned{}, err
@@ -85,11 +86,45 @@ func (t *Trainer) Learn(user string, samples []engine.Sample, reinforce bool) (L
 		open = all
 	}
 	if p.Lap < t.LastLap() && engine.LapDone(p.Letters, gen.Order(), open, params.ForStage(open, all)) {
-		p.Letters, p.Lap = engine.StartLap(p.Letters), p.Lap+1
-		out.NewGoal = t.Params(p.Lap).TargetWPM
+		reach, err := t.reachesNext(user, p.Lap, wpm, reinforce)
+		if err != nil {
+			return Learned{}, err
+		}
+		if reach {
+			p.Letters, p.Lap = engine.StartLap(p.Letters), p.Lap+1
+			out.NewGoal = t.Params(p.Lap).TargetWPM
+		}
 	}
 	out.Progress = p
 	return out, nil
+}
+
+// reachesNext is whether the typist's rounds let the goal step up from lap:
+// the last Laps.Rounds rounds of the mode at this step, wpm's round included,
+// each at least Levels.FailSpeed of the next goal. Mastered letters alone
+// are not enough: a letter is timed without the reading and the spaces, so
+// its level can master goals the rounds never reach, and rounds under
+// FailSpeed of the goal fail (levels.Judge).
+func (t *Trainer) reachesNext(user string, lap int, wpm float64, reinforce bool) (bool, error) {
+	mode := storage.ModeLearn
+	if reinforce {
+		mode = storage.ModeReinforce
+	}
+	wpms := []float64{wpm}
+	if n := t.Cfg.Laps.Rounds - 1; n > 0 {
+		rounds, err := t.Store.Rounds(user, mode, n)
+		if err != nil {
+			return false, err
+		}
+		for _, r := range rounds {
+			if r.Lap != lap {
+				break
+			}
+			wpms = append(wpms, r.WPM)
+		}
+	}
+	need := t.Cfg.Levels.FailSpeed * t.Params(lap+1).TargetWPM
+	return engine.RoundsReach(wpms, need, t.Cfg.Laps), nil
 }
 
 // Letter is one letter as the page shows it.

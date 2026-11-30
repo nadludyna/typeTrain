@@ -5,6 +5,7 @@ package engine
 type LapParams struct {
 	StepWPM float64
 	MaxWPM  float64
+	Rounds  int // the last rounds that must reach the next goal before it steps up
 }
 
 func (p Params) ForLap(n int, lp LapParams) Params {
@@ -38,4 +39,18 @@ func StartLap(stats map[string]KeyStat) map[string]KeyStat {
 		out[k] = v
 	}
 	return out
+}
+
+// RoundsReach is whether the speeds of the rounds typed at a step, the newest
+// first, let the goal step up: each of the last lp.Rounds at least need wpm.
+func RoundsReach(wpms []float64, need float64, lp LapParams) bool {
+	if len(wpms) < lp.Rounds {
+		return false
+	}
+	for _, w := range wpms[:lp.Rounds] {
+		if w < need {
+			return false
+		}
+	}
+	return true
 }

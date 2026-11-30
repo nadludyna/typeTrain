@@ -162,10 +162,15 @@ if (!opt.against) {
   const base = {
     name: opt.against,
     tree: join(dir, "base"),
-    bin: join(dir, `base${exe}`),
+    bin: join(dir, `base-server${exe}`), // not "base": that is the worktree's directory
     runs: { fast: [], slow: [] } as Runs,
   };
-  const here = { name: "this code", tree: repo, bin: join(dir, `here${exe}`), runs: { fast: [], slow: [] } as Runs };
+  const here = {
+    name: "this code",
+    tree: repo,
+    bin: join(dir, `here-server${exe}`),
+    runs: { fast: [], slow: [] } as Runs,
+  };
   try {
     execFileSync("git", ["worktree", "add", "--detach", base.tree, opt.against], { cwd: repo, stdio: "ignore" });
     for (const side of [base, here]) {
@@ -179,8 +184,16 @@ if (!opt.against) {
     for (let r = 0; r < opt.rounds; r++) {
       for (const side of r % 2 ? [here, base] : [base, here]) {
         const server: ChildProcess = spawn(side.bin, [], { cwd: side.tree, stdio: "ignore" });
+        // a server that cannot start fails the run here, so the worktree is still removed
+        let failed: Error | undefined;
+        server.on("error", (err) => {
+          failed = err;
+        });
         try {
-          await until(serving);
+          await until(async () => {
+            if (failed) throw failed;
+            return serving();
+          });
           const m = await measure();
           side.runs.fast.push(...m.fast);
           side.runs.slow.push(...m.slow);

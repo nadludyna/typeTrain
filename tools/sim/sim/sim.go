@@ -34,6 +34,9 @@ func Default() Params {
 		StumbleMs:      400,
 		CommonPairs:    30,
 		Window:         10,
+
+		WeakFingerErr: 0.10,
+		LevelRounds:   10,
 	}
 }
 
@@ -64,6 +67,9 @@ type Params struct {
 	StumbleMs      float64 // the extra time of a stumble pair at the start
 	CommonPairs    int
 	Window         int // rounds whose median consistency is told, at the start and at the end
+
+	WeakFingerErr float64 // added to the share of mistakes of every letter of the weak finger
+	LevelRounds   int     // Reinforce rounds after which the weak finger is measured: later it is at the floor
 }
 
 type Typist struct {

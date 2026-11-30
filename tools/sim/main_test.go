@@ -139,3 +139,45 @@ func TestFreetype_ControlPairsStaySlower(t *testing.T) {
 		t.Errorf("the pairs the trainer never saw (%.0f ms) are no slower than those it saw (%.0f ms)", hidden/typists, seen/typists)
 	}
 }
+
+func TestLevels_LettersAndPairsEachGiveSomething(t *testing.T) {
+	t.Parallel()
+	cfg, p := config.Default(), sim.Default()
+	p.MaxRounds = 1 // only Reinforce is checked here
+	vs := sim.Variants()
+	var app, noLetters, noPairs sim.Variant
+	for _, v := range vs {
+		switch v.Name {
+		case "the app":
+			app = v
+		case "without the letters":
+			noLetters = v
+		case "without the pairs":
+			noPairs = v
+		}
+	}
+	goal, goalOff, pairs, pairsOff := 0, 0, 0.0, 0.0
+	for seed := int64(1); seed <= typists; seed++ {
+		a, err := sim.RunLevels(cfg, p, seed, app)
+		if err != nil {
+			t.Fatal(err)
+		}
+		l, err := sim.RunLevels(cfg, p, seed, noLetters)
+		if err != nil {
+			t.Fatal(err)
+		}
+		pr, err := sim.RunLevels(cfg, p, seed, noPairs)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Logf("typist %d: first goal %d, without letters %d; pair delay %.0f, without pairs %.0f ms",
+			seed, a.FirstGoal, l.FirstGoal, a.Pairs, pr.Pairs)
+		goal, goalOff, pairs, pairsOff = goal+a.FirstGoal, goalOff+l.FirstGoal, pairs+a.Pairs, pairsOff+pr.Pairs
+	}
+	if 2*goalOff < 3*goal {
+		t.Errorf("without the letter level Reinforce reached the first goal in %d rounds in all, with it %d: not 1.5 times more", goalOff, goal)
+	}
+	if pairsOff <= pairs {
+		t.Errorf("without the pair level the pairs kept %.0f ms of delay, with it %.0f ms", pairsOff/typists, pairs/typists)
+	}
+}

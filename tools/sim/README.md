@@ -2,7 +2,7 @@
 
 `tools/sim` measures how fast the modes teach: simulated typists of known skill type rounds through the app's own handlers and settings, and the tables compare the app's words with random words.
 
-Run it again with one command from the repository root (about 2 minutes on 4 cores):
+Run it again with one command from the repository root (a few minutes on 4 cores):
 
 ```bash
 go run ./tools/sim
@@ -118,3 +118,27 @@ Mean extra time left on the stumble pairs of 20 beginners after 30 rounds.
 | random words | 179 ms | 187 ms |
 
 With the app the pairs it saw lose two thirds of their delay and those it never saw lose half, the same as with random words: the gain comes from targeting the stumble pairs.
+
+## The levels switched off one at a time
+
+The typist's profile has five levels (letter, pair, finger, word, time). The simulator measures three of them; the word level (owned words) and the time level (forgetting over days, the cold first round) need a typist who remembers words and an app clock that moves, and are not simulated.
+
+Each level is switched off with the app's own setting, everything else unchanged:
+
+- **letters**: `Engine.Temperature` set so high that every word weighs the same whatever the difficulty of its letters (Learn's focus letter, chosen by a fixed rule, stays);
+- **pairs**: `Engine.PairBoost` = 0 (slow pairs from the last rounds);
+- **finger**: `Engine.FingerBoost` = 0 (the weak finger of the profile).
+
+20 beginners who also stumble on 6 common pairs (+400 ms) and have a weak finger (+10 % mistakes on each of its letters) type Learn until every letter is open and, from a new start, Reinforce until the first speed goal. Medians of the rounds; after 10 Reinforce rounds (later the finger is at the typist's floor), how many weak fingers the stats named and their mean mistakes; after 30, the mean delay left on the pairs.
+
+| words | Learn: all letters | Reinforce: first goal | finger named | finger mistakes | pair delay left |
+|---|--:|--:|--:|--:|--:|
+| the app | 114 | 35 | 6 of 20 | 10.6 % | 191 ms |
+| without the letters | 121 | 80 | 8 of 20 | 11.7 % | 152 ms |
+| without the pairs | 115 | 35 | 5 of 20 | 10.9 % | 216 ms |
+| without the finger | 118 | 35 | 5 of 20 | 10.7 % | 188 ms |
+| random words | 779 | 264 | 10 of 20 | 13.2 % | 187 ms |
+
+- **Letters** carry most of the gain in Reinforce: without them the first goal takes 80 rounds instead of 35. In Learn they change little (121 against 114), because Learn's focus letter and the opening rule do the work there.
+- **Pairs** give something on their own (216 → 191 ms), but less than the letters take away: the letter level pulls the words toward weak letters and away from the pairs, so without it the pairs improve fastest (152 ms), and the app as a whole is no better on the pairs than random words. Input for task 15.
+- **The finger** gives nothing measurable. The profile names the weak finger for only 6 of 20 typists in the first 10 rounds, and its letters are already among the weak letters, so the letter level targets them anyway. Input for task 15.

@@ -5,11 +5,17 @@
 import { T } from "../core/texts.svelte";
 import { type Change, delta, type Measure, type MeasureKind } from "./result";
 
-export const MEASURE: Record<MeasureKind, { color: string; label: () => string; unit: () => string }> = {
-  accuracy: { color: "text-good", label: () => T.result.accuracy, unit: () => "%" },
-  speed: { color: "text-accent-text", label: () => T.result.speed, unit: () => T.live.wpm },
-  steadiness: { color: "text-steady", label: () => T.result.steadiness, unit: () => "%" },
+// bar: the colour of a measure's scale short of its mark (reaching it turns it green)
+export const MEASURE: Record<MeasureKind, { color: string; bar: string; label: () => string; unit: () => string }> = {
+  accuracy: { color: "text-good", bar: "var(--color-accent)", label: () => T.result.accuracy, unit: () => "%" },
+  speed: { color: "text-accent-text", bar: "var(--color-accent)", label: () => T.result.speed, unit: () => T.live.wpm },
+  steadiness: { color: "text-steady", bar: "var(--color-steady)", label: () => T.result.steadiness, unit: () => "%" },
 };
+
+/** against names what a measure's change is measured against, "" for a first round. */
+export function against(m: Measure): string {
+  return m.past.length ? T.result.against(m.past.length) : "";
+}
 
 /** markLabel names the mode's bar: Reinforce's speed goal, Learn's unlock accuracy. */
 export function markLabel(m: Measure): string {

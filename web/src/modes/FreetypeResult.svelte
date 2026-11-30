@@ -79,7 +79,7 @@
               <b class="font-mono text-[28px] leading-none font-semibold"
                 >{Math.round(m.value)}<span class="ml-1 text-base text-sub">{MEASURE[m.kind].unit()}</span></b
               >
-              <Chip chip={deltaChip(m)} mono />
+              {#if m.past.length}<Chip chip={deltaChip(m)} mono />{/if}
             </span>
           </div>
         {/each}

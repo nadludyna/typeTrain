@@ -37,7 +37,27 @@ func New(store storage.Store, guests bool) (http.Handler, config.Config, error) 
 		w.Write(words.Layout)
 	})
 	mux.Handle("/", page(web.Files()))
-	return t.WithGuest(mux), cfg, nil
+	return secure(t.WithGuest(mux)), cfg, nil
+}
+
+// policy lets the page load scripts, styles, fonts, images and data only from
+// the site, and no other site frame it. Style attributes stay allowed: the page
+// sets positions and colours on elements as it runs, but no <style> or
+// stylesheet from elsewhere.
+const policy = "default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; " +
+	"img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; " +
+	"form-action 'none'; frame-ancestors 'none'"
+
+// secure adds the security headers to every response.
+func secure(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		h := w.Header()
+		h.Set("Content-Security-Policy", policy)
+		h.Set("X-Content-Type-Options", "nosniff")
+		h.Set("Referrer-Policy", "no-referrer")
+		h.Set("X-Frame-Options", "DENY")
+		next.ServeHTTP(w, r)
+	})
 }
 
 // page serves the built page, or says how to build it.

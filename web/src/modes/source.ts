@@ -4,6 +4,7 @@
 
 import type { Round } from "../core/round";
 import type { Mode } from "../core/state.svelte";
+import type { RoundResult } from "./result";
 
 /** A few words, the letter they lean on and why each came. */
 export interface Piece {
@@ -17,21 +18,15 @@ export interface Length {
   n: number;
 }
 
-/** What the end of a round leads to: the next round, or a result to look at first. */
-export type After =
-  | { show: "next" }
-  | { show: "result"; result: Shown }
-  | { show: "letter"; letter: string; finish: boolean };
+/** A card the mode screen shows between rounds: a round's result, or a letter just opened. */
+export type Card = { show: "result"; result: RoundResult } | { show: "letter"; letter: string; finish: boolean };
 
-/** A Freetype result as its card shows it. */
-export interface Shown {
-  wpm: number;
-  accuracy: number;
-  consistency: number | null;
-  words: { word: string; wrong: boolean; wpm: number | null; why: string }[];
-  seconds: number;
-  best: boolean;
-}
+/**
+ * What the end of a round leads to: a card, or the result where the text
+ * stands, which the next round's first letter takes away; then the card that
+ * follows it, if any.
+ */
+type After = Card | { show: "strip"; result: RoundResult; next: Card | null };
 
 export interface Source {
   mode: Mode;

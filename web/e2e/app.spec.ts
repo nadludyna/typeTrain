@@ -89,14 +89,34 @@ test("Basics: five lines a step, then the next opens by itself; arrows go back a
   expect(stats.unlocked).toBe(10);
 });
 
-test("a Learn round is typed, saved and the next one starts", async ({ page }) => {
+test("a Learn round is typed and saved, its result stands where the text was, and Enter goes on", async ({ page }) => {
   test.slow(); // a whole round at a human pace, beside the other tests
   await toLearn(page);
   await expect(page.getByLabel("Keyboard")).toBeVisible();
   await typeRound(page);
+  const result = page.getByRole("region", { name: "Result" });
+  await expect(result.getByText(/unlock at \d+%/)).toBeVisible();
+  await expect(page.getByLabel("Keyboard")).toBeVisible();
   await expect.poll(() => counter(page)).toBe("0 / 30");
   const stats = await page.request.get("/api/learn/stats").then((r) => r.json());
   expect(stats.history.count).toBe(1);
+  await page.keyboard.press("Enter");
+  await expect(result).toBeHidden();
+});
+
+test("Reinforce: the result stands where the text was, and the next round's first letter goes on", async ({ page }) => {
+  test.slow(); // a whole round at a human pace, beside the other tests
+  await page.goto("/");
+  await page.getByRole("button", { name: "Reinforce" }).click();
+  await expect(page.getByRole("region", { name: "Text to type" })).toHaveAttribute("aria-busy", "false");
+  await typeRound(page);
+  const result = page.getByRole("region", { name: "Result" });
+  await expect(result.getByText(/goal \d+ wpm/).first()).toBeVisible();
+  await expect(result.getByText("type to go on")).toBeVisible();
+  await expect.poll(() => counter(page)).toBe("0 / 30");
+  await page.keyboard.press((await untyped(page))[0] ?? "a");
+  await expect(result).toBeHidden();
+  await expect(page.locator("[data-text] > span[data-m='1']")).toHaveCount(1);
 });
 
 test("a wrong letter is marked, the caret moves on and Backspace takes it back", async ({ page }) => {

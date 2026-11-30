@@ -21,6 +21,7 @@
   --color-bad: var(--bad);
   --color-bad-soft: var(--bad-soft);
   --color-good: var(--good);
+  --color-steady: var(--steady); /* steadiness, Freetype's measure */
   --color-white: #ffffff;
   --color-transparent: transparent;
 
@@ -48,6 +49,7 @@
   --bad: #f28885;
   --bad-soft: rgb(242 136 133 / 0.16);
   --good: #69c27e;
+  --steady: #5db2f7;
   /* the one neon rim every card wears */
   --rim: rgb(233 200 94 / 0.42);
   --rim-glow: 0 0 0 1px rgb(233 200 94 / 0.06), 0 0 22px -4px rgb(233 200 94 / 0.3), inset 0 0 18px -6px rgb(233 200 94 / 0.14);
@@ -69,6 +71,7 @@
   --bad: #c92a2a;
   --bad-soft: rgb(201 42 42 / 0.12);
   --good: #2f9a44;
+  --steady: #1f6fd6;
   --rim: rgb(0 0 0 / 0.08);
   --rim-glow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px -12px rgb(0 0 0 / 0.12);
 }

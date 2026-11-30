@@ -4,8 +4,7 @@
 import { get, post, roundId, save } from "../core/api";
 import type { FreetypePortions, FreetypeResult, FreetypeStats, Result } from "../core/api-types";
 import { app, keep } from "../core/state.svelte";
-import { T } from "../core/texts.svelte";
-import { toast } from "../ui/messages.svelte";
+import { type Change, measures } from "./result";
 import { lengthOf, type Source, TIME_AHEAD_WORDS } from "./source";
 
 const SPRINT = "time-15";
@@ -57,19 +56,19 @@ export function freetypeSource(): Source {
       };
       const res = await save<FreetypeResult>("/api/freetype/results", body);
       await refreshFreetype();
-      followList(list, kind);
-      if (app.freetype?.tired) toast(T.tired);
-      const words = r.wordSpeeds().map((w, i) => ({ ...w, why: why[i] ?? "" }));
-      const seconds = r.startTime !== null && r.lastTime !== null ? (r.lastTime - r.startTime) / 1000 : 0;
+      const s = app.freetype;
+      const changes: Change[] = [];
+      if (before > 0 && body.wpm > before) changes.push({ kind: "best", wpm: body.wpm });
+      const moved = followList(list, kind);
+      if (moved) changes.push(moved);
+      const values = { steadiness: res.consistency, speed: body.wpm, accuracy: body.accuracy };
       return {
         show: "result",
         result: {
-          wpm: body.wpm,
-          accuracy: body.accuracy,
-          consistency: res.consistency,
-          words,
-          seconds,
-          best: before > 0 && body.wpm > before,
+          measures: measures(["steadiness", "speed", "accuracy"], values, s?.history.rounds ?? []),
+          changes,
+          tired: s?.tired ?? false,
+          words: r.wordSpeeds().map((w, i) => ({ ...w, why: why[i] ?? "" })),
         },
       };
     },
@@ -77,11 +76,11 @@ export function freetypeSource(): Source {
 }
 
 // The word list follows its rounds as Reinforce's level does.
-function followList(list: number, kind: string) {
+function followList(list: number, kind: string): Change | null {
   const s = app.freetype;
-  if (!s || kind || !s.standing.moved || list !== app.list) return;
+  if (!s || kind || !s.standing.moved || list !== app.list) return null;
   const next = s.lists[s.standing.level - 1];
-  if (!next || next === list) return;
+  if (!next || next === list) return null;
   setList(next);
-  toast(s.standing.moved > 0 ? T.levelUp(next) : T.levelDown(next));
+  return { kind: "level", up: s.standing.moved > 0, words: next };
 }

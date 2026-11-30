@@ -11,7 +11,9 @@
   import { app } from "../core/state.svelte";
   import { keys } from "../core/route.svelte";
   import { T } from "../core/texts.svelte";
-  import type { After, Piece, Source } from "../modes/source";
+  import type { RoundResult } from "../modes/result";
+  import ResultStrip from "../modes/ResultStrip.svelte";
+  import type { Card, Piece, Source } from "../modes/source";
   import { toast } from "../ui/messages.svelte";
   import Board from "./Board.svelte";
 
@@ -28,7 +30,7 @@
     waiting?: string;
     /** focus: a letter the text marks wherever it comes (Learn's newest) */
     focus?: string;
-    after: (a: After) => Promise<void>;
+    after: (c: Card) => Promise<void>;
     /** lead: what stands before the live numbers (Learn's ring) */
     lead?: Snippet;
   } = $props();
@@ -49,6 +51,9 @@
   let started = $state(false);
   let pause = $state<Pause>("");
   let busy = $state(false);
+  // the last round's result where the text stands (Learn, Reinforce), and the card that follows it
+  let shown = $state<RoundResult | null>(null);
+  let following: Card | null = null;
   let live = $state({ wpm: 0, acc: 100 });
   let left = $state(0); // a time round's seconds left
   let queue: Promise<void> = Promise.resolve();
@@ -220,7 +225,11 @@
         await load();
         return;
       }
-      await after(await source.finish(round, why));
+      const a = await source.finish(round, why);
+      if (a.show === "strip") {
+        shown = a.result;
+        following = a.next;
+      } else await after(a);
     } catch (err) {
       toast(err instanceof ApiError && !err.retryable ? err.message : T.save.failed);
     }
@@ -228,9 +237,27 @@
     if (id === generation) await load();
   }
 
+  // The result in the text's place goes on any key that starts typing: the card
+  // that follows it, if any, or the next round, already loaded under it, with
+  // this key as its first letter.
+  function leave(e: KeyboardEvent) {
+    if (busy || e.repeat || e.altKey || e.metaKey || e.ctrlKey) return;
+    if (e.key !== "Enter" && e.key !== "Tab" && e.key !== " " && !/^[a-z]$/.test(e.key)) return;
+    e.preventDefault();
+    shown = null;
+    const card = following;
+    following = null;
+    if (card) after(card).then(place, place);
+    else if (/^[a-z]$/.test(e.key)) press(e.key, e.timeStamp || performance.now());
+  }
+
   keys(onKey);
   function onKey(e: KeyboardEvent) {
     if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.code === "Backquote") return;
+    if (shown) {
+      leave(e);
+      return;
+    }
     if (e.key === "Tab") {
       e.preventDefault();
       if (!busy) load();
@@ -307,10 +334,14 @@
     };
   });
 
-  // A new source (another mode, kind, level or list) starts a new round.
+  // A new source (another mode, kind, level or list) starts a new round, without the last one's result.
   $effect(() => {
     source;
-    untrack(() => load());
+    untrack(() => {
+      shown = null;
+      following = null;
+      load();
+    });
   });
 
 
@@ -418,13 +449,14 @@
       <span bind:this={good} aria-hidden="true" class="flash bg-good/30 shadow-[0_0_12px_rgb(105_194_126/.5)]"></span>
       <span bind:this={bad} aria-hidden="true" class="flash bg-bad/30 shadow-[0_0_12px_rgb(242_136_133/.5)]"></span>
     </div>
+    {#if shown}<div class="absolute inset-0 bg-paper"><ResultStrip result={shown} /></div>{/if}
   </div>
 
-  <div class="h-[3px] rounded-full bg-track" role="img" aria-label="{Math.round(progress * 100)}% of the round">
+  <div class="h-[3px] rounded-full bg-track {shown ? 'invisible' : ''}" role="img" aria-label="{Math.round(progress * 100)}% of the round">
     <!-- scaled, not widened: the bar moves on the compositor, nothing else is painted again -->
     <div class="h-[3px] origin-left rounded-full bg-accent transition-[scale] duration-300" style:scale="{progress} 1"></div>
   </div>
-  <div class="relative flex items-center justify-between font-mono text-sm text-dim" aria-live="off">
+  <div class="relative flex items-center justify-between font-mono text-sm text-dim {shown ? 'invisible' : ''}" aria-live="off">
     <span class="flex items-center gap-5">
     {@render lead?.()}
     <span class="flex items-baseline gap-5 tabular-nums transition-opacity {started ? 'opacity-100' : 'opacity-0'}">

@@ -96,7 +96,9 @@
 
 
 <!-- the same places as a mode's screen: the steps on top, then the step and its line, the line of the round, the keyboard -->
-<div class="flex h-[60px] w-full flex-none flex-col justify-center max-md:h-auto">
+<div class="flex h-[60px] w-full flex-none flex-col justify-center gap-1.5 max-md:h-auto">
+  <!-- it reads as a lesson of steps, and which one this is; here, in the steps' own slot, so the screen below stays where a mode's is -->
+  <span class="caption text-accent-text {finished ? 'invisible' : ''}">{T.welcome.step(Math.min(stage + 1, FIRST.length), FIRST.length)}</span>
   <!-- how far through the lesson: a tab a step with its number and name (only the number on a phone), a done one ticked; each opens its step again -->
   <div class="flex items-center gap-4">
     <div class="flex flex-1 gap-1.5">
@@ -105,7 +107,7 @@
           type="button"
           aria-current={i === stage ? "step" : undefined}
           title={T.welcome.title[i]}
-          class="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md px-2.5 text-xs font-semibold transition-colors max-md:justify-center {i === stage
+          class="flex h-8 min-w-0 flex-[1_1_auto] items-center gap-2 rounded-md px-2.5 text-xs font-semibold transition-colors max-md:justify-center {i === stage
             ? 'bg-accent text-on-accent'
             : done.has(i)
               ? 'bg-good/25 text-good-text hover:bg-good/35'
@@ -128,8 +130,6 @@
 <section class="flex w-full flex-none flex-col gap-2.5" aria-label="Line to type">
   <!-- the step: what it is and what to do, right over the line it asks for -->
   {#key stage}<div class="enter mb-1 flex flex-col gap-1.5">
-    <!-- it reads as a lesson of steps, and which one this is -->
-    {#if !finished}<span class="caption text-accent-text">{T.welcome.step(stage + 1, FIRST.length)}</span>{/if}
     <h1 class="text-2xl leading-tight font-bold">{finished ? T.welcome.doneTitle : T.welcome.title[stage]}</h1>
     <p class="text-base leading-snug font-medium text-sub">
       {finished ? T.welcome.doneText(firstLetters.length) : T.welcome.text[stage]}

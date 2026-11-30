@@ -58,7 +58,7 @@ With the app, the weak letters it never saw are three times as weak as those it 
 
 ## Reinforce
 
-Every letter is open from the first round; the store is empty, as for a typist who starts with Reinforce. With every letter open the model does not use the accuracy rules: a letter is mastered at 40 presses and level 80, where the level mixes its mistakes (weight 0.6) and its time against the goal (weight 0.4). The speed goal starts at 30 wpm and steps up by 10 wpm, to 200, when every letter is mastered at it.
+Every letter is open from the first round; the store is empty, as for a typist who starts with Reinforce. With every letter open the model does not use the accuracy rules: a letter is mastered at 40 presses and level 80, where the level mixes its mistakes (weight 0.6) and its time against the goal (weight 0.4). The speed goal starts at 30 wpm and steps up by 10 wpm, to 200, when every letter is mastered at it and the last 3 rounds at the goal were each at least 90 % of the next goal.
 
 ### The speed goal
 
@@ -66,14 +66,16 @@ Every letter is open from the first round; the store is empty, as for a typist w
 
 | typist | words | first goal | stuck | goal then, wpm | word level then | own wpm then |
 |---|---|--:|--:|--:|--:|--:|
-| beginner | the app | 33 | 0 | 200 | 1 (200 words) | 59 |
-| beginner | random words | 259 | 4 | 70 | 6 (5000 words) | 58 |
-| middle | the app | 21 | 0 | 200 | 1 (200 words) | 59 |
-| middle | random words | 137 | 0 | 140 | 1 (200 words) | 59 |
-| fast, steady | the app | 22 | 0 | 200 | 1 (200 words) | 64 |
-| fast, steady | random words | 139 | 2 | 140 | 1 (200 words) | 64 |
+| beginner | the app | 33 | 0 | 60 | 10 (25000 words) | 60 |
+| beginner | random words | 259 | 4 | 60 | 10 (25000 words) | 58 |
+| middle | the app | 21 | 0 | 60 | 9 (15000 words) | 60 |
+| middle | random words | 137 | 0 | 60 | 10 (25000 words) | 59 |
+| fast, steady | the app | 22 | 0 | 60 | 10 (25000 words) | 64 |
+| fast, steady | random words | 139 | 2 | 60 | 10 (25000 words) | 64 |
 
-The app reaches the first goal 6–8 times faster than random words. After that the speed goal does not follow the typist: it climbs to 200 wpm while the typists type at about 60 (their floor is 200 ms per letter). At a 200 wpm goal (60 ms per letter) a letter at 200 ms and 1 % mistakes still has level 92, because the time part is scaled by `SlowMs` (1000 ms). Every round is then slower than 90 % of the goal and fails, so the word level falls to the first one, 200 words. This is input for task 15.
+The app reaches the first goal 6–8 times faster than random words. After that the goal follows the typist and stops at 60 wpm, where their rounds are (their floor is 200 ms per letter), and the word level climbs to the last levels.
+
+**Why the rounds decide too.** Mastered letters alone are not enough to step the goal up. A letter's time leaves out reading a word and the spaces, and its time part is scaled between the goal and a fixed `SlowMs` (1000 ms): at a 200 wpm goal (60 ms per letter) a letter at 200 ms and 1 % mistakes still has level 92. With letters alone the goal climbed to 200 wpm while the rounds stayed at about 57; every round was then slower than 90 % of the goal and failed, and the word level fell to the first one, 200 words, for every kind of typist. Asking the rounds to reach only the current goal is not enough either: a typist who stops improving at 60 steps up to 70 by chance, and at 59 wpm every round fails the 70 wpm goal for good. Measuring the letters' time against the goal instead of `SlowMs` (slow = 2.5 × the goal's time) was tried as well: alone it stops the goal at 90 wpm, still out of reach; with the rounds' rule it changes nothing in this table.
 
 ### The control group
 

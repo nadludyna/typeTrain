@@ -87,6 +87,27 @@ func TestReinforce_AppReachesTheFirstGoalFaster(t *testing.T) {
 	}
 }
 
+func TestReinforce_GoalStaysWithinReachOfTheTypist(t *testing.T) {
+	t.Parallel()
+	cfg, p := config.Default(), sim.Default()
+	q := p
+	q.ReinforceRounds = p.ReinforceRounds / 2
+	for seed := int64(1); seed <= typists; seed++ {
+		r, err := sim.RunSpeed(cfg, q, seed, sim.AppWords)
+		if err != nil {
+			t.Fatal(err)
+		}
+		goal := cfg.Engine.TargetWPM + float64(r.Step)*cfg.Laps.StepWPM
+		t.Logf("typist %d after %d rounds: goal %.0f wpm, own %.0f wpm, word level %d", seed, q.ReinforceRounds, goal, r.WPM, r.Level)
+		if cfg.Levels.FailSpeed*goal > r.WPM {
+			t.Errorf("typist %d: the goal %.0f wpm ran away from the typist's %.0f wpm", seed, goal, r.WPM)
+		}
+		if r.Level == 1 {
+			t.Errorf("typist %d: the word level fell back to the first one", seed)
+		}
+	}
+}
+
 func TestReinforce_ControlLettersStaySlower(t *testing.T) {
 	t.Parallel()
 	cfg, p := config.Default(), sim.Default()

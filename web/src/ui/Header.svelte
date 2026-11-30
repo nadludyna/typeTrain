@@ -1,14 +1,14 @@
 <script lang="ts">
   // The header: the logo on the left (pointing at it types the site's idea);
-  // on the right the modes, each by its icon and name, the open one with a
-  // bar in its colour under it, and the page's own buttons: language and
-  // theme. Stats and settings are in the footer, with their keys.
+  // on the right the modes, each by its icon and name, the open one tinted
+  // with its colour as a chosen option is (ui/Segments.svelte), and the page's
+  // own buttons: language and theme. Stats and settings are in the footer,
+  // with their keys.
   import { app, type Screen } from "../core/state.svelte";
   import { LANGS, T } from "../core/texts.svelte";
   import Logo from "./Logo.svelte";
   import { Reveal } from "./reveal.svelte";
   import { swap } from "./swap";
-  import { underline } from "./underline";
 
   const reveal = new Reveal(() => T.idea.length);
 
@@ -47,15 +47,17 @@
   </a>
 
   <div class="flex items-center gap-4 justify-self-end max-md:contents">
-  <nav aria-label="Modes" class="relative flex items-center gap-1 max-md:order-last max-md:col-span-full" use:underline={`${app.screen} ${app.lang}`}>
+  <nav aria-label="Modes" class="flex items-center gap-1 max-md:order-last max-md:col-span-full">
     {#each TABS as t (t.id)}
       {@const on = app.screen === t.id}
       {@const color = app.theme === "light" ? t.light : t.color}
       <button
         type="button"
-        class="flex h-10 items-center gap-2 rounded-[10px] px-3 text-[15px] font-semibold whitespace-nowrap transition-colors duration-150 max-md:flex-auto max-md:justify-center {on
+        class="flex h-10 items-center gap-2 rounded-[10px] px-3 text-[15px] font-semibold whitespace-nowrap transition-[background-color,color,box-shadow] duration-150 max-md:flex-auto max-md:justify-center {on
           ? 'text-ink'
           : 'text-dim hover:text-ink'}"
+        style:background={on ? `color-mix(in srgb, ${color} 14%, transparent)` : undefined}
+        style:box-shadow={on ? `inset 0 0 0 1px color-mix(in srgb, ${color} 34%, transparent)` : undefined}
         aria-current={on ? "page" : undefined}
         aria-label={T.nav[t.id]}
         title={t.id === "welcome" ? undefined : T.what[t.id]}
@@ -77,13 +79,6 @@
         <span class="max-[560px]:hidden" aria-hidden="true">{T.nav[t.id]}</span>
       </button>
     {/each}
-    <!-- the open mode's caret: a bar in its colour under its name, gliding to the next mode as the caret glides over the text -->
-    <span
-      data-bar
-      aria-hidden="true"
-      class="pointer-events-none absolute bottom-[-3px] left-0 h-[3px] w-px origin-left transition-[translate,scale,background-color] duration-200 ease-(--ease)"
-      style:background={TABS.find((t) => t.id === app.screen)?.[app.theme === "light" ? "light" : "color"]}
-    ></span>
   </nav>
 
   <div class="flex items-center gap-1 justify-self-end" data-guide="top">

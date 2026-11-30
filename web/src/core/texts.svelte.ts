@@ -245,7 +245,7 @@ function build(lang: Lang) {
     pause: { quiet: s("pause.quiet"), away: s("pause.away") },
     tired: s("tired"),
     cleanOver: (n: number) => s("cleanOver", { n }, n),
-    save: { failed: s("save.failed"), again: s("save.again"), done: s("save.done") },
+    save: { failed: s("save.failed"), again: s("save.again"), done: s("save.done"), saving: s("save.saving") },
     server: s("server"),
     session: { new: s("session.new") },
     fingers: {

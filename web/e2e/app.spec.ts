@@ -408,6 +408,27 @@ test("a session that ends mid-round: the round is kept for a new guest, and the 
   await expect(page.getByText("Finish one round and your stats appear here.")).toBeVisible();
 });
 
+test("a slow connection: a round's end says it is saving until its result comes", async ({ page }) => {
+  test.slow(); // a whole round at a human pace, beside the other tests
+  await page.route("**/api/reinforce/results", async (route) => {
+    await new Promise((r) => setTimeout(r, 2000)); // the answer two seconds away
+    await route.continue();
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Reinforce" }).click();
+  await expect(page.getByRole("region", { name: "Text to type" })).toHaveAttribute("aria-busy", "false");
+  const saving = page.getByText("saving…");
+  let n = 0;
+  while (!(await saving.count()) && n++ < 400) {
+    const next = (await untyped(page))[0];
+    if (next) await page.keyboard.press(next === " " ? "Space" : next, { delay: 0 });
+    await page.waitForTimeout(DELAY);
+  }
+  await expect(saving).toBeVisible();
+  await expect(page.getByRole("region", { name: "Result" })).toBeVisible();
+  await expect(saving).toBeHidden();
+});
+
 test("alt+1 to alt+4 open the modes from anywhere, the typing screen too, with no mouse", async ({ page }) => {
   await toLearn(page);
   const open = (name: string) =>

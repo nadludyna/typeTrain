@@ -36,6 +36,7 @@ export const en = {
   "save.failed": "Offline — couldn't save this round.",
   "save.again": "Save again",
   "save.done": "Saved",
+  "save.saving": "saving…",
   server: "Server's quiet right now — try again in a moment.",
   "session.new": "A new session started: rounds from before it are not here. Import a backup to bring them back.",
   "keyboard.hands": "Hand",

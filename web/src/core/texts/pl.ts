@@ -36,6 +36,7 @@ export const pl: Table = {
   "save.failed": "Brak sieci — runda się nie zapisała.",
   "save.again": "Zapisz ponownie",
   "save.done": "Zapisano",
+  "save.saving": "zapisywanie…",
   server: "Serwer nie odpowiada — spróbuj za chwilę.",
   "session.new": "Zaczęła się nowa sesja: wcześniejszych rund tu nie ma. Zaimportuj kopię, aby je przywrócić.",
   "keyboard.hands": "Ręka",

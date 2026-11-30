@@ -17,10 +17,11 @@ export function against(m: Measure): string {
   return m.past.length ? T.result.against(m.past.length) : "";
 }
 
-/** markLabel names the mode's bar: Reinforce's speed goal, Learn's unlock accuracy. */
+/** markLabel names the mode's bar: Reinforce's speed goal, Learn's unlock accuracy, Freetype's steadiness for a bigger list. */
 export function markLabel(m: Measure): string {
   if (m.mark === undefined) return "";
-  return m.kind === "speed" ? T.result.goal(m.mark) : T.result.unlockAt(m.mark);
+  if (m.kind === "speed") return T.result.goal(m.mark);
+  return m.kind === "steadiness" ? T.result.listAt(m.mark) : T.result.unlockAt(m.mark);
 }
 
 export interface Chip {

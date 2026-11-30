@@ -158,6 +158,7 @@ type Stats struct {
 	Rhythm    freetype.Rhythm  `json:"rhythm"`
 	WeakSpots int              `json:"weakSpots"` // what a weak-spots round would be built from
 	Standing  trainer.Standing `json:"standing"`  // where the rounds leave the word list
+	Pass      float64          `json:"pass"`      // the steadiness, in %, a round passes at (with the accuracy to pass)
 	Owned     []int            `json:"owned"`     // the words owned in each list
 	Tired     bool             `json:"tired"`
 }
@@ -191,7 +192,7 @@ func (m mode) stats(w http.ResponseWriter, r *http.Request, user string) {
 	rhythm := m.t.Rhythm(rounds)
 	trainer.JSON(w, Stats{
 		Lists: lists, List: list, History: trainer.HistoryOf(ofList, r.URL.Query().Get("length")),
-		Rhythm: rhythm, WeakSpots: len(rhythm.Pairs), Standing: m.standing(rounds, lists),
+		Rhythm: rhythm, WeakSpots: len(rhythm.Pairs), Standing: m.standing(rounds, lists), Pass: m.t.Cfg.Levels.ConsPass,
 		Owned: m.t.OwnedPerList(v, lists), Tired: m.t.Tired(rounds),
 	})
 }

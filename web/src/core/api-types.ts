@@ -52,6 +52,7 @@ export interface FreetypeStats {
   rhythm: Rhythm;
   weakSpots: number;
   standing: Standing;
+  pass: number;
   owned: number[];
   tired: boolean;
 }

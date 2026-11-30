@@ -145,9 +145,18 @@ describe("Round", () => {
     r.append([["ab", "cd"]]);
     typeAll(r, "ab cd", 0, 100);
     expect(r.wordSpeeds()).toEqual([
-      { word: "ab", wrong: false, wpm: 120 },
-      { word: "cd", wrong: false, wpm: 120 },
+      { word: "ab", wrong: false, wpm: 120, acc: 100, ms: 200 },
+      { word: "cd", wrong: false, wpm: 120, acc: 100, ms: 200 },
     ]);
+  });
+
+  it("gives each word the share of its letters right on the first try", () => {
+    const { r } = newRound();
+    r.append([["abcd", "ef"]]);
+    typeAll(r, "axcd ef", 0, 100); // x for b: a miss, then the round goes on
+    const [first, second] = r.wordSpeeds();
+    expect(first).toMatchObject({ word: "abcd", wrong: true, acc: 75 });
+    expect(second).toMatchObject({ word: "ef", wrong: false, acc: 100 });
   });
 
   it("counts the keypresses of every full second", () => {

@@ -102,6 +102,8 @@ export const ru: Table = {
   "result.best": "новый рекорд · {n} сл/мин",
   "result.unlockAt": "открытие при {p}%",
   "result.goal": "цель {n} сл/мин",
+  "result.listAt": "список растёт с {p}%",
+  "result.time": "время",
   "result.goalUp": "цель {from} → {to} сл/мин",
   "result.letter": "{L} открыта",
   "result.levelUp": "↑ топ-{n} слов",

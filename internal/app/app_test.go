@@ -203,6 +203,9 @@ func TestFreetypeRhythm(t *testing.T) {
 	if st := stats(200); get(st, "standing", "level") != 1.0 || get(st, "rhythm", "presses") != 0.0 {
 		t.Fatalf("a new typist: list 1, no rhythm: %v", st)
 	}
+	if st := stats(200); st["pass"] != 80.0 {
+		t.Fatalf("the steadiness a round passes at: %v", st["pass"])
+	}
 	// "the quick " ten times: every press 150 ms, and "qu" 700 ms in half of them.
 	var keys []string
 	for i := range 10 {

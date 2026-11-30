@@ -11,13 +11,18 @@
   import type { RoundResult } from "./result";
   import ResultScale from "./ResultScale.svelte";
 
-  let { result }: { result: RoundResult } = $props();
+  // hint: the way on, under the result; Freetype's card has its own buttons for it, and is the region itself
+  let {
+    result,
+    hint = T.result.goOn,
+    region = true,
+  }: { result: RoundResult; hint?: string; region?: boolean } = $props();
 
   const main = $derived(result.measures[0]);
   const rest = $derived(result.measures.slice(1));
 </script>
 
-<section class="enter flex h-full w-full flex-col justify-center gap-2.5 font-ui" aria-label="Result">
+<section class="enter flex h-full w-full flex-col justify-center gap-2.5 font-ui" aria-label={region ? "Result" : undefined}>
   <div class="flex items-center gap-6">
     {#if main}
       <b class="font-mono text-[52px] leading-none font-semibold text-ink tabular-nums"
@@ -46,6 +51,6 @@
         <span class="text-sm {MEASURE[m.kind].color}">{MEASURE[m.kind].label()}</span>
       </span>
     {/each}
-    <span class="ml-auto text-sm text-sub">{#if result.tired}{T.tired}&ensp;·&ensp;{/if}{T.result.goOn}</span>
+    <span class="ml-auto text-sm text-sub">{[result.tired ? T.tired : "", hint].filter(Boolean).join(" · ")}</span>
   </div>
 </section>

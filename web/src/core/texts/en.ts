@@ -101,6 +101,8 @@ export const en = {
   "result.best": "new best · {n} wpm",
   "result.unlockAt": "unlock at {p}%",
   "result.goal": "goal {n} wpm",
+  "result.listAt": "the list grows at {p}%",
+  "result.time": "time",
   "result.goalUp": "goal {from} → {to} wpm",
   "result.letter": "{L} unlocked",
   "result.levelUp": "↑ top {n} words",

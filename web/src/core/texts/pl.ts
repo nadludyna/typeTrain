@@ -102,6 +102,8 @@ export const pl: Table = {
   "result.best": "nowy rekord · {n} sł./min",
   "result.unlockAt": "odblokowanie przy {p}%",
   "result.goal": "cel {n} sł./min",
+  "result.listAt": "lista rośnie od {p}%",
+  "result.time": "czas",
   "result.goalUp": "cel {from} → {to} sł./min",
   "result.letter": "{L} odblokowana",
   "result.levelUp": "↑ {n} najczęstszych słów",

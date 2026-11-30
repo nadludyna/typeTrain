@@ -65,7 +65,7 @@ export function freetypeSource(): Source {
       return {
         show: "result",
         result: {
-          measures: measures(["steadiness", "speed", "accuracy"], values, s?.history.rounds ?? []),
+          measures: measures(["steadiness", "speed", "accuracy"], values, s?.history.rounds ?? [], s?.pass),
           changes,
           tired: s?.tired ?? false,
           words: r.wordSpeeds().map((w, i) => ({ ...w, why: why[i] ?? "" })),

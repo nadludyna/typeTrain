@@ -154,6 +154,8 @@ function build(lang: Lang) {
       best: (n: number) => s("result.best", { n }),
       unlockAt: (p: number) => s("result.unlockAt", { p }),
       goal: (n: number) => s("result.goal", { n }),
+      listAt: (p: number) => s("result.listAt", { p }),
+      time: s("result.time"),
       goalUp: (from: number, to: number) => s("result.goalUp", { from, to }),
       letter: (l: string) => s("result.letter", { L: up(l) }),
       levelUp: (n: number) => s("result.levelUp", { n }),

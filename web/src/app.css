@@ -52,6 +52,13 @@
   --bad-soft: rgb(242 136 133 / 0.16);
   --good: #69c27e;
   --good-text: #69c27e;
+  /* a word's speed in Freetype's result, red (slow) to green (fast), as the stats' heatmap;
+     bold text, so each reads at 3:1 or more on its paper */
+  --speed-1: #f28885;
+  --speed-2: #e99355;
+  --speed-3: #e9c85e;
+  --speed-4: #98b958;
+  --speed-5: #69c27e;
   --clean: #cd90e0;
   --steady: #5db2f7;
   /* the one neon rim every card wears */
@@ -76,6 +83,11 @@
   --bad-soft: rgb(201 42 42 / 0.12);
   --good: #2f9a44;
   --good-text: #1f7032;
+  --speed-1: #e03131;
+  --speed-2: #e8590c;
+  --speed-3: #b97a00;
+  --speed-4: #5c940d;
+  --speed-5: #2b8a3e;
   --clean: #8e4aa6;
   --steady: #1f6fd6;
   --rim: rgb(0 0 0 / 0.08);

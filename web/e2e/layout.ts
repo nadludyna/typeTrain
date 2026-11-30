@@ -22,7 +22,9 @@ export function layoutProblems(fonts: string[]): string[] {
     const label = el.getAttribute("aria-label");
     return `${el.tagName.toLowerCase()}${label ? `[${label}]` : ""} "${(el.textContent ?? "").trim().slice(0, 30)}"`;
   };
-  const all = [...document.body.querySelectorAll("*")].filter(shown);
+  // under a modal dialog the page is inert (showModal): only the dialog counts
+  const top = document.querySelector("dialog:modal") ?? document.body;
+  const all = [...top.querySelectorAll("*")].filter(shown);
   for (const el of all) {
     const s = getComputedStyle(el);
     const r = el.getBoundingClientRect();

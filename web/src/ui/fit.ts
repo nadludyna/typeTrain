@@ -3,7 +3,7 @@
 // instead of running off the page; up a little in a big window, so a wide
 // screen at 100 % is not a small island in the middle.
 
-const MAX = 1.2;
+const MAX = 1.35;
 
 export function fit(node: HTMLElement) {
   const parent = node.parentElement;

@@ -79,12 +79,12 @@
      for every screen (ui/fit.ts). -->
 <div class="flex h-dvh flex-col overflow-hidden">
   <Backdrop />
-  <div class="calm {app.calm ? 'away' : ''}"><Header {mode} /></div>
+  <div class="calm {app.calm ? 'away' : ''}"><Header /></div>
 
   <main class="flex min-h-0 flex-1 flex-col items-center px-8 pt-1 pb-2 max-md:px-4 {app.shown ? 'rise' : 'opacity-0'}">
     <!-- a phone has no keyboard drawn and room to spare below: the screen starts at the top there, under the modes -->
     <div class="flex min-h-0 w-full flex-1 items-center justify-center max-md:items-start max-md:pt-6 {app.statsOpen ? 'hidden' : ''}">
-      <div use:fit class="flex h-[656px] w-[894px] flex-col max-md:h-auto max-md:w-full">
+      <div use:fit class="flex h-[580px] w-[894px] flex-col max-md:h-auto max-md:w-full">
         <!-- a new screen comes in at once, the old one simply goes: switching fast never waits on a motion -->
         {#key app.screen}
           <div class="enter relative flex min-h-0 w-full flex-1 flex-col gap-7">

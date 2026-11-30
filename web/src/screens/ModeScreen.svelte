@@ -56,7 +56,7 @@
   <Checkin />
 {:else}
   <!-- the mode's line: the same room on every screen, so the text under it never moves (Learn's is empty: its ring is under the text) -->
-  <div class="calm flex h-[72px] w-full flex-none items-center max-md:h-auto {app.calm ? 'away' : ''}">
+  <div class="calm flex h-[60px] w-full flex-none items-center max-md:h-auto {app.calm ? 'away' : ''}">
     {#if mode === "reinforce"}<ReinforceBar />{:else if mode === "freetype"}<FreetypeBar />{/if}
   </div>
 

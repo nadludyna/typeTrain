@@ -16,7 +16,7 @@
     lesson = false,
   }: { next?: string; open?: Set<string> | null; waiting?: string; target?: string; lesson?: boolean } = $props();
 
-  const SMALLER = 0.88;
+  const SMALLER = 0.82;
   let board = $state<HTMLElement>();
 </script>
 

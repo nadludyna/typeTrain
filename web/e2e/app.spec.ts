@@ -302,7 +302,10 @@ test("keys go to the layer on top: the guide over the stats takes Escape", async
   await page.keyboard.press("Backquote");
   const stats = page.getByRole("region", { name: "Learn Stats" });
   await expect(stats).toBeVisible();
-  await page.getByRole("banner").getByRole("button", { name: "Settings" }).click();
+  await page
+    .getByRole("contentinfo")
+    .getByRole("button", { name: /Settings/ })
+    .click();
   await page.getByRole("button", { name: "Replay guide" }).click();
   await expect(page.getByRole("dialog", { name: "Modes" })).toBeVisible();
   await page.keyboard.press("Escape");

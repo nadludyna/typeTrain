@@ -189,7 +189,7 @@ export const pl: Table = {
   "guide.modes.title": "Tryby",
   "guide.modes.text": "Podstawy, Nauka, Utrwalanie i Praktyka — każdy tryb szlifuje inny element.",
   "guide.top.title": "Twoja przestrzeń",
-  "guide.top.text": "Język, statystyki, motyw i kopia postępów — wszystko pod ręką.",
+  "guide.top.text": "Język i motyw.",
   "guide.keyboard.title": "Klawiatura",
   "guide.keyboard.text": "Podświetla kolejny klawisz i kolor palca. Przełącznik dłoni masz na obudowie.",
   "guide.day.title": "Dzisiaj",

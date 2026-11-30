@@ -24,6 +24,10 @@ func Default() Params {
 
 		ControlLetters: 3,
 		ControlErr:     0.30,
+		ControlMs:      900,
+
+		ReinforceRounds: 300,
+		ControlRounds:   30,
 	}
 }
 
@@ -43,7 +47,11 @@ type Params struct {
 	MaxRounds int // a typist who has not reached the goal by then is stuck
 
 	ControlLetters int     // weak letters the trainer never sees, and as many it does
-	ControlErr     float64 // their share of mistakes at the start
+	ControlErr     float64 // their share of mistakes at the start, in Learn
+	ControlMs      float64 // their time per press at the start, in Reinforce
+
+	ReinforceRounds int // Reinforce rounds each typist types
+	ControlRounds   int // Reinforce rounds of the control group: later every letter is at the floor
 }
 
 type Typist struct {
@@ -66,13 +74,20 @@ func NewTypist(letters []string, p Params, rng *rand.Rand) *Typist {
 // Err is the letter's share of mistakes now.
 func (t *Typist) Err(c string) float64 { return t.err[c] }
 
-// Weaken sets the letter's share of mistakes; hidden, its mistakes never
-// reach the trainer, so it never targets the letter, but the typist still
-// learns it whenever it comes in a word.
-func (t *Typist) Weaken(c string, err float64, hidden bool) {
+// Weaken sets the letter's share of mistakes and, if ms > 0, its time per
+// press; hidden, its presses never reach the trainer as they are, so it never
+// targets the letter, but the typist still learns it whenever it comes in a
+// word.
+func (t *Typist) Weaken(c string, err, ms float64, hidden bool) {
 	t.err[c] = err
+	if ms > 0 {
+		t.time[c] = ms
+	}
 	t.hidden[c] = hidden
 }
+
+// Ms is the letter's time per press now.
+func (t *Typist) Ms(c string) float64 { return t.time[c] }
 
 // Type is the presses of a text, as the browser sends them: spaces included.
 func (t *Typist) Type(text string) []engine.Sample {
@@ -95,13 +110,22 @@ func (t *Typist) Type(text string) []engine.Sample {
 	return out
 }
 
-// Seen is the presses as the trainer gets them: a hidden letter's mistakes
-// are gone.
+// Seen is the presses as the trainer gets them: a hidden letter's press is
+// clean and takes the mean time of the other letters' presses.
 func (t *Typist) Seen(samples []engine.Sample) []engine.Sample {
+	ms, n := 0.0, 0
+	for _, s := range samples {
+		if s.Char != " " && !t.hidden[s.Char] {
+			ms, n = ms+s.Ms, n+1
+		}
+	}
+	if n > 0 {
+		ms /= float64(n)
+	}
 	out := make([]engine.Sample, len(samples))
 	for i, s := range samples {
 		if t.hidden[s.Char] {
-			s.Errors, s.Typed = 0, ""
+			s.Errors, s.Typed, s.Ms = 0, "", ms
 		}
 		out[i] = s
 	}

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"io"
 	"math/rand"
 	"net/http"
 	"net/http/httptest"
@@ -12,6 +13,7 @@ import (
 	"typetrain/internal/config"
 	"typetrain/internal/engine"
 	"typetrain/internal/modes/learn"
+	"typetrain/internal/modes/reinforce"
 	"typetrain/internal/storage"
 	"typetrain/internal/trainer"
 )
@@ -25,7 +27,7 @@ type Words int
 
 const (
 	AppWords    Words = iota // the app's portions, built from what it knows of the typist
-	RandomWords              // words of the open letters, drawn at random
+	RandomWords              // words of the open letters or the word level, drawn at random
 )
 
 func (w Words) String() string {
@@ -35,13 +37,15 @@ func (w Words) String() string {
 	return "the app"
 }
 
-// App is Learn as one typist's browser sees it: the app's own handlers and
-// settings, over a store in memory.
+// App is Learn and Reinforce as one typist's browser sees them: the app's
+// own handlers and settings, over a store in memory.
 type App struct {
 	h     http.Handler
 	t     *trainer.Trainer
 	words int // a round's words
-	open  int
+	open  int // Learn's open letters
+	level int // Reinforce's word level, 1..
+	step  int // Reinforce's speed goal step
 	sent  int
 }
 
@@ -53,32 +57,29 @@ func NewApp(cfg config.Config, seed int64) (*App, error) {
 	t := trainer.New(cfg, storage.NewMemoryStore(), words)
 	mux := http.NewServeMux()
 	learn.Register(mux, t)
-	return &App{h: mux, t: t, words: cfg.Engine.RoundPortions * cfg.Engine.PortionWords, open: words.Gen.Clamp(0)}, nil
+	reinforce.Register(mux, t)
+	return &App{h: mux, t: t, words: cfg.Engine.RoundPortions * cfg.Engine.PortionWords,
+		open: words.Gen.Clamp(0), level: cfg.Levels.LevelStart}, nil
 }
 
 // Letters is every letter in the order Learn opens them.
 func (a *App) Letters() []string { return a.t.Words.Gen.Order() }
 
-// Open is how many letters are open.
+// Open is how many letters Learn has open.
 func (a *App) Open() int { return a.open }
+
+// Level is Reinforce's word level, 1..
+func (a *App) Level() int { return a.level }
+
+// Step is Reinforce's speed goal step, 0..
+func (a *App) Step() int { return a.step }
 
 // Round types one Learn round and sends it, as the page does.
 func (a *App) Round(t *Typist, from Words, rng *rand.Rand) error {
-	a.sent++
-	id := fmt.Sprintf("sim-%d", a.sent)
-	var keys []engine.Sample
-	if from == RandomWords {
-		keys = t.Type(strings.Join(pick(a.t.Words.Gen.Words(a.open), a.words, rng), " "))
-	} else {
-		var err error
-		if keys, err = a.portions(t, id); err != nil {
-			return err
-		}
+	res, err := a.typeRound(t, from, rng, "learn", a.t.Words.Gen.Words(a.open))
+	if err != nil {
+		return err
 	}
-	keys = t.Seen(keys)
-	keys[0].Ms = 0
-	res := trainer.Result{ID: id, Keys: keys, Chars: len(keys), Length: fmt.Sprintf("words-%d", a.words)}
-	res.WPM, res.Accuracy = score(keys)
 	var out learn.Result
 	if err := a.post("/api/learn/results", res, &out); err != nil {
 		return err
@@ -87,11 +88,62 @@ func (a *App) Round(t *Typist, from Words, rng *rand.Rand) error {
 	return nil
 }
 
+// ReinforceRound types one usual Reinforce round at the word level and sends
+// it; then the word level follows the rounds, as on the page.
+func (a *App) ReinforceRound(t *Typist, from Words, rng *rand.Rand) error {
+	res, err := a.typeRound(t, from, rng, "reinforce", a.t.Words.Levels[a.level-1].Words(len(a.Letters())))
+	if err != nil {
+		return err
+	}
+	res.Level = a.level
+	var out reinforce.Result
+	if err := a.post("/api/reinforce/results", res, &out); err != nil {
+		return err
+	}
+	if out.NewGoal > 0 {
+		a.step++
+	}
+	var st reinforce.Stats
+	if err := a.get("/api/reinforce/stats", &st); err != nil {
+		return err
+	}
+	if st.Standing.Moved != 0 {
+		a.level = st.Standing.Level
+	}
+	return nil
+}
+
+// typeRound types a round, from the app's portions of mode or random words
+// of cands, and is the result as the page sends it.
+func (a *App) typeRound(t *Typist, from Words, rng *rand.Rand, mode string, cands []string) (trainer.Result, error) {
+	a.sent++
+	id := fmt.Sprintf("sim-%d", a.sent)
+	var keys []engine.Sample
+	if from == RandomWords {
+		keys = t.Type(strings.Join(pick(cands, a.words, rng), " "))
+	} else {
+		var err error
+		if keys, err = a.portions(t, id, mode); err != nil {
+			return trainer.Result{}, err
+		}
+	}
+	keys = t.Seen(keys)
+	keys[0].Ms = 0
+	res := trainer.Result{ID: id, Keys: keys, Chars: len(keys), Length: fmt.Sprintf("words-%d", a.words)}
+	res.WPM, res.Accuracy = score(keys)
+	return res, nil
+}
+
 // portions types the app's portions, asking for the next one after each
 // typed, with the words typed with a mistake, until the round has its words.
-func (a *App) portions(t *Typist, id string) ([]engine.Sample, error) {
+func (a *App) portions(t *Typist, id, mode string) ([]engine.Sample, error) {
+	path := "/api/" + mode + "/portion"
+	level := 0
+	if mode == "reinforce" {
+		level = a.level
+	}
 	var got trainer.Portions
-	if err := a.post("/api/learn/portion", trainer.PortionRequest{Round: id, Start: true}, &got); err != nil {
+	if err := a.post(path, trainer.PortionRequest{Round: id, Start: true, Level: level}, &got); err != nil {
 		return nil, err
 	}
 	pors, received := got.Portions, len(got.Portions)
@@ -110,10 +162,10 @@ func (a *App) portions(t *Typist, id string) ([]engine.Sample, error) {
 		if len(loaded) >= a.words {
 			continue
 		}
-		req := trainer.PortionRequest{Round: id, Index: i + 1, Ack: received,
+		req := trainer.PortionRequest{Round: id, Index: i + 1, Ack: received, Level: level,
 			Recent: loaded[max(0, len(loaded)-recentWords):], Retry: mistyped(pors[i].Words, t.Seen(typed))}
 		got = trainer.Portions{}
-		if err := a.post("/api/learn/portion", req, &got); err != nil {
+		if err := a.post(path, req, &got); err != nil {
 			return nil, err
 		}
 		pors, received = append(pors, got.Portions...), received+len(got.Portions)
@@ -129,10 +181,19 @@ func (a *App) post(path string, in, out any) error {
 	if err != nil {
 		return err
 	}
+	return a.do(httptest.NewRequest(http.MethodPost, path, bytes.NewReader(body)), out)
+}
+
+func (a *App) get(path string, out any) error {
+	return a.do(httptest.NewRequest(http.MethodGet, path, nil), out)
+}
+
+func (a *App) do(r *http.Request, out any) error {
 	w := httptest.NewRecorder()
-	a.h.ServeHTTP(w, httptest.NewRequest(http.MethodPost, path, bytes.NewReader(body)))
+	a.h.ServeHTTP(w, r)
 	if w.Code != http.StatusOK {
-		return fmt.Errorf("%s: %d %s", path, w.Code, strings.TrimSpace(w.Body.String()))
+		body, _ := io.ReadAll(w.Body)
+		return fmt.Errorf("%s %s: %d %s", r.Method, r.URL.Path, w.Code, strings.TrimSpace(string(body)))
 	}
 	return json.Unmarshal(w.Body.Bytes(), out)
 }

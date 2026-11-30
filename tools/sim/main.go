@@ -24,6 +24,10 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
+	if err := speed(cfg, p); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
 }
 
 var sources = []sim.Words{sim.AppWords, sim.RandomWords}
@@ -72,6 +76,60 @@ func learn(cfg config.Config, p sim.Params) error {
 		fmt.Printf("| %s | %s | %.1f%% | %.1f%% | %.1f%% |\n", from, median(rounds, p.MaxRounds+1), seen/n, hidden/n, others/n)
 	}
 	return nil
+}
+
+func speed(cfg config.Config, p sim.Params) error {
+	goal := cfg.Engine.TargetWPM
+	fmt.Printf("\n### Reinforce: the speed goal\n\n")
+	fmt.Printf("%d typists of each kind type %d Reinforce rounds from the first one. First goal: rounds until every\n"+
+		"letter is mastered at %.0f wpm (median; stuck: not in %d rounds). Then, as a median: the speed goal step\n"+
+		"(+%.0f wpm each), the word level, and the typist's own speed from the mean time per letter.\n\n",
+		p.Runs, p.ReinforceRounds, goal, p.ReinforceRounds, cfg.Laps.StepWPM)
+	fmt.Printf("| typist | words | first goal | stuck | goal then, wpm | word level then | own wpm then |\n|---|---|--:|--:|--:|--:|--:|\n")
+	for _, k := range sim.Kinds(p) {
+		for _, from := range sources {
+			res, err := each(k.P.Runs, func(seed int64) (sim.Speed, error) { return sim.RunSpeed(cfg, k.P, seed, from) })
+			if err != nil {
+				return err
+			}
+			var first, steps, lvls, wpm []int
+			stuck := 0
+			for _, r := range res {
+				first = append(first, orMax(r.First, p.ReinforceRounds+1))
+				if r.First == 0 {
+					stuck++
+				}
+				steps, lvls, wpm = append(steps, r.Step), append(lvls, r.Level), append(wpm, int(r.WPM+0.5))
+			}
+			fmt.Printf("| %s | %s | %s | %d | %.0f | %d (%d words) | %d |\n", k.Name, from, median(first, p.ReinforceRounds+1), stuck,
+				goal+float64(mid(steps))*cfg.Laps.StepWPM, mid(lvls), cfg.WordLevels[mid(lvls)-1], mid(wpm))
+		}
+	}
+
+	fmt.Printf("\n### Reinforce: the control group\n\n")
+	fmt.Printf("Each of %d beginners has %d pairs of letters next to each other in the order, both at %.0f ms per press;\n"+
+		"the trainer gets one letter of a pair as typed, the other at the round's mean time. Mean time per press\n"+
+		"after %d rounds.\n\n", p.Runs, p.ControlLetters, p.ControlMs, p.ControlRounds)
+	fmt.Printf("| words | seen | hidden | the other letters |\n|---|--:|--:|--:|\n")
+	for _, from := range sources {
+		res, err := each(p.Runs, func(seed int64) (sim.SpeedControl, error) { return sim.RunSpeedControl(cfg, p, seed, from) })
+		if err != nil {
+			return err
+		}
+		var seen, hidden, others float64
+		for _, r := range res {
+			seen, hidden, others = seen+r.Seen, hidden+r.Hidden, others+r.Others
+		}
+		n := float64(len(res))
+		fmt.Printf("| %s | %.0f ms | %.0f ms | %.0f ms |\n", from, seen/n, hidden/n, others/n)
+	}
+	return nil
+}
+
+// mid is the median.
+func mid(v []int) int {
+	slices.Sort(v)
+	return v[len(v)/2]
 }
 
 // each runs f for the seeds 1..runs, in parallel, and keeps the order.

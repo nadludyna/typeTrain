@@ -37,8 +37,8 @@ func TestTypist_PracticeLowersMistakes(t *testing.T) {
 
 func TestTypist_SeenHidesTheHiddenLettersMistakes(t *testing.T) {
 	ty := typist("a", "b")
-	ty.Weaken("a", 1, true)
-	ty.Weaken("b", 1, false)
+	ty.Weaken("a", 1, 0, true)
+	ty.Weaken("b", 1, 0, false)
 	in := []engine.Sample{{Char: "a", Errors: 1, Typed: "s"}, {Char: "b", Errors: 1, Typed: "v"}}
 	got := ty.Seen(in)
 	if got[0].Errors != 0 || got[0].Typed != "" || got[1].Errors != 1 {
@@ -98,6 +98,27 @@ func TestApp_RoundsOpenLetters(t *testing.T) {
 			}
 			if app.Open() <= before {
 				t.Errorf("a typist at 99%% opened nothing in 5 rounds: %d letters", app.Open())
+			}
+		})
+	}
+}
+
+func TestApp_ReinforceRoundsRaiseTheWordLevel(t *testing.T) {
+	for _, from := range []Words{AppWords, RandomWords} {
+		t.Run(from.String(), func(t *testing.T) {
+			p := Default()
+			p.ErrMin, p.ErrMax, p.TimeMin, p.TimeMax, p.LearnRate = 0.01, 0.02, 150, 200, 0
+			app, ty, rng, err := start(config.Default(), p, 1)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for range 10 {
+				if err := app.ReinforceRound(ty, from, rng); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if app.Level() <= config.Default().Levels.LevelStart {
+				t.Errorf("a typist at 99%% and 60+ wpm stayed at word level %d after 10 rounds", app.Level())
 			}
 		})
 	}

@@ -1,7 +1,7 @@
 package main
 
-// Learn's words, as the app builds them, must beat random open words, and
-// the gain must come from targeting the weak letters.
+// The words of Learn and Reinforce, as the app builds them, must beat random
+// words, and the gain must come from targeting the weak letters.
 
 import (
 	"testing"
@@ -12,7 +12,7 @@ import (
 
 const (
 	typists = 3
-	minGain = 3 // random words need at least this many times the rounds to open every letter
+	minGain = 3 // random words need at least this many times the rounds to reach the goal
 )
 
 func TestLearn_AppBeatsRandom(t *testing.T) {
@@ -57,5 +57,49 @@ func TestLearn_ControlLettersStayWeaker(t *testing.T) {
 	// targeting; the claim is about the mean.
 	if hidden < 2*seen {
 		t.Errorf("the letters the trainer never saw (%.3f) are not twice as weak as those it saw (%.3f)", hidden/typists, seen/typists)
+	}
+}
+
+func TestReinforce_AppReachesTheFirstGoalFaster(t *testing.T) {
+	t.Parallel()
+	cfg, p := config.Default(), sim.Default()
+	for seed := int64(1); seed <= typists; seed++ {
+		q := p
+		q.ReinforceRounds = p.ReinforceRounds / 3
+		app, err := sim.RunSpeed(cfg, q, seed, sim.AppWords)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if app.First == 0 {
+			t.Errorf("typist %d: the app did not reach the first speed goal in %d rounds", seed, q.ReinforceRounds)
+			continue
+		}
+		q.ReinforceRounds = minGain * app.First
+		random, err := sim.RunSpeed(cfg, q, seed, sim.RandomWords)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Logf("typist %d: the app reached the first goal in %d rounds, random words: %d (0 = not in %d)", seed, app.First, random.First, q.ReinforceRounds)
+		if random.First != 0 {
+			t.Errorf("typist %d: random words reached the first goal in %d rounds, the app in %d: less than %d times more",
+				seed, random.First, app.First, minGain)
+		}
+	}
+}
+
+func TestReinforce_ControlLettersStaySlower(t *testing.T) {
+	t.Parallel()
+	cfg, p := config.Default(), sim.Default()
+	seen, hidden := 0.0, 0.0
+	for seed := int64(1); seed <= typists; seed++ {
+		c, err := sim.RunSpeedControl(cfg, p, seed, sim.AppWords)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Logf("typist %d: seen %.0f ms, hidden %.0f ms", seed, c.Seen, c.Hidden)
+		seen, hidden = seen+c.Seen, hidden+c.Hidden
+	}
+	if hidden <= seen {
+		t.Errorf("the letters the trainer never saw (%.0f ms) are no slower than those it saw (%.0f ms)", hidden/typists, seen/typists)
 	}
 }

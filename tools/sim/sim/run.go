@@ -72,8 +72,8 @@ func RunControl(cfg config.Config, p Params, seed int64, from Words) (Control, e
 	letters := app.Letters()
 	seen, hidden := controlPairs(letters, app.Open(), p.ControlLetters, rng)
 	for i := range seen {
-		t.Weaken(seen[i], p.ControlErr, false)
-		t.Weaken(hidden[i], p.ControlErr, true)
+		t.Weaken(seen[i], p.ControlErr, 0, false)
+		t.Weaken(hidden[i], p.ControlErr, 0, true)
 	}
 	out := Control{Before: p.ControlErr}
 	for out.Rounds < p.MaxRounds && app.Open() < len(letters) {
@@ -82,18 +82,79 @@ func RunControl(cfg config.Config, p Params, seed int64, from Words) (Control, e
 		}
 		out.Rounds++
 	}
-	group := map[string]bool{}
-	for _, c := range append(seen, hidden...) {
-		group[c] = true
+	out.Seen, out.Hidden, out.Others = mean(t.Err, seen), mean(t.Err, hidden), mean(t.Err, others(letters, seen, hidden))
+	return out, nil
+}
+
+// Speed is where ReinforceRounds rounds of Reinforce leave a typist.
+type Speed struct {
+	First int     // rounds to master every letter at the first speed goal; 0 for not reached
+	Step  int     // the speed goal step then, 0..
+	Level int     // the word level then, 1..
+	WPM   float64 // the typist's own speed then, from the mean time per letter
+}
+
+// RunSpeed types Reinforce rounds from the first one, every letter open.
+func RunSpeed(cfg config.Config, p Params, seed int64, from Words) (Speed, error) {
+	app, t, rng, err := start(cfg, p, seed)
+	if err != nil {
+		return Speed{}, err
 	}
-	var others []string
-	for _, c := range letters {
-		if !group[c] {
-			others = append(others, c)
+	out := Speed{}
+	for r := 1; r <= p.ReinforceRounds; r++ {
+		if err := app.ReinforceRound(t, from, rng); err != nil {
+			return out, err
+		}
+		if out.First == 0 && app.Step() > 0 {
+			out.First = r
 		}
 	}
-	out.Seen, out.Hidden, out.Others = meanErr(t, seen), meanErr(t, hidden), meanErr(t, others)
+	out.Step, out.Level = app.Step(), app.Level()
+	out.WPM = 12000 / mean(t.Ms, app.Letters())
 	return out, nil
+}
+
+// SpeedControl is the control group of Reinforce: ControlLetters slow
+// letters whose presses the trainer gets at the round's mean time, and as
+// many equally slow letters next to them that it sees as they are; the time
+// per press of each group after ControlRounds rounds.
+type SpeedControl struct {
+	Seen, Hidden, Others float64
+}
+
+func RunSpeedControl(cfg config.Config, p Params, seed int64, from Words) (SpeedControl, error) {
+	app, t, rng, err := start(cfg, p, seed)
+	if err != nil {
+		return SpeedControl{}, err
+	}
+	letters := app.Letters()
+	seen, hidden := controlPairs(letters, 0, p.ControlLetters, rng)
+	for i := range seen {
+		t.Weaken(seen[i], t.Err(seen[i]), p.ControlMs, false)
+		t.Weaken(hidden[i], t.Err(hidden[i]), p.ControlMs, true)
+	}
+	for range p.ControlRounds {
+		if err := app.ReinforceRound(t, from, rng); err != nil {
+			return SpeedControl{}, err
+		}
+	}
+	return SpeedControl{Seen: mean(t.Ms, seen), Hidden: mean(t.Ms, hidden), Others: mean(t.Ms, others(letters, seen, hidden))}, nil
+}
+
+func others(letters []string, groups ...[]string) []string {
+	in := map[string]bool{}
+	for _, g := range groups {
+		for _, c := range g {
+			in[c] = true
+		}
+	}
+	var out []string
+	for _, c := range letters {
+		if !in[c] {
+			out = append(out, c)
+		}
+	}
+	return out
 }
 
 func start(cfg config.Config, p Params, seed int64) (*App, *Typist, *rand.Rand, error) {
@@ -123,13 +184,13 @@ func controlPairs(letters []string, open, n int, rng *rand.Rand) (seen, hidden [
 	return seen, hidden
 }
 
-func meanErr(t *Typist, letters []string) float64 {
+func mean(of func(string) float64, letters []string) float64 {
 	if len(letters) == 0 {
 		return 0
 	}
 	sum := 0.0
 	for _, c := range letters {
-		sum += t.Err(c)
+		sum += of(c)
 	}
 	return sum / float64(len(letters))
 }

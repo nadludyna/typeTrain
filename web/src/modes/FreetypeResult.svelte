@@ -1,52 +1,30 @@
 <script lang="ts">
-  // A Freetype round's result: accuracy, speed and steadiness, each against
-  // your last 10 rounds with this one in the accent; then every word shaded
-  // by its speed (red only for a mistake), and why the round's words came.
+  // A Freetype round's result: steadiness first, against the rounds before it,
+  // then speed and accuracy; what the round changed; every word shaded by its
+  // speed (red only for a mistake), and why the round's words came.
   // Tab or Enter goes on.
   import { keys } from "../core/route.svelte";
-  import type { Round } from "../core/api-types";
-  import { app } from "../core/state.svelte";
   import { T } from "../core/texts.svelte";
-  import type { Shown } from "./source";
+  import Chip from "./Chip.svelte";
+  import { changeChip, deltaChip, MEASURE } from "./look";
+  import type { RoundResult, WordSpeed } from "./result";
 
-  let { result, done }: { result: Shown; done: () => void } = $props();
+  let { result, done }: { result: RoundResult; done: () => void } = $props();
 
-  // the store already holds this round as the last one
-  const before = $derived((app.freetype?.history.rounds ?? []).slice(-11, -1));
-  const avg = (vs: number[]) => (vs.length ? vs.reduce((s, v) => s + v, 0) / vs.length : null);
+  const main = $derived(result.measures[0]);
+  const rest = $derived(result.measures.slice(1));
 
-  type Stat = { label: string; color: string; value: number; unit: string; past: number[] };
-  const stats = $derived.by((): Stat[] => {
-    const of = (f: (r: Round) => number | null | undefined) => before.map(f).filter((v): v is number => typeof v === "number");
-    const list: Stat[] = [
-      { label: T.result.accuracy, color: "#69c27e", value: result.accuracy, unit: "%", past: of((r) => r.accuracy) },
-      { label: T.result.speed, color: "#e9c85e", value: result.wpm, unit: T.live.wpm, past: of((r) => r.wpm) },
-    ];
-    if (result.consistency !== null)
-      list.push({ label: T.result.steadiness, color: "#5db2f7", value: result.consistency, unit: "%", past: of((r) => r.consistency) });
-    return list;
-  });
-
-  function chip(s: Stat) {
-    const a = avg(s.past);
-    if (s.label === T.result.speed && result.best) return { text: T.result.best, tone: "gold" };
-    if (a === null) return { text: T.result.first, tone: "flat" };
-    const d = Math.round(s.value - a);
-    if (d === 0) return { text: T.result.same, tone: "flat" };
-    return { text: d > 0 ? `+${d}` : `${d}`, tone: d > 0 ? "up" : "down" };
-  }
-  const TONE: Record<string, string> = {
-    up: "bg-good/15 text-good",
-    down: "bg-bad-soft text-bad",
-    flat: "bg-raised text-sub",
-    gold: "bg-accent/15 text-accent-text",
-  };
+  // the bars of the rounds before and this one, scaled to their own spread
+  const bars = $derived(main ? [...main.past, main.value] : []);
+  const top = $derived(Math.max(...bars, 1));
+  const bottom = $derived(Math.min(...bars) * 0.9);
+  const barHeight = (v: number) => Math.max(8, ((v - bottom) / Math.max(1, top - bottom)) * 100);
 
   // the words from slow to fast, by the round's own spread
   const speeds = $derived(result.words.map((w) => w.wpm).filter((v): v is number => v !== null));
   const lo = $derived(Math.min(...speeds));
   const hi = $derived(Math.max(...speeds));
-  function wordStyle(w: Shown["words"][number]) {
+  function wordStyle(w: WordSpeed) {
     if (w.wrong) return "background:var(--bad-soft);color:var(--bad)";
     if (w.wpm === null || hi === lo) return "background:var(--raised)";
     const k = (w.wpm - lo) / (hi - lo); // 0 slow … 1 fast
@@ -71,31 +49,50 @@
 
 
 <section class="enter flex min-h-0 w-full flex-col gap-3" aria-label="Result">
-  {#if before.length}<p class="text-center text-[15px] font-medium text-sub">{T.result.against(before.length)}</p>{/if}
-  <div class="grid grid-cols-3 gap-4 max-md:grid-cols-1">
-    {#each stats as s (s.label)}
-      {@const c = chip(s)}
-      {@const top = Math.max(s.value, ...s.past, 1)}
-      {@const bottom = Math.min(s.value, ...s.past) * 0.9}
-      <div class="card flex flex-col items-center gap-2 p-4 text-center">
-        <span class="caption" style:color={s.color}>{s.label}</span>
-        <span class="flex flex-wrap items-baseline justify-center gap-x-2.5 gap-y-1.5">
-          <b class="font-mono text-[44px] leading-none font-semibold">{Math.round(s.value)}<span class="ml-1 text-xl text-sub">{s.unit}</span></b>
-          <span class="rounded-[7px] px-2.5 py-0.5 font-mono text-[15px] font-semibold {TONE[c.tone]}">{c.text}</span>
+  {#if main}
+    <div class="card grid grid-cols-[1.7fr_1px_1fr] gap-6 px-6 py-5 max-md:grid-cols-1">
+      <div class="flex flex-col gap-3">
+        <span class="flex items-baseline justify-between gap-3">
+          <span class="caption {MEASURE[main.kind].color}">{MEASURE[main.kind].label()}</span>
+          {#if main.past.length}<span class="text-[15px] font-medium text-sub">{T.result.against(main.past.length)}</span>{/if}
         </span>
-        {#if s.past.length}
-          <div class="flex h-8 items-end gap-1 self-stretch" role="img" aria-label={T.result.lastRounds}>
-            {#each [...s.past, s.value] as v, i (i)}
-              <div
-                class="flex-1 rounded-t-[3px] {i === s.past.length ? 'bg-accent' : 'bg-track'}"
-                style:height="{Math.max(8, ((v - bottom) / Math.max(1, top - bottom)) * 100)}%"
-              ></div>
+        <span class="flex items-baseline gap-3">
+          <b class="font-mono text-[56px] leading-none font-semibold"
+            >{Math.round(main.value)}<span class="ml-1 text-2xl text-sub">{MEASURE[main.kind].unit()}</span></b
+          >
+          <Chip chip={deltaChip(main)} mono />
+        </span>
+        {#if main.past.length}
+          <div class="flex h-9 items-end gap-1" role="img" aria-label={T.result.lastRounds}>
+            {#each bars as v, i (i)}
+              <div class="flex-1 rounded-t-[3px] {i === main.past.length ? 'bg-accent' : 'bg-track'}" style:height="{barHeight(v)}%"></div>
             {/each}
           </div>
         {/if}
       </div>
-    {/each}
-  </div>
+      <div class="bg-line max-md:hidden"></div>
+      <div class="flex flex-col justify-center gap-5">
+        {#each rest as m (m.kind)}
+          <div class="flex items-baseline justify-between gap-3">
+            <span class="caption {MEASURE[m.kind].color}">{MEASURE[m.kind].label()}</span>
+            <span class="flex items-baseline gap-2.5">
+              <b class="font-mono text-[28px] leading-none font-semibold"
+                >{Math.round(m.value)}<span class="ml-1 text-base text-sub">{MEASURE[m.kind].unit()}</span></b
+              >
+              <Chip chip={deltaChip(m)} mono />
+            </span>
+          </div>
+        {/each}
+      </div>
+    </div>
+  {/if}
+
+  {#if result.changes.length || result.tired}
+    <div class="flex flex-wrap items-center justify-center gap-2.5">
+      {#each result.changes as c (c.kind)}<Chip chip={changeChip(c)} />{/each}
+      {#if result.tired}<span class="text-[15px] font-medium text-sub">{T.tired}</span>{/if}
+    </div>
+  {/if}
 
   <div class="card flex min-h-0 flex-col gap-3 px-5 py-4">
     <div class="flex items-center justify-between">

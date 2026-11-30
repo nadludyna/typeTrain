@@ -4,9 +4,8 @@
 import { get } from "../core/api";
 import type { ReinforceResult, ReinforceStats } from "../core/api-types";
 import { app, keep } from "../core/state.svelte";
-import { T } from "../core/texts.svelte";
-import { toast } from "../ui/messages.svelte";
 import { LetterStream, ROUND_WORDS } from "./letters";
+import { type Change, measures } from "./result";
 import { lengthOf, type Source } from "./source";
 
 const SPRINT = "time-15";
@@ -33,23 +32,36 @@ export function reinforceSource(): Source {
     start: () => stream.start(),
     next: (k, r) => (kind === "sprint" ? stream.next(k, r, Number.MAX_SAFE_INTEGER) : stream.next(k, r, ROUND_WORDS)),
     async finish(r) {
+      const goal = app.reinforce?.goal ?? 0;
       const res = await stream.send<ReinforceResult>(r, length);
       await refreshReinforce();
-      if (res.newGoal) toast(T.goal.wpm(res.newGoal));
-      followLevel(level, kind);
-      if (app.reinforce?.tired) toast(T.tired);
-      return { show: "next" };
+      const s = app.reinforce;
+      const changes: Change[] = [];
+      if (res.newGoal) changes.push({ kind: "goal", from: goal, to: res.newGoal });
+      const moved = followLevel(level, kind);
+      if (moved) changes.push(moved);
+      const values = { speed: r.wpm(), accuracy: r.accuracy(), steadiness: res.consistency };
+      return {
+        show: "strip",
+        result: {
+          measures: measures(["speed", "accuracy", "steadiness"], values, s?.history.rounds ?? [], goal),
+          changes,
+          tired: s?.tired ?? false,
+          words: [],
+        },
+        next: null,
+      };
     },
   };
 }
 
 // The word level follows its rounds, but only right after a usual round at
 // the level in use, so a level picked by hand stays until rounds move it.
-function followLevel(level: number, kind: string) {
+function followLevel(level: number, kind: string): Change | null {
   const s = app.reinforce;
-  if (!s || kind || !s.standing.moved || level !== app.level || s.standing.level === level) return;
+  if (!s || kind || !s.standing.moved || level !== app.level || s.standing.level === level) return null;
   const words = s.wordLevels[s.standing.level - 1];
-  if (!words) return;
+  if (!words) return null;
   setLevel(s.standing.level);
-  toast(s.standing.moved > 0 ? T.levelUp(words) : T.levelDown(words));
+  return { kind: "level", up: s.standing.moved > 0, words };
 }

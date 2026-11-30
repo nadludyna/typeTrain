@@ -14,7 +14,7 @@
   import NewLetter from "../modes/NewLetter.svelte";
   import ReinforceBar from "../modes/ReinforceBar.svelte";
   import { reinforceSource } from "../modes/reinforce";
-  import type { After, Shown, Source } from "../modes/source";
+  import type { Card, Source } from "../modes/source";
   import Typing from "../typing/Typing.svelte";
 
   let { mode }: { mode: Mode } = $props();
@@ -30,13 +30,12 @@
     return make[mode]();
   });
 
-  type Card = { letter: string; finish: boolean } | { result: Shown } | { finish: true; letter?: undefined };
-  let card = $state<Card | null>(null);
+  // a card, or Learn's finish after its last letter's card
+  let card = $state<Card | { show: "finish" } | null>(null);
   let release = $state(() => {});
 
-  function after(a: After): Promise<void> {
-    if (a.show === "next") return Promise.resolve();
-    card = a.show === "letter" ? { letter: a.letter, finish: a.finish } : { result: a.result };
+  function after(c: Card): Promise<void> {
+    card = c;
     return new Promise((resolve) => {
       release = () => {
         card = null;
@@ -63,13 +62,13 @@
 
   {#if app.goalReached && !card}
     <GoalDone done={() => (app.goalReached = false)} />
-  {:else if card && "result" in card}
+  {:else if card?.show === "result"}
     <FreetypeResult result={card.result} done={release} />
-  {:else if card?.letter}
+  {:else if card?.show === "letter"}
     <NewLetter
       letter={card.letter}
       done={() => {
-        if (card && "finish" in card && card.finish) card = { finish: true };
+        if (card?.show === "letter" && card.finish) card = { show: "finish" };
         else release();
       }}
     />

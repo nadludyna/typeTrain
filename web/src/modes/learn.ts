@@ -6,6 +6,7 @@ import { app } from "../core/state.svelte";
 import { T } from "../core/texts.svelte";
 import { toast } from "../ui/messages.svelte";
 import { LetterStream, ROUND_WORDS } from "./letters";
+import { measures } from "./result";
 import type { Source } from "./source";
 
 export async function refreshLearn() {
@@ -34,9 +35,20 @@ export function learnSource(): Source {
     async finish(r) {
       const res = await stream.send<LearnResult>(r, "words-30");
       await refreshLearn();
-      if (!res.newLetter) return { show: "next" };
-      const finish = app.learn?.letters.every((l) => l.open) ?? false;
-      return { show: "letter", letter: res.newLetter, finish };
+      const s = app.learn;
+      const values = { accuracy: r.accuracy(), speed: r.wpm(), steadiness: res.consistency };
+      return {
+        show: "strip",
+        result: {
+          measures: measures(["accuracy", "speed", "steadiness"], values, s?.history.rounds ?? [], s?.mastery),
+          changes: res.newLetter ? [{ kind: "letter", letter: res.newLetter }] : [],
+          tired: s?.tired ?? false,
+          words: [],
+        },
+        next: res.newLetter
+          ? { show: "letter", letter: res.newLetter, finish: s?.letters.every((l) => l.open) ?? false }
+          : null,
+      };
     },
   };
 }

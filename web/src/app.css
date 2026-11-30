@@ -21,6 +21,8 @@
   --color-bad: var(--bad);
   --color-bad-soft: var(--bad-soft);
   --color-good: var(--good);
+  --color-good-text: var(--good-text); /* text in green: deeper on paper, to read */
+  --color-clean: var(--clean); /* clean rounds, in the stats */
   --color-steady: var(--steady); /* steadiness, Freetype's measure */
   --color-white: #ffffff;
   --color-transparent: transparent;
@@ -49,6 +51,8 @@
   --bad: #f28885;
   --bad-soft: rgb(242 136 133 / 0.16);
   --good: #69c27e;
+  --good-text: #69c27e;
+  --clean: #cd90e0;
   --steady: #5db2f7;
   /* the one neon rim every card wears */
   --rim: rgb(233 200 94 / 0.42);
@@ -66,11 +70,13 @@
   --muted: #76767d;
   --line: rgb(0 0 0 / 0.08);
   --track: #e6e5df;
-  --accent-text: #8a6400;
+  --accent-text: #755400;
   --accent-edge: #c99c06;
   --bad: #c92a2a;
   --bad-soft: rgb(201 42 42 / 0.12);
   --good: #2f9a44;
+  --good-text: #1f7032;
+  --clean: #8e4aa6;
   --steady: #1f6fd6;
   --rim: rgb(0 0 0 / 0.08);
   --rim-glow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px -12px rgb(0 0 0 / 0.12);

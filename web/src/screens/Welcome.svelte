@@ -103,7 +103,7 @@
       {#each FIRST as _, i (i)}
         <button
           type="button"
-          aria-label={T.welcome.title[i]}
+          aria-label="{i + 1} {T.welcome.title[i]}"
           aria-current={i === stage ? "step" : undefined}
           title={T.welcome.title[i]}
           class="h-6 flex-1 rounded-md font-mono text-xs font-semibold transition-colors {i === stage

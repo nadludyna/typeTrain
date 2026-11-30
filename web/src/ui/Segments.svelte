@@ -12,7 +12,7 @@
     options,
     value,
     pick,
-    color = "#e9c85e",
+    color = "var(--accent-text)", // deeper on paper, so the chosen option reads in both themes
     mono = false,
   }: { label: string; options: Option[]; value: T; pick: (v: T) => void; color?: string; mono?: boolean } = $props();
 

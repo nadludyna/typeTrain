@@ -85,28 +85,28 @@
     for (const f of flags) best = Math.max(best, (run = f ? run + 1 : 0));
     return {
       label: T.stats.clean,
-      color: "#cd90e0",
+      color: "var(--clean)",
       value: `${streak}`,
       unit: "",
       chip: best === 0 ? T.stats.notYet : streak === best ? T.stats.record : T.stats.best(best),
       tone: "gold",
       marks: flags.map(
         (f, i) =>
-          `flex:1;align-self:center;height:10px;border-radius:5px;background:${f ? (i >= flags.length - streak ? "#cd90e0" : "rgb(205 144 224/.38)") : "var(--track)"}`,
+          `flex:1;align-self:center;height:10px;border-radius:5px;background:${f ? (i >= flags.length - streak ? "var(--clean)" : "color-mix(in srgb, var(--clean) 38%, transparent)") : "var(--track)"}`,
       ),
     };
   }
   const tiles = $derived.by((): Tile[] => {
-    const acc = trend(T.result.accuracy, "#69c27e", (r) => r.accuracy, "%", 80);
-    const wpm = trend(T.result.speed, "#e9c85e", (r) => r.wpm, T.live.wpm, 10);
-    if (mode === "freetype") return [trend(T.result.steadiness, "#5db2f7", (r) => r.consistency ?? 0, "%", 50), wpm, acc];
+    const acc = trend(T.result.accuracy, "var(--good-text)", (r) => r.accuracy, "%", 80);
+    const wpm = trend(T.result.speed, "var(--accent-text)", (r) => r.wpm, T.live.wpm, 10);
+    if (mode === "freetype") return [trend(T.result.steadiness, "var(--steady)", (r) => r.consistency ?? 0, "%", 50), wpm, acc];
     return mode === "learn" ? [acc, wpm, clean()] : [wpm, acc, clean()];
   });
   const TONE: Record<string, string> = {
-    up: "bg-good/15 text-good",
+    up: "bg-good/15 text-good-text",
     down: "bg-bad-soft text-bad",
     flat: "bg-raised text-sub",
-    gold: "bg-[#cd90e0]/15 text-[#cd90e0]",
+    gold: "bg-clean/15 text-clean",
   };
 
   // the one next step

@@ -441,7 +441,7 @@
       <span
         aria-hidden="true"
         class="absolute top-0 left-0 w-[3px] rounded-sm bg-accent will-change-transform {started
-          ? ''
+          ? 'transition-[translate] duration-[90ms] ease-(--ease)'
           : 'animate-pulse'}"
         style:height="{caret.h}px"
         style:translate="{caret.x - 1.5}px {caret.y}px"
@@ -456,12 +456,12 @@
     <!-- scaled, not widened: the bar moves on the compositor, nothing else is painted again -->
     <div class="h-[3px] origin-left rounded-full bg-accent transition-[scale] duration-300" style:scale="{progress} 1"></div>
   </div>
-  <div class="relative flex items-center justify-between font-mono text-sm text-dim {shown ? 'invisible' : ''}" aria-live="off">
+  <div class="relative flex items-center justify-between font-mono text-base text-dim {shown ? 'invisible' : ''}" aria-live="off">
     <span class="flex items-center gap-5">
     {@render lead?.()}
     <span class="flex items-baseline gap-5 tabular-nums transition-opacity {started ? 'opacity-100' : 'opacity-0'}">
-      <span><b class="text-base font-semibold text-ink">{live.wpm}</b> {T.live.wpm}</span>
-      <span><b class="text-base font-semibold text-ink">{live.acc}%</b> {T.live.acc}</span>
+      <span><b class="text-lg font-semibold text-ink">{live.wpm}</b> {T.live.wpm}</span>
+      <span><b class="text-lg font-semibold text-ink">{live.acc}%</b> {T.live.acc}</span>
     </span>
     </span>
     <!-- the pause stands between the numbers, over the row: nothing moves for it -->

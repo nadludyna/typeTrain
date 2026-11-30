@@ -27,13 +27,14 @@ Check every interface change against this list before showing it.
 
 - **Animate only for a reason:** something appears, something leaves, or the one key a screen is waiting for. No decorative blinking.
 - **Animate only `transform` and `opacity`**, never properties that trigger layout. View transitions (theme, language) are rendered by the browser from page snapshots, so they count as the same.
-- **No animation per keystroke.** During a round, a key press never starts an animation: the caret, the hand and the highlighted key jump straight to their position. The flash over a typed letter is a box that is moved and faded, not a CSS transition: a transition started on every key costs a style recalculation on every key.
+- **Only the caret glides per keystroke.** During a round the caret slides to the next letter (`translate`, 90 ms, the one easing curve), so the eye can follow it; it starts gliding with the round's first key, so a new round never sends it across the text. Everything else a key press touches jumps straight to its place: the hand and the highlighted key. The flash over a typed letter is a box that is moved and faded, not a CSS transition. Any new per-key motion is measured with `perf.ts --against main` first.
 - **Fast switching never waits.** When a screen, card or value comes in, the one it replaces leaves immediately. A repeated animation restarts instead of queuing.
 - **One easing curve:** `cubic-bezier(0.2, 0.7, 0.2, 1)`: fast start, soft landing. No bounce, no overshoot.
 - **Durations:**
 
   | change | duration |
   |---|---|
+  | caret gliding to the next letter | 90 ms |
   | hover, press, selected option's tint | 150 ms |
   | value changing in place (picker choice), toast | 160–180 ms |
   | screen, card, dialog, Basics step, mode tab | 200 ms |

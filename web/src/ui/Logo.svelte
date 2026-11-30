@@ -28,14 +28,14 @@
 
 <span
   aria-hidden="true"
-  class="flex size-11 flex-none items-end justify-center rounded-xl bg-accent pb-[11px] shadow-[0_3px_0_var(--accent-edge)] [@media(max-height:620px)]:size-8 [@media(max-height:620px)]:rounded-lg [@media(max-height:620px)]:pb-2"
-  ><span class="h-1 w-[22px] rounded-full bg-on-accent [@media(max-height:620px)]:w-4"></span></span
+  class="flex size-11 flex-none items-end justify-center rounded-xl bg-accent pb-[11px] shadow-[0_3px_0_var(--accent-edge)] [@media(max-height:800px)]:size-8 [@media(max-height:800px)]:rounded-lg [@media(max-height:800px)]:pb-2"
+  ><span class="h-1 w-[22px] rounded-full bg-on-accent [@media(max-height:800px)]:w-4"></span></span
 >
 <span class="flex flex-col gap-[7px] max-md:hidden" data-name>
   <span class="text-[27px] leading-none font-bold tracking-[-0.03em] whitespace-nowrap"
     >{#each NAME as ch, i (i)}<span class="{i >= SPLIT ? 'text-accent-text' : ''} {i < name ? '' : 'opacity-0'}">{ch}</span>{/each}</span
   >
-  <span class="font-mono text-xs leading-none tracking-[0.02em] whitespace-nowrap [@media(max-height:620px)]:hidden"
+  <span class="font-mono text-xs leading-none tracking-[0.02em] whitespace-nowrap [@media(max-height:800px)]:hidden"
     >{#each words as { w, at }, wi (wi)}{#if wi > 0}{" "}{/if}<span style:color="color-mix(in srgb, var(--ink) {shade(wi)}%, transparent)"
         >{#each w as ch, i (i)}<span class={at + i < idea ? "" : "opacity-0"}>{ch}</span>{/each}</span
       >{/each}</span

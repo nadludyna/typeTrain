@@ -2,13 +2,13 @@
   // The header: the logo with the site's idea after the name on the left;
   // on the right the modes as one row of icons (the open one shows its name,
   // opening as the one you leave closes)
-  // and the page's own buttons: language, stats, theme, settings.
-  import { app, type Mode, type Screen } from "../core/state.svelte";
+  // and the page's own buttons: language and theme. Stats and settings are
+  // in the footer, with their keys.
+  import { app, type Screen } from "../core/state.svelte";
   import { LANGS, T } from "../core/texts.svelte";
   import Logo from "./Logo.svelte";
   import { swap } from "./swap";
 
-  let { mode }: { mode: Mode | null } = $props();
 
   // Each mode has its own colour: the icon always, the tab's tint when it is open.
   // light: a deeper shade of each, so it reads on paper
@@ -31,7 +31,7 @@
 </script>
 
 <!-- the modes drop to a line of their own only on a narrow phone; a short screen keeps one slim line -->
-<header class="grid grid-cols-[1fr_auto] items-center gap-6 px-8 py-3 [@media(max-height:960px)]:py-2.5 [@media(max-height:620px)]:py-1.5 max-md:gap-3 max-md:px-4 max-[560px]:grid-cols-[auto_1fr]">
+<header class="grid grid-cols-[1fr_auto] items-center gap-6 px-8 py-3 [@media(max-height:960px)]:py-2.5 [@media(max-height:800px)]:py-1.5 max-md:gap-3 max-md:px-4 max-[560px]:grid-cols-[auto_1fr]">
   <a href="/" data-logo class="flex items-center gap-3.5 justify-self-start {app.intro === 'logo' ? 'invisible' : ''}" aria-label="typeTrain">
     <Logo />
   </a>
@@ -96,21 +96,6 @@
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d={GLOBE} /></svg>
       {app.lang}
     </button>
-    <!-- Basics has no stats: the button keeps its place unseen, so nothing beside it moves; on a phone, where the row has room to spare, it goes -->
-    <button
-        type="button"
-        class="{icon} {app.statsOpen ? 'bg-raised text-ink' : ''} {mode ? '' : 'invisible max-md:hidden'}"
-        disabled={!mode}
-        aria-label={T.nav.stats}
-        aria-pressed={app.statsOpen}
-        aria-keyshortcuts="`"
-        title={T.nav.stats}
-        onclick={() => (app.statsOpen = !app.statsOpen)}
-      >
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"
-          ><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg
-        >
-      </button>
     <button
       type="button"
       class={icon}
@@ -120,22 +105,6 @@
     >
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
         ><path d={app.theme === "dark" ? MOON : SUN} /></svg
-      >
-    </button>
-    <button
-      type="button"
-      class={icon}
-      aria-label={T.nav.settings}
-      aria-keyshortcuts="Escape"
-      title={T.nav.settings}
-      onclick={() => (app.settingsOpen = true)}
-    >
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
-        ><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1" /><circle cx="15" cy="6" r="2" /><circle cx="9" cy="12" r="2" /><circle
-          cx="17"
-          cy="18"
-          r="2"
-        /></svg
       >
     </button>
   </div>

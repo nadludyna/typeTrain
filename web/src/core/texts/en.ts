@@ -188,7 +188,7 @@ export const en = {
   "guide.modes.title": "Modes",
   "guide.modes.text": "Basics, Learn, Reinforce, and Freetype — each sharpens one part of your typing.",
   "guide.top.title": "Your space",
-  "guide.top.text": "Language, stats, theme, and backup settings — all tucked up here.",
+  "guide.top.text": "Language and theme.",
   "guide.keyboard.title": "Keyboard",
   "guide.keyboard.text": "Lights up the next key and finger color. Flip the hand guide on its case.",
   "guide.day.title": "Today",

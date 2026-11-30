@@ -20,15 +20,24 @@
   }
 
   // A key of the page as a button: a click presses that key, so the button
-  // does exactly what the key does, wherever the key is handled.
+  // does exactly what the key does, wherever the key is handled. Settings is
+  // the exception: over the stats Escape means back, so its button opens the
+  // settings itself and does what it says.
   interface Hint {
     chip: string;
     label: string;
     shortcut: string;
     key: KeyboardEventInit;
+    act?: () => void;
   }
   const hints: Hint[] = $derived.by(() => {
-    const settings: Hint = { chip: "esc", label: T.nav.settings, shortcut: "Escape", key: { key: "Escape", code: "Escape" } };
+    const settings: Hint = {
+      chip: "esc",
+      label: T.nav.settings,
+      shortcut: "Escape",
+      key: { key: "Escape", code: "Escape" },
+      act: () => (app.settingsOpen = true),
+    };
     return mode
       ? [
           { chip: "tab", label: T.footer.newRound, shortcut: "Tab", key: { key: "Tab", code: "Tab" } },
@@ -44,7 +53,7 @@
   };
 </script>
 
-<footer class="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-6 px-8 py-3 [@media(max-height:620px)]:py-1.5 text-[13px] text-dim max-md:grid-cols-[1fr_auto] max-md:gap-4 max-md:px-4">
+<footer class="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-6 px-8 py-3 [@media(max-height:800px)]:py-1.5 text-[13px] text-dim max-md:grid-cols-[1fr_auto] max-md:gap-4 max-md:px-4">
   <div class="flex items-center gap-4 justify-self-start whitespace-nowrap" data-guide="day">
     <span class="flex items-center gap-2" title={T.footer.todayTip}>
       <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" class="-rotate-90">
@@ -78,7 +87,7 @@
         type="button"
         class="ghost whitespace-nowrap {i > 0 ? 'max-lg:hidden' : ''}"
         aria-keyshortcuts={h.shortcut}
-        onclick={() => press(h.key)}
+        onclick={() => (h.act ? h.act() : press(h.key))}
       >
         <kbd class="kbd">{h.chip}</kbd>{h.label}
       </button>

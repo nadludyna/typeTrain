@@ -1,11 +1,13 @@
 // Typing latency: node e2e/perf.ts [--mode freetype] [--runs 3] [--slow 6]
-// [--bare] [--against main], from web/. Three numbers: style recalc per key
-// at full speed, key → caret start and the share of slow frames with the CPU
-// slowed down. Without --against it measures the server on :3000; with it,
-// it builds that git ref and this code, runs each on :3000 in turn (which
-// must be free), alternating for --rounds rounds, and prints both side by
-// side: the slow frames move a lot between runs, so only numbers measured
-// side by side compare.
+// [--bare] [--against main] [--goal 15], from web/. Three numbers: style
+// recalc per key at full speed, key → caret start and the share of slow
+// frames with the CPU slowed down. Without --against it measures the server
+// on :3000, and with --goal it fails when the slow frames are over that many
+// percent (DESIGN.md's goal is 15; CI runs it so). With --against it
+// builds that git ref and this code, runs each on :3000 in turn (which must
+// be free), alternating for --rounds rounds, and prints both side by side:
+// the slow frames move a lot between runs, so only numbers measured side by
+// side compare.
 
 import { type ChildProcess, execFileSync, spawn } from "node:child_process";
 import { existsSync, mkdtempSync, rmSync } from "node:fs";
@@ -34,6 +36,8 @@ const opt = {
   bare: "bare" in args,
   against: args.against,
   rounds: Number(args.rounds ?? 2),
+  // the slow frames' goal in % (DESIGN.md, Cheap per keystroke)
+  goal: args.goal === undefined ? undefined : Number(args.goal),
 };
 
 interface Probe {
@@ -150,6 +154,10 @@ if (!opt.against) {
   console.log(`  style recalc per key   ${fmt(n.recalc)} ms   (full speed)`);
   console.log(`  key -> caret start     ${fmt(n.caret, 0)} ms    (CPU ${opt.slow}x slower)`);
   console.log(`  slow frames (>25 ms)   ${fmt(n.slow, 0)}%    (CPU ${opt.slow}x slower)`);
+  if (opt.goal !== undefined && n.slow > opt.goal) {
+    console.error(`perf: ${fmt(n.slow, 0)}% slow frames, over the goal of ${opt.goal}%`);
+    process.exitCode = 1;
+  }
 } else {
   if (await serving()) {
     console.error("perf: something already serves :3000. Stop it and run again: a busy machine reads slow.");

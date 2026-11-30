@@ -71,3 +71,37 @@ jobs:
           name: browser-checks
           path: web/test-results/
           retention-days: 7
+
+  # The typing screen's speed goal (DESIGN.md, Cheap per keystroke) on CI's
+  # browser: perf.ts types into Learn and Freetype with the CPU slowed 6× and
+  # fails over 15 % slow frames. The numbers go to the run's summary.
+  speed:
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Build and start the site
+        run: |
+          cd web && npm ci && npx playwright install --with-deps chromium && npm run build && cd ..
+          go build -o "$RUNNER_TEMP/typetrain" ./cmd/typetrain
+          ADDR=localhost:3000 "$RUNNER_TEMP/typetrain" &
+          for i in $(seq 30); do curl -sf localhost:3000 >/dev/null && break; sleep 1; done
+      - name: Measure
+        working-directory: web
+        shell: bash # with pipefail: tee keeps perf.ts's failure
+        run: |
+          status=0
+          for mode in learn freetype; do
+            node e2e/perf.ts --mode "$mode" --goal 15 2>&1 | tee -a speed.txt || status=1
+          done
+          { echo '```'; cat speed.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit $status

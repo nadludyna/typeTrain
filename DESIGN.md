@@ -21,7 +21,7 @@ Check every interface change against this list before showing it.
 10. **Check the whole and the detail.** Review every change two ways:
     - across all screens (does it fit with the rest?);
     - up close (edges, alignment, a 14 px label).
-11. **Cheap per keystroke.** Nothing on the typing screen recalculates or animates every frame. A key press changes at most a `transform`.
+11. **Cheap per keystroke.** Nothing on the typing screen recalculates or animates every frame. A key press changes at most a `transform`. Measured by `web/e2e/perf.ts`: with the CPU slowed 6×, at most 15 % of frames take over 25 ms while typing (CI checks it on every pull request).
 
 ## Motion
 

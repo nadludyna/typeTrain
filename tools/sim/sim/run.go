@@ -1,7 +1,10 @@
 package sim
 
 import (
+	"cmp"
 	"math/rand"
+	"slices"
+	"strings"
 
 	"typetrain/internal/config"
 )
@@ -193,4 +196,90 @@ func mean(of func(string) float64, letters []string) float64 {
 		sum += of(c)
 	}
 	return sum / float64(len(letters))
+}
+
+// Rhythm is where Freetype rounds leave a typist with stumble pairs.
+type Rhythm struct {
+	Start, End   float64 // the median consistency of the first and the last Window rounds, %
+	List         int     // the word list at the end
+	Top          int     // rounds to reach the last word list; 0 for not reached
+	Named        int     // the pairs Freetype names after ControlRounds rounds
+	Right        int     // how many of them the typist stumbles on
+	Seen, Hidden float64 // the mean extra time left then on the pairs the trainer sees and on the hidden ones, ms
+}
+
+// RunRhythm types FreetypeRounds rounds of Freetype. The typist stumbles on
+// StumblePairs pairs drawn among the most common of the first word list, in
+// twos next to each other in frequency; with control, one pair of each two
+// is hidden.
+func RunRhythm(cfg config.Config, p Params, seed int64, from Words, control bool) (Rhythm, error) {
+	app, t, rng, err := start(cfg, p, seed)
+	if err != nil {
+		return Rhythm{}, err
+	}
+	seen, hidden := controlPairs(commonPairs(app.Corpus()[:app.List()], p.CommonPairs), 0, p.StumblePairs/2, rng)
+	for i := range seen {
+		t.Stumble(seen[i], p.StumbleMs, false)
+		t.Stumble(hidden[i], p.StumbleMs, control)
+	}
+	all := append(slices.Clone(seen), hidden...)
+	out := Rhythm{}
+	var cons []float64
+	for r := 1; r <= p.FreetypeRounds; r++ {
+		c, err := app.FreetypeRound(t, from, rng)
+		if err != nil {
+			return Rhythm{}, err
+		}
+		if c != nil {
+			cons = append(cons, *c)
+		}
+		if out.Top == 0 && app.List() == cfg.Freetype.Lists[len(cfg.Freetype.Lists)-1] {
+			out.Top = r
+		}
+		if r == p.ControlRounds {
+			out.Named = len(app.Stumbles())
+			for _, pr := range app.Stumbles() {
+				if slices.Contains(all, pr) {
+					out.Right++
+				}
+			}
+			out.Seen, out.Hidden = mean(t.Delay, seen), mean(t.Delay, hidden)
+			if !control {
+				out.Seen = mean(t.Delay, all)
+				out.Hidden = out.Seen
+			}
+		}
+	}
+	out.List = app.List()
+	if w := min(p.Window, len(cons)); w > 0 {
+		out.Start, out.End = medianOf(cons[:w]), medianOf(cons[len(cons)-w:])
+	}
+	return out, nil
+}
+
+// commonPairs is the n pairs of letters most common inside the words, the
+// most common first.
+func commonPairs(words []string, n int) []string {
+	count := map[string]int{}
+	for _, w := range words {
+		r := []rune(w)
+		for i := 1; i < len(r); i++ {
+			count[string(r[i-1:i+1])]++
+		}
+	}
+	pairs := make([]string, 0, len(count))
+	for pr := range count {
+		pairs = append(pairs, pr)
+	}
+	slices.SortFunc(pairs, func(a, b string) int { return cmp.Or(count[b]-count[a], strings.Compare(a, b)) })
+	return pairs[:min(n, len(pairs))]
+}
+
+func medianOf(v []float64) float64 {
+	v = slices.Clone(v)
+	slices.Sort(v)
+	if n := len(v); n%2 == 0 {
+		return (v[n/2-1] + v[n/2]) / 2
+	}
+	return v[len(v)/2]
 }

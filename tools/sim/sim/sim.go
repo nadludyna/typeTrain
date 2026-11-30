@@ -28,6 +28,12 @@ func Default() Params {
 
 		ReinforceRounds: 300,
 		ControlRounds:   30,
+
+		FreetypeRounds: 100,
+		StumblePairs:   6,
+		StumbleMs:      400,
+		CommonPairs:    30,
+		Window:         10,
 	}
 }
 
@@ -52,18 +58,26 @@ type Params struct {
 
 	ReinforceRounds int // Reinforce rounds each typist types
 	ControlRounds   int // Reinforce rounds of the control group: later every letter is at the floor
+
+	FreetypeRounds int     // Freetype rounds each typist types
+	StumblePairs   int     // pairs a typist stumbles on, drawn among the CommonPairs most common
+	StumbleMs      float64 // the extra time of a stumble pair at the start
+	CommonPairs    int
+	Window         int // rounds whose median consistency is told, at the start and at the end
 }
 
 type Typist struct {
 	err    map[string]float64
 	time   map[string]float64
-	hidden map[string]bool
+	pairs  map[string]float64 // the extra time of a stumble pair's second letter, ms
+	hidden map[string]bool    // letters and pairs whose presses reach the trainer as average
 	rng    *rand.Rand
 	p      Params
 }
 
 func NewTypist(letters []string, p Params, rng *rand.Rand) *Typist {
-	t := &Typist{err: map[string]float64{}, time: map[string]float64{}, hidden: map[string]bool{}, rng: rng, p: p}
+	t := &Typist{err: map[string]float64{}, time: map[string]float64{}, pairs: map[string]float64{},
+		hidden: map[string]bool{}, rng: rng, p: p}
 	for _, c := range letters {
 		t.err[c] = p.ErrMin + rng.Float64()*(p.ErrMax-p.ErrMin)
 		t.time[c] = p.TimeMin + rng.Float64()*(p.TimeMax-p.TimeMin)
@@ -89,9 +103,21 @@ func (t *Typist) Weaken(c string, err, ms float64, hidden bool) {
 // Ms is the letter's time per press now.
 func (t *Typist) Ms(c string) float64 { return t.time[c] }
 
+// Stumble makes the second letter of the pair (two letters) ms slower when
+// it follows the first; the delay shrinks by LearnRate with every press of
+// the pair. Hidden, the pair's presses reach the trainer at the mean time.
+func (t *Typist) Stumble(pair string, ms float64, hidden bool) {
+	t.pairs[pair] = ms
+	t.hidden[pair] = hidden
+}
+
+// Delay is the pair's extra time now, ms.
+func (t *Typist) Delay(pair string) float64 { return t.pairs[pair] }
+
 // Type is the presses of a text, as the browser sends them: spaces included.
 func (t *Typist) Type(text string) []engine.Sample {
 	var out []engine.Sample
+	prev := ""
 	for _, r := range text {
 		c := string(r)
 		smp := engine.Sample{Char: c}
@@ -102,20 +128,28 @@ func (t *Typist) Type(text string) []engine.Sample {
 				smp.Errors = 1
 			}
 			smp.Ms = t.time[c] * (1 + t.p.TimeNoise*(2*t.rng.Float64()-1))
+			if d, ok := t.pairs[prev+c]; ok {
+				smp.Ms += d
+				t.pairs[prev+c] = d * (1 - t.p.LearnRate)
+			}
 			t.err[c] = t.p.ErrFloor + (t.err[c]-t.p.ErrFloor)*(1-t.p.LearnRate)
 			t.time[c] = t.p.TimeFloor + (t.time[c]-t.p.TimeFloor)*(1-t.p.LearnRate)
 		}
 		out = append(out, smp)
+		prev = c
 	}
 	return out
 }
 
-// Seen is the presses as the trainer gets them: a hidden letter's press is
-// clean and takes the mean time of the other letters' presses.
+// Seen is the presses as the trainer gets them: a press of a hidden letter,
+// or of the second letter of a hidden pair, is clean and takes the mean time
+// of the other presses.
 func (t *Typist) Seen(samples []engine.Sample) []engine.Sample {
+	hidden := make([]bool, len(samples))
 	ms, n := 0.0, 0
-	for _, s := range samples {
-		if s.Char != " " && !t.hidden[s.Char] {
+	for i, s := range samples {
+		hidden[i] = t.hidden[s.Char] || i > 0 && t.hidden[samples[i-1].Char+s.Char]
+		if s.Char != " " && !hidden[i] {
 			ms, n = ms+s.Ms, n+1
 		}
 	}
@@ -124,7 +158,7 @@ func (t *Typist) Seen(samples []engine.Sample) []engine.Sample {
 	}
 	out := make([]engine.Sample, len(samples))
 	for i, s := range samples {
-		if t.hidden[s.Char] {
+		if hidden[i] {
 			s.Errors, s.Typed, s.Ms = 0, "", ms
 		}
 		out[i] = s

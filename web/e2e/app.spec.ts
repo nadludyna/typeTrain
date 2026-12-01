@@ -84,8 +84,12 @@ test("Basics: five lines a step, then the next opens by itself; arrows go back a
   await step("First words — done without looking");
   await page.keyboard.press("Enter");
   await step("Tried touch typing before?");
-  await page.keyboard.press("3"); // Yes
+  await page.keyboard.press("3"); // Yes: you type blind already, so Reinforce takes you from here
+  await expect(
+    page.getByRole("navigation", { name: "Modes" }).getByRole("button", { name: "Reinforce" }),
+  ).toHaveAttribute("aria-current", "page");
   await expect(page.locator("[data-text]")).toBeVisible();
+  // and Learn, if you go back to it, starts past its first letters
   const stats = await page.request.get("/api/learn/stats").then((r) => r.json());
   expect(stats.unlocked).toBe(10);
 });
@@ -299,11 +303,12 @@ test("the wheel steps every switch: the kind of round and Reinforce's goal", asy
   await kinds.hover();
   await page.mouse.wheel(0, -100);
   await expect(kinds.getByRole("button", { pressed: true })).not.toHaveText("Standard");
-  const goal = page.getByRole("group", { name: "Goal" });
-  await expect(goal).toContainText("30");
+  // the goal is a picker, as every other number on the page
+  const goal = page.getByRole("spinbutton", { name: "Speed goal" });
+  await expect(goal).toHaveAttribute("aria-valuetext", "30 wpm");
   await goal.hover();
   await page.mouse.wheel(0, -100);
-  await expect(goal).toContainText("40");
+  await expect(goal).toHaveAttribute("aria-valuetext", "40 wpm");
 });
 
 test("stats open on the key left of 1, whatever the layout, and Escape closes them", async ({ page }) => {
@@ -431,6 +436,18 @@ test("a slow connection: a round's end says it is saving until its result comes"
   await expect(saving).toBeVisible();
   await expect(page.getByRole("region", { name: "Result" })).toBeVisible();
   await expect(saving).toBeHidden();
+});
+
+test("a phone reaches the stats and Settings, though its footer hides their keys", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "Settings" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: "Stats", exact: true })).toBeHidden(); // Basics has no stats
+  await page.getByRole("button", { name: "Reinforce" }).click();
+  await page.getByRole("button", { name: "Stats", exact: true }).click();
+  await expect(page.getByRole("region", { name: "Reinforce Stats" })).toBeVisible();
 });
 
 test("alt+1 to alt+4 open the modes from anywhere, the typing screen too, with no mouse", async ({ page }) => {

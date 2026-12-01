@@ -59,8 +59,9 @@ export const ru: Table = {
   "checkin.no": "Пока нет",
   "checkin.little": "Немного",
   "checkin.yes": "Да",
-  "checkin.why": "От этого зависит, со скольких букв начнём.",
+  "checkin.why": "От этого зависит, с чего начнём.",
   "checkin.start": "Стартуем с {n} букв",
+  "checkin.toReinforce": "Сразу в Отработку",
   "checkin.calm": "Ошибиться тут нельзя — печатай чисто, и новые буквы откроются сами.",
   "finish.title": "Все буквы теперь твои!",
   "finish.took":
@@ -81,8 +82,7 @@ export const ru: Table = {
   "kind.tip.sprint": "15 секунд на словах, которые уже в пальцах.",
   "level.label": "Слова",
   "goal.label": "Цель",
-  "goal.down": "Ниже",
-  "goal.up": "Поднять цель",
+  "goal.speed": "Цель по скорости",
   "goal.wpm": "{n} сл/мин",
   standing: "{up} из {of} раундов до следующего уровня",
   toNext:

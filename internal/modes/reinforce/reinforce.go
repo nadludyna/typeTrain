@@ -97,6 +97,7 @@ type Stats struct {
 	Goal       float64          `json:"goal"`    // the speed goal, wpm
 	Step       int              `json:"step"`
 	LastStep   int              `json:"lastStep"`
+	Goals      []float64        `json:"goals"`      // the goal at each step, 0 to LastStep: the picker's choices
 	WordLevels []int            `json:"wordLevels"` // each level's words: the n most common
 	Standing   trainer.Standing `json:"standing"`   // where the rounds leave the word level
 	Pairs      []levels.Pair    `json:"pairs"`      // the pairs that slow the last rounds down
@@ -130,9 +131,13 @@ func (m mode) stats(w http.ResponseWriter, r *http.Request, user string) {
 		return
 	}
 	lap := min(max(p.Lap, 0), m.t.LastLap())
+	goals := make([]float64, m.t.LastLap()+1)
+	for i := range goals {
+		goals[i] = m.t.Params(i).TargetWPM
+	}
 	sizes := m.t.Cfg.WordLevels[:len(m.t.Words.Levels)]
 	trainer.JSON(w, Stats{
-		Letters: m.t.Letters(p, len(m.t.Words.Gen.Order())), Goal: m.t.Params(lap).TargetWPM, Step: lap, LastStep: m.t.LastLap(),
+		Letters: m.t.Letters(p, len(m.t.Words.Gen.Order())), Goal: m.t.Params(lap).TargetWPM, Step: lap, LastStep: m.t.LastLap(), Goals: goals,
 		WordLevels: sizes, Standing: m.standing(rounds), Pairs: m.t.Pairs(rounds[:min(len(rounds), m.t.Cfg.Levels.WeakRounds)]),
 		Owned: m.t.OwnedPerList(v, sizes), WeakSpots: m.t.WeakSpots(learning),
 		History: trainer.HistoryOf(rounds, length), Profile: m.t.Profile(learning), Tired: m.t.Tired(rounds),

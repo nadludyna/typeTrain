@@ -9,19 +9,18 @@
   import ControlLine from "../ui/ControlLine.svelte";
   import Field from "../ui/Field.svelte";
   import Picker from "../ui/Picker.svelte";
-  import { wheel } from "../ui/wheel";
+  import { toast } from "../ui/messages.svelte";
   import KindPicker from "./KindPicker.svelte";
   import { refreshReinforce, setLevel } from "./reinforce";
 
   const s = $derived(app.reinforce);
 
-  async function step(by: number) {
-    if (!s) return;
-    await post<Step>("/api/reinforce/step", { step: Math.min(s.lastStep, Math.max(0, s.step + by)) });
-    await refreshReinforce();
+  // the speed goal, picked by hand: the server keeps the step, and the stats follow
+  function setStep(step: number) {
+    post<Step>("/api/reinforce/step", { step })
+      .then(refreshReinforce)
+      .catch(() => toast(T.server));
   }
-  const stepper =
-    "grid size-[30px] place-items-center rounded-lg bg-raised text-base font-semibold hover:text-accent-text disabled:opacity-40";
 </script>
 
 {#if s}
@@ -49,20 +48,7 @@
     </Field>
     <span class="ml-auto max-md:contents">
       <Field label={T.goal.label}>
-        <span
-          class="flex items-center gap-0.5"
-          role="group"
-          aria-label={T.goal.label}
-          use:wheel={(by) => {
-            if (by < 0 ? s.step > 0 : s.step < s.lastStep) step(by);
-          }}
-        >
-          <button type="button" class={stepper} aria-label={T.goal.down} disabled={s.step === 0} onclick={() => step(-1)}>−</button>
-          <span class="min-w-[64px] text-center font-mono text-sm font-semibold whitespace-nowrap tabular-nums"
-            >{s.goal} <span class="font-medium text-dim">{T.live.wpm}</span></span
-          >
-          <button type="button" class={stepper} aria-label={T.goal.up} disabled={s.step === s.lastStep} onclick={() => step(1)}>+</button>
-        </span>
+        <Picker label={T.goal.speed} value={s.step} pick={setStep} options={s.goals.map((g, i) => ({ value: i, label: T.goal.wpm(g) }))} />
       </Field>
     </span>
   </ControlLine>

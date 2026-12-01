@@ -101,8 +101,7 @@ function build(lang: Lang) {
     level: { label: s("level.label") },
     goal: {
       label: s("goal.label"),
-      down: s("goal.down"),
-      up: s("goal.up"),
+      speed: s("goal.speed"),
       wpm: (n: number) => s("goal.wpm", { n }),
     },
     standing: (u: number, of: number) => s("standing", { up: u, of }),
@@ -143,6 +142,7 @@ function build(lang: Lang) {
       yes: s("checkin.yes"),
       why: s("checkin.why"),
       start: (n: number) => s("checkin.start", { n }, n),
+      toReinforce: s("checkin.toReinforce"),
       calm: s("checkin.calm"),
     },
     finish: {

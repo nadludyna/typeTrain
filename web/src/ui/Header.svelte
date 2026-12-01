@@ -3,7 +3,8 @@
   // on the right the modes, each by its icon and name, the open one tinted
   // with its colour as a chosen option is (ui/Segments.svelte), and the page's
   // own buttons: language and theme. Stats and settings are in the footer,
-  // with their keys.
+  // with their keys; a phone's footer hides the keys, so there they stand
+  // here too, as icons.
   import { app, SCREENS, type Screen } from "../core/state.svelte";
   import { LANGS, T } from "../core/texts.svelte";
   import Logo from "./Logo.svelte";
@@ -13,16 +14,21 @@
   const reveal = new Reveal(() => T.idea.length);
 
   // Each mode has its own colour: the icon always, the tab's tint when it is open.
+  // Each icon is what the screen trains: Basics a key with its home bump, Learn
+  // accuracy (a target hit), Reinforce speed (a gauge), Freetype rhythm (a metronome).
   // light: a deeper shade of each, so it reads on paper
   const TABS: { id: Screen; color: string; light: string; icon: string }[] = [
-    { id: "welcome", color: "#e9c85e", light: "#84702c", icon: "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" },
-    { id: "learn", color: "#69c27e", light: "#2f9a44", icon: "M22 9L12 4 2 9l10 5 10-5zM6 11v5c3 2.5 9 2.5 12 0v-5" },
-    { id: "reinforce", color: "#e99355", light: "#d46a0c", icon: "M3 17l6-6 4 4 8-8M15 7h6v6" },
-    { id: "freetype", color: "#5db2f7", light: "#1f6fd6", icon: "M20 4c-6 0-11 5-12 12l-4 4M8 16c4 0 8-3 9-8" },
+    { id: "welcome", color: "#e9c85e", light: "#84702c", icon: "M6 4h12a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3zM10 16h4" },
+    { id: "learn", color: "#69c27e", light: "#2f9a44", icon: "M12 4a8 8 0 1 0 8 8M12 8a4 4 0 1 0 4 4M12 12l8-8M16 4h4v4" },
+    { id: "reinforce", color: "#e99355", light: "#d46a0c", icon: "M5.6 18.4a9 9 0 1 1 12.8 0M12 13l4-5" },
+    { id: "freetype", color: "#5db2f7", light: "#1f6fd6", icon: "M9 3h6l4 18H5zM12 16l5.5-10M7 16h10" },
   ];
   const MOON = "M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z";
   const SUN =
     "M12 3v2M12 19v2M5 5l1.4 1.4M17.6 17.6 19 19M3 12h2M19 12h2M5 19l1.4-1.4M17.6 6.4 19 5M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z";
+  // a phone's way to the stats and the settings (the footer hides their keys there)
+  const BARS = "M5 20v-8M12 20V5M19 20v-5";
+  const SLIDERS = "M4 7h9M17 7h3M15 5v4M4 12h3M11 12h9M9 10v4M4 17h11M19 17h1M17 15v4";
   const GLOBE = "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9M12 3C9.5 5.5 8.2 8.5 8.2 12s1.3 6.5 3.8 9";
   // the language goes round: en, pl, ru, en
   const nextLang = $derived(LANGS[(LANGS.indexOf(app.lang) + 1) % LANGS.length] ?? "en");
@@ -83,6 +89,18 @@
   </nav>
 
   <div class="flex items-center gap-1 justify-self-end" data-guide="top">
+    {#if app.screen !== "welcome"}
+      <button type="button" class="{icon} md:hidden" aria-label={T.nav.stats} title={T.nav.stats} onclick={() => (app.statsOpen = true)}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"
+          ><path d={BARS} /></svg
+        >
+      </button>
+    {/if}
+    <button type="button" class="{icon} md:hidden" aria-label={T.nav.settings} title={T.nav.settings} onclick={() => (app.settingsOpen = true)}>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"
+        ><path d={SLIDERS} /></svg
+      >
+    </button>
     <button
       type="button"
       class="flex h-10 items-center gap-1.5 rounded-[10px] px-2.5 font-mono text-[13px] font-semibold text-dim uppercase hover:text-ink"

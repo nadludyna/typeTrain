@@ -203,6 +203,7 @@ export interface ReinforceStats {
   goal: number;
   step: number;
   lastStep: number;
+  goals: number[];
   wordLevels: number[];
   standing: Standing;
   pairs: Pair[];

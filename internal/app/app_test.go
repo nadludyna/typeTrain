@@ -186,8 +186,13 @@ func TestReinforce(t *testing.T) {
 	if code, out := call(t, h, "POST", "/api/reinforce/step", `{"step":2}`); code != 200 || out["goal"] != 50.0 {
 		t.Fatalf("step by hand: %d %v", code, out)
 	}
-	if _, st := call(t, h, "GET", "/api/reinforce/stats", ""); st["goal"] != 50.0 || st["step"] != 2.0 {
+	_, st = call(t, h, "GET", "/api/reinforce/stats", "")
+	if st["goal"] != 50.0 || st["step"] != 2.0 {
 		t.Fatalf("the step is kept: %v", st["goal"])
+	}
+	// every goal there is, step by step, for the picker over the text
+	if goals, _ := st["goals"].([]any); len(goals) != int(st["lastStep"].(float64))+1 || goals[0] != 30.0 || goals[2] != 50.0 {
+		t.Fatalf("goals: %v, last step %v", st["goals"], st["lastStep"])
 	}
 	if _, learn := call(t, h, "GET", "/api/learn/stats", ""); get(learn, "history", "count") != 0.0 {
 		t.Fatal("Reinforce's rounds are not Learn's")

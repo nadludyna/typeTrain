@@ -59,8 +59,9 @@ export const pl: Table = {
   "checkin.no": "Jeszcze nie",
   "checkin.little": "Trochę",
   "checkin.yes": "Tak",
-  "checkin.why": "Od tego zależy, z iloma literami wystartujesz.",
+  "checkin.why": "Od tego zależy, od czego zaczniesz.",
   "checkin.start": "Startujesz z {n} literami",
+  "checkin.toReinforce": "Od razu do Utrwalania",
   "checkin.calm": "Każdy wybór jest dobry — trafiaj w klawisze, a kolejne litery same się otworzą.",
   "finish.title": "Wszystkie litery są twoje!",
   "finish.took":
@@ -81,8 +82,7 @@ export const pl: Table = {
   "kind.tip.sprint": "15 sekund na słowach, które już znasz.",
   "level.label": "Słowa",
   "goal.label": "Cel",
-  "goal.down": "Obniż cel",
-  "goal.up": "Podnieś cel",
+  "goal.speed": "Cel prędkości",
   "goal.wpm": "{n} sł./min",
   standing: "{up} z {of} rund do kolejnego poziomu",
   toNext:

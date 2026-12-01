@@ -1,6 +1,7 @@
 <script lang="ts">
-  // Reinforce's line over the text: which words (and how close the next
-  // level is), what kind of round, and the speed goal.
+  // Reinforce's line over the text, one row: which words (and, as dots, how
+  // many rounds at the goal the next level still needs: the stats name it),
+  // what kind of round, and the speed goal.
   import { post } from "../core/api";
   import type { Step } from "../core/api-types";
   import { app } from "../core/state.svelte";
@@ -13,8 +14,6 @@
   import { refreshReinforce, setLevel } from "./reinforce";
 
   const s = $derived(app.reinforce);
-  const nextLevel = $derived(s?.wordLevels[app.level]);
-  const left = $derived(s ? Math.max(0, s.standing.passesUp - s.standing.passes) : 0);
 
   async function step(by: number) {
     if (!s) return;
@@ -35,17 +34,14 @@
         options={s.wordLevels.map((n, i) => ({ value: i + 1, label: T.words(n) }))}
       />
       <span
-        class="flex items-center gap-2 text-[13px] font-medium whitespace-nowrap text-sub max-md:whitespace-normal"
+        class="flex gap-1"
         role="img"
         aria-label={T.standing(s.standing.passes, s.standing.passesUp)}
         title={T.standing(s.standing.passes, s.standing.passesUp)}
       >
-        <span class="flex gap-1">
-          {#each Array(s.standing.passesUp) as _, i (i)}
-            <span class="size-2 rounded-full {i < s.standing.passes ? 'bg-good' : 'bg-track'}"></span>
-          {/each}
-        </span>
-        {#if nextLevel}{T.toNext(left, T.words(nextLevel))}{/if}
+        {#each Array(s.standing.passesUp) as _, i (i)}
+          <span class="size-2 rounded-full {i < s.standing.passes ? 'bg-good' : 'bg-track'}"></span>
+        {/each}
       </span>
     </Field>
     <Field label={T.kind.label}>

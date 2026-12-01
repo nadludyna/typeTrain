@@ -40,6 +40,13 @@ export interface RoundResult {
   words: WordSpeed[]; // Freetype's card shows them; empty elsewhere
 }
 
+/** slowestFirst is the words from slow to fast; a word without a speed goes last, equal ones keep the typing order. */
+export function slowestFirst(words: WordSpeed[]): WordSpeed[] {
+  return words.toSorted((a, b) =>
+    a.wpm === null || b.wpm === null ? Number(a.wpm === null) - Number(b.wpm === null) : a.wpm - b.wpm,
+  );
+}
+
 /** previous is the rounds before this one, oldest first, from a history that holds this round first. */
 export function previous(history: Round[], n = PAST_ROUNDS): Round[] {
   return history.slice(1, n + 1).reverse();

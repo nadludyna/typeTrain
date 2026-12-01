@@ -30,6 +30,49 @@ async function scan(page: Page, state: string) {
   expect(found, state).toEqual([]);
 }
 
+/**
+ * lowContrast lists the heatmap's keys whose letter or percentage reads under
+ * 4.5:1 on the key. Axe skips text on a gradient, and a key's face is one: its
+ * colour is the stop at 45 %. Runs in the page.
+ */
+function lowContrast(): string[] {
+  const ctx = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+  if (!ctx) return ["no canvas"];
+  const rgba = (css: string) => {
+    ctx.clearRect(0, 0, 1, 1);
+    ctx.fillStyle = css;
+    ctx.fillRect(0, 0, 1, 1);
+    const [r = 0, g = 0, b = 0, a = 0] = ctx.getImageData(0, 0, 1, 1).data;
+    return [r, g, b, a / 255] as const;
+  };
+  const lum = (c: readonly number[]) => {
+    const [r = 0, g = 0, b = 0] = c.map((v) =>
+      v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4,
+    );
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const out: string[] = [];
+  for (const key of document.querySelectorAll("section[aria-label] [data-key]")) {
+    const face = key.firstElementChild;
+    const pct = face?.querySelector(".font-mono");
+    if (!face || !pct) continue; // only the keys with a percentage are the heatmap's
+    const stop = /(color\([^)]*\)|rgba?\([^)]*\)) 45%/.exec(getComputedStyle(face).backgroundImage)?.[1];
+    if (!stop) continue;
+    const bg = rgba(stop);
+    for (const text of [face, pct]) {
+      const s = getComputedStyle(text);
+      const [r, g, b, a] = rgba(s.color);
+      const k = a * Number(s.opacity);
+      const ink = [r, g, b].map((v, i) => v * k + (bg[i] ?? 0) * (1 - k));
+      const [hi, lo] = [lum(ink), lum(bg)].sort((x, y) => y - x);
+      const ratio = ((hi ?? 0) + 0.05) / ((lo ?? 0) + 0.05);
+      if (ratio < 4.5)
+        out.push(`${key.getAttribute("data-key")} ${text === pct ? "%" : "letter"}: ${ratio.toFixed(1)}:1`);
+    }
+  }
+  return out;
+}
+
 for (const size of SIZES) {
   for (const theme of THEMES) {
     test(`accessibility at ${size.width}×${size.height}, ${theme}`, async ({ page }) => {
@@ -51,6 +94,7 @@ for (const size of SIZES) {
         if (screen !== "welcome") {
           await page.keyboard.press("Backquote");
           await scan(page, `${screen}: stats`);
+          expect(await page.evaluate(lowContrast), `${screen}: the heatmap`).toEqual([]);
           await page.keyboard.press("Escape");
         }
         await page.keyboard.press("Escape");

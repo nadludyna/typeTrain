@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Round } from "../core/api-types";
-import { delta, measures, previous } from "./result";
+import { delta, measures, previous, slowestFirst, type WordSpeed } from "./result";
 
 const round = (wpm: number): Round => ({
   mode: "freetype",
@@ -55,5 +55,14 @@ describe("delta", () => {
   it("is the round against the mean before it, none for the first round", () => {
     expect(delta({ kind: "speed", value: 70, past: [40, 50] })).toBe(25);
     expect(delta({ kind: "speed", value: 70, past: [] })).toBeNull();
+  });
+});
+
+describe("slowestFirst", () => {
+  const word = (w: string, wpm: number | null): WordSpeed => ({ word: w, wrong: false, wpm, acc: 100, ms: 0, why: "" });
+
+  it("orders the words from slow to fast, untimed ones last, equal ones as typed", () => {
+    const typed = [word("the", 80), word("was", null), word("which", 40), word("and", 80), word("could", 55)];
+    expect(slowestFirst(typed).map((w) => w.word)).toEqual(["which", "could", "the", "and", "was"]);
   });
 });

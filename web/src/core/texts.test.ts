@@ -32,6 +32,22 @@ describe("texts", () => {
     expect(T.letter.reach("up", "d")).toBe("Reach up from D, then snap back home.");
   });
 
+  it("gives the letters apart from the words, so each can stand in a tile", () => {
+    useLang("en");
+    expect(T.stats.tiled.bring("o", 90, "c")).toEqual([
+      { text: "Hit 90% on ", letter: false },
+      { text: "O", letter: true },
+      { text: " to unlock ", letter: false },
+      { text: "C", letter: true },
+    ]);
+    useLang("pl"); // the letter first, and a word starting with the same capital
+    expect(T.stats.tiled.isNext("n")).toEqual([
+      { text: "Następna będzie ", letter: false },
+      { text: "N", letter: true },
+    ]);
+    useLang("en");
+  });
+
   it("knows the idea's bright word in every language", () => {
     for (const [lang, word] of [
       ["en", "thought"],

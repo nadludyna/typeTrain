@@ -20,8 +20,10 @@
     (app.learn?.history.count ?? 0) + (app.reinforce?.history.count ?? 0) + (app.freetype?.counts.reduce((s, n) => s + n, 0) ?? 0),
   );
 
+  // the dialog itself takes the focus, not its first button: a ringed Export looked chosen
   $effect(() => {
     dialog?.showModal();
+    dialog?.focus();
   });
   // the page under the dialog takes no keys; Escape closes it (the dialog's own)
   layer(Rank.settings);
@@ -83,9 +85,30 @@
 
 </script>
 
+<!-- a yes before anything that replaces or deletes data, said where it was asked for -->
+{#snippet ask()}
+  <div class="flex flex-col gap-3 rounded-xl bg-bad-soft p-4">
+    <span>{asking === "learn" ? T.settings.confirmLearn : asking === "import" ? T.settings.confirmImport(mine) : T.settings.confirmReset}</span>
+    <div class="flex gap-2">
+      <button
+        type="button"
+        class="btn"
+        onclick={() => {
+          asking = null;
+          pending = null;
+        }}>{T.settings.cancel}</button
+      >
+      <button type="button" class="rounded-lg bg-bad px-3 py-2 text-white" onclick={confirm}
+        >{asking === "learn" ? T.settings.restartLearn : asking === "import" ? T.settings.import : T.settings.reset}</button
+      >
+    </div>
+  </div>
+{/snippet}
+
 <dialog
   bind:this={dialog}
-  class="pop m-auto w-96 rounded-2xl backdrop:animate-[fade_200ms_var(--ease)_backwards] border border-line bg-surface p-6 text-ink shadow-[var(--rim-glow)] backdrop:bg-black/60"
+  tabindex="-1"
+  class="pop m-auto w-96 rounded-2xl outline-none backdrop:animate-[fade_200ms_var(--ease)_backwards] border border-line bg-surface p-6 text-ink shadow-[var(--rim-glow)] backdrop:bg-black/60"
   onclose={close}
   aria-label={T.settings.title}
 >
@@ -99,6 +122,7 @@
           >{T.settings.import}<input type="file" accept="application/json" class="hidden" onchange={importFile} /></label
         >
       </div>
+      {#if asking === "import"}{@render ask()}{/if}
     </div>
     <div class="flex flex-col gap-2">
       <span class="text-sm text-sub">{T.settings.first}</span>
@@ -107,30 +131,17 @@
         <button type="button" class="btn" onclick={() => app.replay("guide")}>{T.settings.replayGuide}</button>
       </div>
     </div>
-    {#if asking}
-      <div class="flex flex-col gap-3 rounded-xl bg-bad-soft p-4">
-        <span
-          >{asking === "learn" ? T.settings.confirmLearn : asking === "import" ? T.settings.confirmImport(mine) : T.settings.confirmReset}</span
-        >
+    <div class="flex flex-col gap-2">
+      <span class="text-sm text-sub">{T.settings.over}</span>
+      {#if asking === "learn" || asking === "all"}
+        {@render ask()}
+      {:else}
         <div class="flex gap-2">
-          <button
-            type="button"
-            class="btn"
-            onclick={() => {
-              asking = null;
-              pending = null;
-            }}>{T.settings.cancel}</button
-          >
-          <button type="button" class="rounded-lg bg-bad px-3 py-2 text-white" onclick={confirm}
-            >{asking === "learn" ? T.settings.restartLearn : asking === "import" ? T.settings.import : T.settings.reset}</button
-          >
+          <button type="button" class="btn" onclick={() => (asking = "learn")}>{T.settings.restartLearn}</button>
+          <button type="button" class="btn text-bad" onclick={() => (asking = "all")}>{T.settings.reset}</button>
         </div>
-      </div>
-    {:else}
-      <div class="flex gap-2">
-        <button type="button" class="btn" onclick={() => (asking = "learn")}>{T.settings.restartLearn}</button>
-        <button type="button" class="btn text-bad" onclick={() => (asking = "all")}>{T.settings.reset}</button>
-      </div>
-    {/if}
+      {/if}
+    </div>
+    <span class="flex items-center justify-center gap-1.5 text-sm font-medium text-sub"><kbd class="kbd">esc</kbd>{T.stats.back}</span>
   </div>
 </dialog>

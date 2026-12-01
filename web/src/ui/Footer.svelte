@@ -76,7 +76,7 @@
             stroke-width="3"
             stroke-linecap="round"
             style:stroke-dasharray="{share * C} {C}"
-            style:transition="stroke-dasharray 400ms ease-out"
+            style:transition="stroke-dasharray 250ms ease-out"
           />{/if}
       </svg>
       <b class="font-mono font-semibold text-ink tabular-nums">{clock(seconds)}</b>{#if app.goal}<span class="font-mono">/ {app.goal}:00</span>{:else}{T.footer.today}{/if}

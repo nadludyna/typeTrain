@@ -16,7 +16,7 @@
   import { T } from "../core/texts.svelte";
   import Board from "../typing/Board.svelte";
 
-  const PAUSE = 700; // ms the tick shows before the next line
+  const PAUSE = 300; // ms the tick shows before the next line: seen, and not waited for
   const REPS = 5; // lines a step, then the next step opens
 
   let stage = $state(0);
@@ -68,9 +68,14 @@
       if (stage > 0) go(stage - 1);
       return;
     }
-    if (finished || e.key.length !== 1 || ticked) return;
+    if (finished || e.key.length !== 1) return;
     e.preventDefault(); // space is a key of the lesson, not a page scroll
     const k = e.key.toLowerCase();
+    if (ticked) {
+      // a key during the tick goes on at once: the next line comes, and the key counts on it if it is its first
+      onward();
+      if (finished || k !== next) return;
+    }
     if (k !== next) {
       miss = true;
       return;
@@ -85,12 +90,16 @@
     ticked = true;
     reps++;
     done = new Set([...done, stage]);
-    pending = setTimeout(() => {
-      if (reps >= REPS) return go(stage + 1);
-      ticked = false;
-      at = 0;
-      line = freshLine(stage);
-    }, PAUSE);
+    pending = setTimeout(onward, PAUSE);
+  }
+
+  /** onward leaves the tick: a fresh line of the same step, or after the fifth the next step. */
+  function onward() {
+    clearTimeout(pending);
+    if (reps >= REPS) return go(stage + 1);
+    ticked = false;
+    at = 0;
+    line = freshLine(stage);
   }
 </script>
 
@@ -162,20 +171,20 @@
             >{ch === " " && now ? "␣" : ch}</span
           >
         {/each}
-        <span class="ml-4 font-ui text-2xl text-good transition-opacity duration-200 {ticked ? 'opacity-100' : 'opacity-0'}">✓</span>
+        <span class="ml-4 font-ui text-2xl text-good transition-opacity duration-160 {ticked ? 'opacity-100' : 'opacity-0'}">✓</span>
       </p>{/key}
       <!-- how many times this line is typed: beside it, so it reads as "this line ×5", not as a second row of steps;
            a phone does not type, and its line leaves no room -->
       <span class="ml-4 flex h-[1.55em] items-center gap-1.5 max-md:hidden" role="img" aria-label="{reps} / {REPS}">
         {#each { length: REPS } as _, i (i)}
-          <span class="size-2.5 rounded-full transition-[background-color,scale] duration-200 {i < reps ? 'scale-110 bg-good' : 'bg-track'}"></span>
+          <span class="size-2.5 rounded-full transition-[background-color,scale] duration-160 {i < reps ? 'scale-110 bg-good' : 'bg-track'}"></span>
         {/each}
       </span>
     {/if}
   </div>
   <div class="h-[3px] rounded-full bg-track">
     <div
-      class="h-[3px] origin-left rounded-full bg-accent transition-[scale] duration-300"
+      class="h-[3px] origin-left rounded-full bg-accent transition-[scale] duration-200"
       style:scale="{finished ? 1 : ticked ? 1 : at / Math.max(1, line.length)} 1"
     ></div>
   </div>

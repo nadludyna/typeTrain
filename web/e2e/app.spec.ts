@@ -94,6 +94,21 @@ test("Basics: five lines a step, then the next opens by itself; arrows go back a
   expect(stats.unlocked).toBe(10);
 });
 
+test("Basics: a key during the tick after a line goes on at once, and is not lost", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Find home" })).toBeVisible();
+  const shown = page.locator("main p[aria-label]");
+  const tick = page.getByText("✓");
+  for (const ch of "fj") await page.keyboard.press(ch);
+  await expect(tick).toHaveClass(/opacity-100/); // the line is done
+  await page.keyboard.press("f"); // typed on at once, as a fast typist does
+  // no wait for the tick's timer: the next line is there, and the f counts on it if it starts with f
+  expect(await tick.getAttribute("class")).toMatch(/opacity-0/);
+  const line = (await shown.getAttribute("aria-label")) ?? "";
+  const typed = await page.locator("main p[aria-label] > span.text-ink").count();
+  expect(typed).toBe(line.startsWith("f") ? 1 : 0);
+});
+
 test("a Learn round is typed and saved, its result stands where the text was, and Enter goes on", async ({ page }) => {
   test.slow(); // a whole round at a human pace, beside the other tests
   await toLearn(page);

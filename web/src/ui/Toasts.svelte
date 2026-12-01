@@ -8,8 +8,8 @@
   {#each toasts as t (t.id)}
     <div
       class="pointer-events-auto flex items-center gap-3 rounded-xl border border-line bg-raised px-4 py-2 text-sm text-ink shadow-lg"
-      in:fly={{ y: -8, duration: 180 }}
-      out:fade={{ duration: 160 }}
+      in:fly={{ y: -8, duration: 140 }}
+      out:fade={{ duration: 120 }}
     >
       <span>{t.text}</span>
       {#if t.action}

@@ -108,7 +108,7 @@
 <dialog
   bind:this={dialog}
   tabindex="-1"
-  class="pop m-auto w-96 rounded-2xl outline-none backdrop:animate-[fade_200ms_var(--ease)_backwards] border border-line bg-surface p-6 text-ink shadow-[var(--rim-glow)] backdrop:bg-black/60"
+  class="pop m-auto w-96 rounded-2xl outline-none backdrop:animate-[fade_160ms_var(--ease)_backwards] border border-line bg-surface p-6 text-ink shadow-[var(--rim-glow)] backdrop:bg-black/60"
   onclose={close}
   aria-label={T.settings.title}
 >

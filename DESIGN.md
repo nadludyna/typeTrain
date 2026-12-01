@@ -30,19 +30,21 @@ Check every interface change against this list before showing it.
 - **Only the caret glides per keystroke.** During a round the caret slides to the next letter (`translate`, 90 ms, the one easing curve), so the eye can follow it; it starts gliding with the round's first key, so a new round never sends it across the text. Everything else a key press touches jumps straight to its place: the hand and the highlighted key. The flash over a typed letter is a box that is moved and faded, not a CSS transition. Any new per-key motion is measured with `perf.ts --against main` first.
 - **Fast switching never waits.** When a screen, card or value comes in, the one it replaces leaves immediately. A repeated animation restarts instead of queuing.
 - **One easing curve:** `cubic-bezier(0.2, 0.7, 0.2, 1)`: fast start, soft landing. No bounce, no overshoot.
-- **Durations:**
+- **Durations:** short, so the page answers at once. No wait is added for its own sake: a pause only shows something that just happened (the tick after a Basics line), and any key skips it.
 
   | change | duration |
   |---|---|
   | caret gliding to the next letter | 90 ms |
-  | hover, press, selected option's tint | 150 ms |
-  | value changing in place (picker choice), toast | 160–180 ms |
-  | screen, card, dialog, Basics step, mode tab | 200 ms |
-  | keyboard shown or hidden, with the text sliding | 240 ms |
-  | progress ring filling | 300–400 ms |
-  | page around the text fading out for focus / back in | 600 ms / 200 ms |
-  | page entrance, theme switch circle | 420–480 ms |
-  | first-visit logo intro | about 3 s, any key skips it |
+  | hover, press, selected option's tint | 120 ms |
+  | value changing in place (picker choice), toast | 140 ms |
+  | screen, card, dialog, Basics step, mode tab | 160 ms |
+  | keyboard shown or hidden, with the text sliding | 180 ms |
+  | progress bar or ring filling | 200–250 ms |
+  | a typed letter's flash fading | 240 ms |
+  | page around the text fading out for focus / back in | 400 ms / 150 ms |
+  | page entrance / theme switch circle | 260 ms / 320 ms |
+  | the tick after a Basics line, before the next line | 300 ms |
+  | first-visit logo intro | about 2 s, any key skips it |
 
 - **Animation shapes:** a screen or card moves up 6 px and fades in; a dialog or a new letter's tile scales up from 94 %; a value slides up 5 px; a toast drops 8 px; the keyboard moves down 16 px and fades out when hidden.
 - **Reduced motion:** when the system setting is on, nothing animates; every change is applied instantly.

@@ -2,8 +2,8 @@
 // site's idea after the logo's name, for whoever points at the logo. With
 // reduced motion it shows and hides at once.
 
-const TYPE_MS = 32; // a letter typed, as the intro types the idea
-const ERASE_MS = 14; // a letter taken back
+const TYPE_MS = 20; // a letter typed, as the intro types the idea
+const ERASE_MS = 10; // a letter taken back
 
 export class Reveal {
   /** shown is how many letters are typed out. */

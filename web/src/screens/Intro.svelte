@@ -10,11 +10,11 @@
   import { T } from "../core/texts.svelte";
   import Logo, { NAME } from "../ui/Logo.svelte";
 
-  const NAME_MS = 85; // a letter of the name
-  const IDEA_MS = 32; // a letter of the idea
-  const HOLD_MS = 350; // the typed name rests before it flies
-  const FLY_MS = 750;
-  const OPEN_MS = 450; // the page comes in
+  const NAME_MS = 55; // a letter of the name
+  const IDEA_MS = 20; // a letter of the idea
+  const HOLD_MS = 180; // the typed name rests before it flies
+  const FLY_MS = 480;
+  const OPEN_MS = 300; // the page comes in
   const SCALE = 1.7; // the name in the middle, against its size in the header
 
   let name = $state(0);

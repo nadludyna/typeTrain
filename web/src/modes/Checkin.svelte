@@ -1,6 +1,8 @@
 <script lang="ts">
-  // Learn's first visit: one question sets the first letters. Each answer
-  // shows the letters it starts you with; 1, 2 or 3 answers from the keyboard.
+  // Learn's first visit: one question sets where you start. "Not yet" and "a
+  // little" show the letters they start Learn with; "yes", you type blind
+  // already, goes on to Reinforce (Learn keeps its first letters open, should
+  // you come back). 1, 2 or 3 answers from the keyboard.
   import { keys } from "../core/route.svelte";
   import { post } from "../core/api";
   import type { Checkin } from "../core/api-types";
@@ -20,6 +22,7 @@
     await refreshLearn();
     app.checkedIn = true;
     keep("checkedIn", true);
+    if (a === "yes") app.go("reinforce");
   }
   keys((e) => {
     const i = ["1", "2", "3"].indexOf(e.key);
@@ -48,16 +51,21 @@
           >
           <b class="text-2xl font-bold">{T.checkin[a]}</b>
         </span>
-        <span class="text-[15px] font-medium text-sub">{T.checkin.start(letters.length)}</span>
-        <span class="flex flex-wrap justify-center gap-1">
-          {#each letters as l (l.char)}
-            <span
-              class="grid size-6 place-items-center rounded-md font-mono text-xs font-semibold text-[#f5f5f7] uppercase [text-shadow:0_1px_1px_rgb(0_0_0/.35)]"
-              style:background={deep(fingerColor(l.char))}
-              style:box-shadow="0 2px 0 color-mix(in srgb, {fingerColor(l.char)} 40%, #000)">{l.char}</span
-            >
-          {/each}
-        </span>
+        {#if a === "yes"}
+          <span class="text-[15px] font-semibold text-accent-text">{T.checkin.toReinforce}</span>
+          <span class="text-[15px] font-medium text-sub">{T.what.reinforce}</span>
+        {:else}
+          <span class="text-[15px] font-medium text-sub">{T.checkin.start(letters.length)}</span>
+          <span class="flex flex-wrap justify-center gap-1">
+            {#each letters as l (l.char)}
+              <span
+                class="grid size-6 place-items-center rounded-md font-mono text-xs font-semibold text-[#f5f5f7] uppercase [text-shadow:0_1px_1px_rgb(0_0_0/.35)]"
+                style:background={deep(fingerColor(l.char))}
+                style:box-shadow="0 2px 0 color-mix(in srgb, {fingerColor(l.char)} 40%, #000)">{l.char}</span
+              >
+            {/each}
+          </span>
+        {/if}
       </button>
     {/each}
   </div>

@@ -142,6 +142,7 @@ function build(lang: Lang) {
       yes: s("checkin.yes"),
       why: s("checkin.why"),
       start: (n: number) => s("checkin.start", { n }, n),
+      toReinforce: s("checkin.toReinforce"),
       calm: s("checkin.calm"),
     },
     finish: {

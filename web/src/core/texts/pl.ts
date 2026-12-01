@@ -59,8 +59,9 @@ export const pl: Table = {
   "checkin.no": "Jeszcze nie",
   "checkin.little": "Trochę",
   "checkin.yes": "Tak",
-  "checkin.why": "Od tego zależy, z iloma literami wystartujesz.",
+  "checkin.why": "Od tego zależy, od czego zaczniesz.",
   "checkin.start": "Startujesz z {n} literami",
+  "checkin.toReinforce": "Od razu do Utrwalania",
   "checkin.calm": "Każdy wybór jest dobry — trafiaj w klawisze, a kolejne litery same się otworzą.",
   "finish.title": "Wszystkie litery są twoje!",
   "finish.took":

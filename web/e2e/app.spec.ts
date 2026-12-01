@@ -84,8 +84,12 @@ test("Basics: five lines a step, then the next opens by itself; arrows go back a
   await step("First words — done without looking");
   await page.keyboard.press("Enter");
   await step("Tried touch typing before?");
-  await page.keyboard.press("3"); // Yes
+  await page.keyboard.press("3"); // Yes: you type blind already, so Reinforce takes you from here
+  await expect(
+    page.getByRole("navigation", { name: "Modes" }).getByRole("button", { name: "Reinforce" }),
+  ).toHaveAttribute("aria-current", "page");
   await expect(page.locator("[data-text]")).toBeVisible();
+  // and Learn, if you go back to it, starts past its first letters
   const stats = await page.request.get("/api/learn/stats").then((r) => r.json());
   expect(stats.unlocked).toBe(10);
 });

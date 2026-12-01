@@ -59,8 +59,9 @@ export const ru: Table = {
   "checkin.no": "Пока нет",
   "checkin.little": "Немного",
   "checkin.yes": "Да",
-  "checkin.why": "От этого зависит, со скольких букв начнём.",
+  "checkin.why": "От этого зависит, с чего начнём.",
   "checkin.start": "Стартуем с {n} букв",
+  "checkin.toReinforce": "Сразу в Отработку",
   "checkin.calm": "Ошибиться тут нельзя — печатай чисто, и новые буквы откроются сами.",
   "finish.title": "Все буквы теперь твои!",
   "finish.took":

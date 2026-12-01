@@ -9,7 +9,7 @@
     "check": "svelte-check --fail-on-warnings && biome check . && knip && vitest run"
   },
   "devDependencies": {
-    "@axe-core/playwright": "4.14.0",
+    "@axe-core/playwright": "4.14.1",
     "@biomejs/biome": "2.6.9",
     "@playwright/test": "1.65.1",
     "@sveltejs/vite-plugin-svelte": "7.3.2",

@@ -49,7 +49,7 @@ Check every interface change against this list before showing it.
 
 ## UI text
 
-- The maintainer writes all user-facing text. New interface gets placeholder text.
+- Whoever builds an interface writes its text, final, in all three languages: no placeholders. Use the words and the tone already on the page.
 - All UI strings are in `web/src/core/texts/`, one flat table per language. English is complete; a missing string falls back to it. Plural forms are written `one | other` (English) or `one | few | many` (Polish, Russian).
 - The interface is available in English, Polish and Russian.
 

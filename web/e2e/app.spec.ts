@@ -438,6 +438,18 @@ test("a slow connection: a round's end says it is saving until its result comes"
   await expect(saving).toBeHidden();
 });
 
+test("a phone reaches the stats and Settings, though its footer hides their keys", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "Settings" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: "Stats", exact: true })).toBeHidden(); // Basics has no stats
+  await page.getByRole("button", { name: "Reinforce" }).click();
+  await page.getByRole("button", { name: "Stats", exact: true }).click();
+  await expect(page.getByRole("region", { name: "Reinforce Stats" })).toBeVisible();
+});
+
 test("alt+1 to alt+4 open the modes from anywhere, the typing screen too, with no mouse", async ({ page }) => {
   await toLearn(page);
   const open = (name: string) =>

@@ -3,7 +3,8 @@
   // on the right the modes, each by its icon and name, the open one tinted
   // with its colour as a chosen option is (ui/Segments.svelte), and the page's
   // own buttons: language and theme. Stats and settings are in the footer,
-  // with their keys.
+  // with their keys; a phone's footer hides the keys, so there they stand
+  // here too, as icons.
   import { app, SCREENS, type Screen } from "../core/state.svelte";
   import { LANGS, T } from "../core/texts.svelte";
   import Logo from "./Logo.svelte";
@@ -23,6 +24,9 @@
   const MOON = "M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z";
   const SUN =
     "M12 3v2M12 19v2M5 5l1.4 1.4M17.6 17.6 19 19M3 12h2M19 12h2M5 19l1.4-1.4M17.6 6.4 19 5M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z";
+  // a phone's way to the stats and the settings (the footer hides their keys there)
+  const BARS = "M5 20v-8M12 20V5M19 20v-5";
+  const SLIDERS = "M4 7h9M17 7h3M15 5v4M4 12h3M11 12h9M9 10v4M4 17h11M19 17h1M17 15v4";
   const GLOBE = "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9M12 3C9.5 5.5 8.2 8.5 8.2 12s1.3 6.5 3.8 9";
   // the language goes round: en, pl, ru, en
   const nextLang = $derived(LANGS[(LANGS.indexOf(app.lang) + 1) % LANGS.length] ?? "en");
@@ -83,6 +87,18 @@
   </nav>
 
   <div class="flex items-center gap-1 justify-self-end" data-guide="top">
+    {#if app.screen !== "welcome"}
+      <button type="button" class="{icon} md:hidden" aria-label={T.nav.stats} title={T.nav.stats} onclick={() => (app.statsOpen = true)}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"
+          ><path d={BARS} /></svg
+        >
+      </button>
+    {/if}
+    <button type="button" class="{icon} md:hidden" aria-label={T.nav.settings} title={T.nav.settings} onclick={() => (app.settingsOpen = true)}>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"
+        ><path d={SLIDERS} /></svg
+      >
+    </button>
     <button
       type="button"
       class="flex h-10 items-center gap-1.5 rounded-[10px] px-2.5 font-mono text-[13px] font-semibold text-dim uppercase hover:text-ink"

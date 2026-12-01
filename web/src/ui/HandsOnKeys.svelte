@@ -3,7 +3,9 @@
   // each finger in its colour, the one for the key bright with its tip on it, the thumb on the
   // space bar. Key positions are read from the board itself, so the hand
   // follows any size. The drawing never changes shape: a key moves it whole,
-  // one transform, so a press costs the browser next to nothing.
+  // one transform, so a press costs the browser next to nothing. The hand
+  // stays inside the board, and the key's letter is drawn over the fingertip
+  // that covers it.
   import { app } from "../core/state.svelte";
 
   let { board, target = "" }: { board: HTMLElement | undefined; target?: string } = $props();
@@ -24,6 +26,7 @@
     "M14.5 50C14.5 43 20 39.5 28 38.8C34 38.2 39.5 37.8 44.5 37.8C49.5 37.8 55 38.2 61 38.8C69 39.5 74.5 43 74.5 50C74.5 60 71 68 66 74L64 84H25L23 74C18 68 14.5 60 14.5 50Z";
   const TOP = -12; // the drawing's viewBox starts here
   const SIZE = 0.7; // the hand smaller than the home row would give it: it points, and is seen, without covering the row
+  const LABEL = 24; // the box of the key's letter over the fingertip, in px
 
   const f1 = (n: number) => n.toFixed(1);
   const p = (x: number, y: number) => `${f1(x)} ${f1(y)}`;
@@ -83,12 +86,20 @@
     // the tip on the key; the right hand is the left one mirrored
     const x = key[0] - (right ? 100 - tx : tx) * scale;
     const y = key[1] - (ty - TOP) * scale;
-    return { right, finger, move: `translate(${f1(x)}px, ${f1(y)}px)${right ? " scale(-1, 1)" : ""}` };
+    return {
+      right,
+      finger,
+      move: `translate(${f1(x)}px, ${f1(y)}px)${right ? " scale(-1, 1)" : ""}`,
+      // the letter on the key's centre, where the tip covers it; the thumb's space has none
+      letter: target === " " ? "" : target,
+      label: `translate(${f1(key[0] - LABEL / 2)}px, ${f1(key[1] - LABEL / 2)}px)`,
+    };
   });
 </script>
 
 <!-- One layer drawn once; a key only moves it and swaps which finger is lit. -->
-<div aria-hidden="true" class="pointer-events-none absolute inset-0 z-10">
+<!-- clipped to the board, so the hand never runs into the footer under it -->
+<div aria-hidden="true" class="pointer-events-none absolute inset-0 z-10 overflow-hidden rounded-[18px]">
   {#if scale}
     <div
       class="absolute top-0 left-0 origin-center will-change-transform {hand ? '' : 'invisible'}"
@@ -115,5 +126,14 @@
         <path transform="translate(0 6)" d={PALM} fill={palm} stroke={edge} stroke-width="1.4" />
       </svg>
     </div>
+    <!-- the key's letter over the finger: dark, as the fingers' colours are light -->
+    <span
+      class="absolute top-0 left-0 grid place-items-center font-mono text-[17px] leading-none font-bold text-[#16161a] uppercase will-change-transform [contain:strict] {hand?.letter
+        ? ''
+        : 'invisible'}"
+      style:width="{LABEL}px"
+      style:height="{LABEL}px"
+      style:transform={hand?.label}>{hand?.letter}</span
+    >
   {/if}
 </div>

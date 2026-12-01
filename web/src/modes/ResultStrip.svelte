@@ -3,20 +3,17 @@
   // look: the mode's own measure as a big number on its scale, the notch at
   // the mode's mark (green once reached), its change against the rounds
   // before; what the round changed, as the headline on the right; under it,
-  // quietly, the other two measures and the way on. The next round's first
-  // letter takes it away (typing/Typing.svelte).
+  // quietly, the other two measures and the way on: the same tab chip in every
+  // mode. In Learn and Reinforce the next round's first letter also takes it
+  // away (typing/Typing.svelte).
   import { T } from "../core/texts.svelte";
   import Chip from "./Chip.svelte";
   import { against, changeChip, deltaChip, MEASURE, markLabel } from "./look";
   import type { RoundResult } from "./result";
   import ResultScale from "./ResultScale.svelte";
 
-  // hint: the way on, under the result; Freetype's card has its own buttons for it, and is the region itself
-  let {
-    result,
-    hint = T.result.goOn,
-    region = true,
-  }: { result: RoundResult; hint?: string; region?: boolean } = $props();
+  // region: false inside Freetype's card, which is the region itself
+  let { result, region = true }: { result: RoundResult; region?: boolean } = $props();
 
   const main = $derived(result.measures[0]);
   const rest = $derived(result.measures.slice(1));
@@ -38,7 +35,7 @@
       {#each result.changes as c (c.kind)}<Chip chip={changeChip(c)} big />{/each}
     </span>
   </div>
-  <div class="flex items-baseline gap-6 whitespace-nowrap">
+  <div class="flex items-baseline gap-6 whitespace-nowrap max-md:flex-wrap max-md:gap-y-2">
     {#if main}
       <span class="caption {MEASURE[main.kind].color}"
         >{MEASURE[main.kind].label()}{#if main.mark !== undefined}&ensp;·&ensp;{markLabel(main)}{/if}</span
@@ -51,6 +48,9 @@
         <span class="text-sm {MEASURE[m.kind].color}">{MEASURE[m.kind].label()}</span>
       </span>
     {/each}
-    <span class="ml-auto text-sm text-sub">{[result.tired ? T.tired : "", hint].filter(Boolean).join(" · ")}</span>
+    <span class="ml-auto flex items-center gap-6 text-sm font-medium text-sub">
+      {#if result.tired}<span>{T.tired}</span>{/if}
+      <span class="flex items-center gap-1.5"><kbd class="kbd">tab</kbd>{T.result.next}</span>
+    </span>
   </div>
 </section>

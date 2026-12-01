@@ -13,7 +13,7 @@
 </script>
 
 {#if learn}
-  <div class="flex w-full justify-between gap-1" role="img" aria-label={T.letter.openOf(learn.unlocked, learn.letters.length)}>
+  <div class="flex w-full justify-between gap-1 max-md:flex-wrap max-md:justify-start" role="img" aria-label={T.letter.openOf(learn.unlocked, learn.letters.length)}>
     {#each learn.letters as l, i (l.char)}
       {@const ringed = l.open && l.char === focus}
       <span

@@ -27,9 +27,9 @@
 
 {#if s}
   <ControlLine>
-    <Field label={T.list}>
+    <Field label={T.level.label}>
       <Picker
-        label={T.list}
+        label={T.level.label}
         value={app.list}
         pick={pickList}
         options={s.lists.map((n) => ({ value: n, label: T.words(n) }))}

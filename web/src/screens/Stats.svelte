@@ -247,7 +247,7 @@
         {#if mostSlips}
           <span class="flex items-center gap-2.5 text-[15px] font-medium text-sub">
             <span class="grid h-6 min-w-6 place-items-center rounded-full bg-[#f28885] px-1.5 font-mono text-[13px] font-bold text-on-accent">{mostSlips}</span>
-            {T.stats.slips(mark)}
+            {T.stats.slips(mark, mostSlips)}
           </span>
         {/if}
         <!-- under the board, where Learn says where the finger slips: the room is there, and the page fits a laptop -->

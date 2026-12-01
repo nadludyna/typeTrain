@@ -236,6 +236,7 @@ function build(lang: Lang) {
       reset: s("settings.reset"),
       confirmLearn: s("settings.confirmLearn"),
       confirmReset: s("settings.confirmReset"),
+      confirmImport: (n: number) => s("settings.confirmImport", { n }, n),
       cancel: s("settings.cancel"),
       imported: (n: number) => s("settings.imported", { n }, n),
       importFail: s("settings.importFail"),
@@ -261,8 +262,9 @@ function build(lang: Lang) {
     pause: { quiet: s("pause.quiet"), away: s("pause.away") },
     tired: s("tired"),
     cleanOver: (n: number) => s("cleanOver", { n }, n),
-    save: { failed: s("save.failed"), again: s("save.again"), done: s("save.done") },
+    save: { failed: s("save.failed"), again: s("save.again"), done: s("save.done"), saving: s("save.saving") },
     server: s("server"),
+    session: { new: s("session.new") },
     fingers: {
       lp: s("fingers.lp"),
       lr: s("fingers.lr"),

@@ -37,6 +37,7 @@
 
   // lines shown: two over the keyboard, three when the text has the room to itself
   const lines = $derived(app.keyboard[source.mode] ? 2 : 3);
+  const SAVING_MS = 400; // a round's save that takes longer says "saving": on a fast connection nothing flickers
   const AHEAD = 6; // words shown past the one being typed, one at a time, for each line shown
 
   let round: Round;
@@ -51,6 +52,7 @@
   let started = $state(false);
   let pause = $state<Pause>("");
   let busy = $state(false);
+  let saving = $state(false); // a round's end on its way to the server, for longer than SAVING_MS
   // the last round's result where the text stands (Learn, Reinforce), and the card that follows it
   let shown = $state<RoundResult | null>(null);
   let following: Card | null = null;
@@ -225,7 +227,13 @@
         await load();
         return;
       }
-      const a = await source.finish(round, why);
+      const slow = setTimeout(() => (saving = true), SAVING_MS);
+      const a = await source.finish(round, why).finally(() => {
+        clearTimeout(slow);
+        saving = false;
+      });
+      // saved, the round is in today's history: its running time stops counting, else a card shown before the next round (Freetype's result) counts it twice
+      app.roundSeconds = 0;
       if (a.show === "strip") {
         shown = a.result;
         following = a.next;
@@ -467,7 +475,8 @@
     </span>
     <!-- the pause stands between the numbers, over the row: nothing moves for it -->
     <span class="pointer-events-none absolute inset-x-0 text-center font-ui text-sub" aria-live="polite">
-      {#key pause}{#if pause}<span class="tick inline-block">{T.pause[pause]}</span>{/if}{/key}
+      {#if saving}<span class="tick inline-block">{T.save.saving}</span
+        >{:else}{#key pause}{#if pause}<span class="tick inline-block">{T.pause[pause]}</span>{/if}{/key}{/if}
     </span>
     <span class="tabular-nums">
       {#if length.kind === "time"}{started ? left : length.n} s{:else}{typed} / {length.n}{/if}

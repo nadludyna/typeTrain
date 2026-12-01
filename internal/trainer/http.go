@@ -24,6 +24,11 @@ func (t *Trainer) Route(h Handler) http.HandlerFunc {
 
 const guestCookie = "tt_guest"
 
+// NewGuestHeader marks an answer to a request that came without the cookie:
+// the page itself was the first request, so on an API call it means the
+// cookie went (expired or cleared) and the page now speaks for a new guest.
+const NewGuestHeader = "X-New-Guest"
+
 // userOf: every browser is its own guest, kept by a random token in a
 // cookie; the store holds only the token's hash, never what opens the data.
 // Without guests (GitHub Pages, one person in one browser) there is one typist.
@@ -56,6 +61,7 @@ func (t *Trainer) WithGuest(next http.Handler) http.Handler {
 				Name: guestCookie, Value: token, Path: "/", MaxAge: int((time.Duration(t.Cfg.GuestDays) * 24 * time.Hour).Seconds()),
 				HttpOnly: true, SameSite: http.SameSiteLaxMode, Secure: r.TLS != nil,
 			})
+			w.Header().Set(NewGuestHeader, "1")
 			r.AddCookie(&http.Cookie{Name: guestCookie, Value: token})
 		}
 		next.ServeHTTP(w, r)

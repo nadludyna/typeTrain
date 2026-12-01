@@ -59,6 +59,8 @@ class State {
   goalReached = $state(false);
   /** roundSeconds: the running round's time so far, so today's clock moves while you type */
   roundSeconds = $state(0);
+  /** replaced: counts the times the data was replaced (import, restart, reset), so the round in front of you is made again from it */
+  replaced = $state(0);
   /** focus: a round is being typed, so all but the text steps back; a pause, the round's end or the mouse brings it back */
   focus = $state(false);
   /** liveLetters: this round's presses of each letter, [right, all] */

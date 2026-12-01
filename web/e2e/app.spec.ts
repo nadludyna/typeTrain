@@ -1,6 +1,7 @@
 // What a person does on the site, typed in a real browser. Every test is a
 // new browser, so a new guest with no rounds.
 
+import { execFileSync } from "node:child_process";
 import { expect, type Page, test } from "@playwright/test";
 import { returning } from "./seed.ts";
 
@@ -231,6 +232,20 @@ test("Freetype: a 10-word round ends on its result, and Enter goes on", async ({
   await expect.poll(() => counter(page)).toBe("0 / 10");
 });
 
+test("Freetype: today's clock counts a finished round once, while its result shows", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Freetype" }).click();
+  await spinTo(page, "Length", "10 words");
+  await expect.poll(() => counter(page)).toBe("0 / 10");
+  await typeRound(page);
+  await expect(page.getByRole("region", { name: "Result" })).toBeVisible();
+  const clock = page.locator("footer").getByText(/^\d+:\d\d$/);
+  await page.waitForTimeout(1500); // a clock still running would move on
+  const shown = await clock.textContent();
+  await page.reload(); // the clock from the saved rounds alone
+  await expect(clock).toHaveText(shown ?? "");
+});
+
 test("Freetype: a time round ends when its time is up", async ({ page }) => {
   test.slow(); // a whole round at a human pace, beside the other tests
   await page.goto("/");
@@ -321,6 +336,101 @@ test("settings: export, and restarting Learn, which Learn's stats count", async 
   // the restart is counted, and Learn's stats say so
   await page.keyboard.press("Backquote");
   await expect(page.getByText("restarted once", { exact: true })).toBeVisible();
+});
+
+test("settings: replacing the data (Restart Learn) starts a new round from it", async ({ page }) => {
+  await page.goto("/");
+  const demo = execFileSync("go", ["-C", "..", "run", "./tools/demo"], { encoding: "utf8" });
+  expect((await page.request.post("/api/import", { data: demo })).ok()).toBe(true);
+  await page.evaluate(() => localStorage.setItem("tt.checkedIn", "true"));
+  await page.reload();
+  await page.getByRole("button", { name: "Learn", exact: true }).click();
+  const text = page.getByRole("region", { name: "Text to type" });
+  await expect(text).toHaveAttribute("aria-busy", "false");
+  await page.keyboard.press("Escape");
+  const dialog = page.getByRole("dialog", { name: "Settings" });
+  await dialog.getByRole("button", { name: "Restart Learn" }).click();
+  await dialog.getByRole("button", { name: "Restart Learn" }).click();
+  await expect(dialog).toBeHidden();
+  const stats = await page.request.get("/api/learn/stats").then((r) => r.json());
+  const open = new Set<string>(
+    stats.letters.filter((l: { open: boolean }) => l.open).map((l: { char: string }) => l.char),
+  );
+  // the round in front of you uses only the letters open now, not the ones of before the restart
+  await expect(text).toHaveAttribute("aria-busy", "false");
+  await expect
+    .poll(async () => [...(await untyped(page)).join("")].filter((c) => c.trim() && !open.has(c)).join(""))
+    .toBe("");
+});
+
+test("settings: an import over rounds you have asks before it replaces them", async ({ page, browser }) => {
+  // a backup with no rounds: what a new device exports
+  const fresh = await browser.newContext();
+  const empty = await (await fresh.request.get(`${test.info().project.use.baseURL}/api/export`)).text();
+  await fresh.close();
+  await page.goto("/");
+  const demo = execFileSync("go", ["-C", "..", "run", "./tools/demo"], { encoding: "utf8" });
+  expect((await page.request.post("/api/import", { data: demo })).ok()).toBe(true);
+  const rounds = async () => (await page.request.get("/api/export").then((r) => r.json())).rounds.length;
+  const mine = await rounds();
+  await page.reload();
+  await page.keyboard.press("Escape");
+  const dialog = page.getByRole("dialog", { name: "Settings" });
+  const file = { name: "backup.json", mimeType: "application/json", buffer: Buffer.from(empty) };
+  await dialog.locator("input[type=file]").setInputFiles(file);
+  await expect(dialog.getByText(`${mine} rounds`, { exact: false })).toBeVisible();
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  expect(await rounds()).toBe(mine);
+  await dialog.locator("input[type=file]").setInputFiles(file);
+  await dialog.getByRole("button", { name: "Import" }).last().click();
+  await expect.poll(rounds).toBe(0);
+});
+
+test("a session that ends mid-round: the round is kept for a new guest, and the page says so", async ({
+  page,
+  context,
+}) => {
+  test.slow(); // a whole round at a human pace, beside the other tests
+  await page.goto("/");
+  const demo = execFileSync("go", ["-C", "..", "run", "./tools/demo"], { encoding: "utf8" });
+  expect((await page.request.post("/api/import", { data: demo })).ok()).toBe(true);
+  await page.evaluate(() => localStorage.setItem("tt.checkedIn", "true"));
+  await page.reload();
+  await page.getByRole("button", { name: "Reinforce" }).click();
+  await expect(page.getByRole("region", { name: "Text to type" })).toHaveAttribute("aria-busy", "false");
+  await page.keyboard.press((await untyped(page))[0] ?? "a");
+  await context.clearCookies(); // the guest cookie expires, or is cleared, mid-round
+  // the next call to the server finds no cookie: the page says so at once, and the round goes on
+  const said = page.getByText("A new session started", { exact: false });
+  for (let i = 0; i < 300 && !(await said.count()); i++) await page.keyboard.press((await untyped(page))[0] ?? "a");
+  await expect(said).toBeVisible();
+  await typeRound(page);
+  await expect(page.getByRole("region", { name: "Result" })).toBeVisible();
+  // the whole page is the new guest's: Learn has no rounds, not the old guest's
+  await page.keyboard.press("Alt+2");
+  await page.keyboard.press("Backquote");
+  await expect(page.getByText("Finish one round and your stats appear here.")).toBeVisible();
+});
+
+test("a slow connection: a round's end says it is saving until its result comes", async ({ page }) => {
+  test.slow(); // a whole round at a human pace, beside the other tests
+  await page.route("**/api/reinforce/results", async (route) => {
+    await new Promise((r) => setTimeout(r, 2000)); // the answer two seconds away
+    await route.continue();
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Reinforce" }).click();
+  await expect(page.getByRole("region", { name: "Text to type" })).toHaveAttribute("aria-busy", "false");
+  const saving = page.getByText("saving…");
+  let n = 0;
+  while (!(await saving.count()) && n++ < 400) {
+    const next = (await untyped(page))[0];
+    if (next) await page.keyboard.press(next === " " ? "Space" : next, { delay: 0 });
+    await page.waitForTimeout(DELAY);
+  }
+  await expect(saving).toBeVisible();
+  await expect(page.getByRole("region", { name: "Result" })).toBeVisible();
+  await expect(saving).toBeHidden();
 });
 
 test("alt+1 to alt+4 open the modes from anywhere, the typing screen too, with no mouse", async ({ page }) => {

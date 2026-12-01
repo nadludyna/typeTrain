@@ -36,7 +36,9 @@ export const pl: Table = {
   "save.failed": "Brak sieci — runda się nie zapisała.",
   "save.again": "Zapisz ponownie",
   "save.done": "Zapisano",
+  "save.saving": "zapisywanie…",
   server: "Serwer nie odpowiada — spróbuj za chwilę.",
+  "session.new": "Zaczęła się nowa sesja: wcześniejszych rund tu nie ma. Zaimportuj kopię, aby je przywrócić.",
   "keyboard.hands": "Ręka",
   "letter.next": "Następna w kolejce",
   "letter.later": "jeszcze zamknięta",
@@ -172,6 +174,8 @@ export const pl: Table = {
   "settings.reset": "Wyczyść wszystko",
   "settings.confirmLearn": "Usunie odblokowane litery i rundy z Nauki — tego nie da się cofnąć.",
   "settings.confirmReset": "Usunie wszystkie twoje rundy, statystyki i litery — tego nie da się cofnąć.",
+  "settings.confirmImport":
+    "Zastąpi twoją {n} rundę rundami z pliku — tego nie da się cofnąć. | Zastąpi twoje {n} rundy rundami z pliku — tego nie da się cofnąć. | Zastąpi twoich {n} rund rundami z pliku — tego nie da się cofnąć.",
   "settings.cancel": "Anuluj",
   "welcome.title.0": "Znajdź bazę",
   "welcome.text.0": "Wyczuj wskazującymi wypustki na F i J bez patrzenia. Wciśnij F, potem J.",

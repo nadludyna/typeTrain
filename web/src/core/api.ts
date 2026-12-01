@@ -19,6 +19,15 @@ export class ApiError extends Error {
   }
 }
 
+// the server's mark on an answer for which it began a new guest (internal/trainer/http.go)
+const NEW_GUEST = "X-New-Guest";
+let newGuest = () => {};
+
+/** onNewGuest sets what the page does when an answer says the guest cookie went and a new guest began. */
+export function onNewGuest(run: () => void) {
+  newGuest = run;
+}
+
 async function call<T>(method: "GET" | "POST", path: string, body?: unknown): Promise<T> {
   const text = body === undefined ? "" : JSON.stringify(body);
   let status: number;
@@ -34,6 +43,8 @@ async function call<T>(method: "GET" | "POST", path: string, body?: unknown): Pr
     }
     status = res.status;
     answer = await res.text();
+    // after this answer is handled: what it starts asks the server again
+    if (res.headers.get(NEW_GUEST)) setTimeout(newGuest);
   }
   if (status < 200 || status >= 300) {
     let message = `HTTP ${status}`;

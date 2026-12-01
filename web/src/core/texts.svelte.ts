@@ -47,6 +47,18 @@ function words(lang: Lang) {
 function build(lang: Lang) {
   const s = words(lang);
   const idea = s("idea");
+  // a finger's name by its code (lp … rp, th), for the stats and a round's reasons
+  const fingers: Record<string, string> = {
+    lp: s("fingers.lp"),
+    lr: s("fingers.lr"),
+    lm: s("fingers.lm"),
+    li: s("fingers.li"),
+    ri: s("fingers.ri"),
+    rm: s("fingers.rm"),
+    rr: s("fingers.rr"),
+    rp: s("fingers.rp"),
+    th: s("fingers.th"),
+  };
   return {
     nav: {
       welcome: s("nav.welcome"),
@@ -106,7 +118,6 @@ function build(lang: Lang) {
     },
     standing: (u: number, of: number) => s("standing", { up: u, of }),
     toNext: (left: number, w: string) => s("toNext", { left, words: w }, left),
-    list: s("list"),
     picker: { hint: s("picker.hint") },
     guide: {
       modes: { title: s("guide.modes.title"), text: s("guide.modes.text") },
@@ -147,7 +158,9 @@ function build(lang: Lang) {
     },
     finish: {
       title: s("finish.title"),
-      took: (n: number, days: number, rounds: number) => s("finish.took", { n, days, rounds }, days),
+      // two counts, each in its own form: the days in the sentence, the rounds after it
+      took: (n: number, days: number, rounds: number) =>
+        `${s("finish.took", { n, days }, days)} · ${rounds} ${s("footer.rounds", {}, rounds)}`,
       next: s("finish.next"),
       words: s("finish.words"),
       speed: s("finish.speed"),
@@ -183,9 +196,9 @@ function build(lang: Lang) {
       why: {
         pair: (x: string) => s("result.why.pair", { x }),
         stumble: (x: string) => s("result.why.stumble", { x }),
-        finger: (x: string) => s("result.why.finger", { x }),
-        back: (x: string) => s("result.why.back", { x }),
-        focus: (x: string) => s("result.why.focus", { x }),
+        finger: (x: string) => s("result.why.finger", { x: fingers[x] ?? x }),
+        back: (x: string) => s("result.why.back", { x: up(x) }),
+        focus: (x: string) => s("result.why.focus", { x: up(x) }),
         owned: () => s("result.why.owned"),
       } as Record<string, (x: string) => string>,
     },
@@ -213,7 +226,7 @@ function build(lang: Lang) {
       even: s("stats.even"),
       weakSpots: s("stats.weakSpots"),
       keepEven: s("stats.keepEven"),
-      slips: (l: string) => s("stats.slips", { L: up(l) }),
+      slips: (l: string, n: number) => s("stats.slips", { L: up(l) }, n),
       up: (d: number) => s("stats.up", { d }),
       down: (d: number) => s("stats.down", { d }),
       steady: s("stats.steady"),
@@ -261,21 +274,10 @@ function build(lang: Lang) {
     warn: { caps: s("warn.caps"), layout: s("warn.layout") },
     pause: { quiet: s("pause.quiet"), away: s("pause.away") },
     tired: s("tired"),
-    cleanOver: (n: number) => s("cleanOver", { n }, n),
     save: { failed: s("save.failed"), again: s("save.again"), done: s("save.done"), saving: s("save.saving") },
     server: s("server"),
     session: { new: s("session.new") },
-    fingers: {
-      lp: s("fingers.lp"),
-      lr: s("fingers.lr"),
-      lm: s("fingers.lm"),
-      li: s("fingers.li"),
-      ri: s("fingers.ri"),
-      rm: s("fingers.rm"),
-      rr: s("fingers.rr"),
-      rp: s("fingers.rp"),
-      th: s("fingers.th"),
-    } as Record<string, string>,
+    fingers,
   };
 }
 

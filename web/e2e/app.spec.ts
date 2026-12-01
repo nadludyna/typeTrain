@@ -480,7 +480,7 @@ test("the language button goes round the languages and the choice stays", async 
   await expect(page.getByRole("button", { name: "Podstawy" })).toBeVisible();
   await page.reload();
   await expect(page.getByRole("button", { name: "Zmień język" })).toHaveText("pl");
-  await expect(page.getByRole("heading", { name: "Znajdź bazę" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Pozycja wyjściowa" })).toBeVisible();
 });
 
 test("keys go to the layer on top: the guide over the stats takes Escape", async ({ page }) => {

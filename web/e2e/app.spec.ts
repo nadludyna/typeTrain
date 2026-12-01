@@ -299,11 +299,12 @@ test("the wheel steps every switch: the kind of round and Reinforce's goal", asy
   await kinds.hover();
   await page.mouse.wheel(0, -100);
   await expect(kinds.getByRole("button", { pressed: true })).not.toHaveText("Standard");
-  const goal = page.getByRole("group", { name: "Goal" });
-  await expect(goal).toContainText("30");
+  // the goal is a picker, as every other number on the page
+  const goal = page.getByRole("spinbutton", { name: "Speed goal" });
+  await expect(goal).toHaveAttribute("aria-valuetext", "30 wpm");
   await goal.hover();
   await page.mouse.wheel(0, -100);
-  await expect(goal).toContainText("40");
+  await expect(goal).toHaveAttribute("aria-valuetext", "40 wpm");
 });
 
 test("stats open on the key left of 1, whatever the layout, and Escape closes them", async ({ page }) => {

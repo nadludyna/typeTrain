@@ -81,8 +81,7 @@ export const pl: Table = {
   "kind.tip.sprint": "15 sekund na słowach, które już znasz.",
   "level.label": "Słowa",
   "goal.label": "Cel",
-  "goal.down": "Obniż cel",
-  "goal.up": "Podnieś cel",
+  "goal.speed": "Cel prędkości",
   "goal.wpm": "{n} sł./min",
   standing: "{up} z {of} rund do kolejnego poziomu",
   toNext:

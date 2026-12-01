@@ -40,7 +40,7 @@ export function swap(change: () => void, from?: HTMLElement) {
     .then(() =>
       root.animate(
         { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
-        { duration: 480, easing: EASE, pseudoElement: "::view-transition-new(root)" },
+        { duration: 320, easing: EASE, pseudoElement: "::view-transition-new(root)" },
       ),
     )
     .catch(() => {}); // dropped for a newer change: nothing to draw

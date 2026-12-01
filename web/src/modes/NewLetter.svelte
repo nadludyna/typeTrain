@@ -10,7 +10,7 @@
 
   let { letter, done }: { letter: string; done: () => void } = $props();
 
-  const SHOWN_MS = 5000;
+  const SHOWN_MS = 4000;
   const rows = $derived(app.layout?.rows ?? []);
   const key = $derived(rows.flat().find((k) => k.char === letter));
   const row = $derived(rows.findIndex((r) => r.some((k) => k.char === letter)));

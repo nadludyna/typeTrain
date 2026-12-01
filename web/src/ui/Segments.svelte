@@ -28,7 +28,7 @@
     {@const on = o.value === value}
     <button
       type="button"
-      class="h-[30px] rounded-lg text-sm font-semibold whitespace-nowrap transition-[background-color,color,box-shadow] duration-150 {mono ? 'px-1.5 font-mono text-[13px]' : 'px-2'} {on
+      class="h-[30px] rounded-lg text-sm font-semibold whitespace-nowrap transition-[background-color,color,box-shadow] duration-120 {mono ? 'px-1.5 font-mono text-[13px]' : 'px-2'} {on
         ? ''
         : 'text-sub hover:text-ink'}"
       style:background={on ? `color-mix(in srgb, ${color} 14%, transparent)` : undefined}

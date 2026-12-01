@@ -28,7 +28,7 @@
       stroke-width="8"
       stroke-linecap="round"
       style:stroke-dasharray="{(Math.min(100, value) / 100) * C} {C}"
-      style:transition="stroke-dasharray 300ms ease-out"
+      style:transition="stroke-dasharray 250ms ease-out"
     />
     <line {...tick} stroke="var(--ink)" stroke-width="3" stroke-linecap="round" />
   </svg>

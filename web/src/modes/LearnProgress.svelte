@@ -43,7 +43,7 @@
     <span class="relative h-2 w-28 overflow-hidden rounded-full bg-track" role="img" aria-label={T.letter.accuracy(level)}>
       <!-- scaled, not widened: the bar moves on the compositor -->
       <span
-        class="absolute inset-0 origin-left rounded-full transition-[scale] duration-200"
+        class="absolute inset-0 origin-left rounded-full transition-[scale] duration-160"
         style:background={reached ? "var(--color-good)" : fingerColor(focused.char)}
         style:scale="{Math.min(1, level / 100)} 1"
       ></span>

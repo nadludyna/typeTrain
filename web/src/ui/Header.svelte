@@ -59,7 +59,7 @@
       {@const color = app.theme === "light" ? t.light : t.color}
       <button
         type="button"
-        class="flex h-10 items-center gap-2 rounded-[10px] px-3 text-[15px] font-semibold whitespace-nowrap transition-[background-color,color,box-shadow] duration-150 max-md:flex-auto max-md:justify-center {on
+        class="flex h-10 items-center gap-2 rounded-[10px] px-3 text-[15px] font-semibold whitespace-nowrap transition-[background-color,color,box-shadow] duration-120 max-md:flex-auto max-md:justify-center {on
           ? 'text-ink'
           : 'text-dim hover:text-ink'}"
         style:background={on ? `color-mix(in srgb, ${color} 14%, transparent)` : undefined}

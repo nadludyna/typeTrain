@@ -130,7 +130,7 @@
       if (id === generation) busy = false;
     }
     await tick();
-    textEl?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: EASE }); // a new round fades in
+    textEl?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120, easing: EASE }); // a new round fades in
     place();
   }
 
@@ -165,7 +165,7 @@
           { translate: `${t.offsetLeft}px ${t.offsetTop}px`, opacity: 0.9 },
           { translate: `${t.offsetLeft}px ${t.offsetTop}px`, opacity: 0 },
         ],
-        { duration: 320, easing: EASE },
+        { duration: 240, easing: EASE },
       );
     });
   }
@@ -358,7 +358,7 @@
   // Both move on the compositor: the text by a transform from where it stood, the keyboard by
   // opacity and a transform. A leaving keyboard is out of the flow at once, so the text moves
   // with it, and stays on the page until it has faded.
-  const MOVE_MS = 240;
+  const MOVE_MS = 180;
   const kbShown = $derived(app.keyboard[source.mode]);
   let kbMounted = $state(untrack(() => app.keyboard[source.mode]));
   let section = $state<HTMLElement>();
@@ -434,12 +434,12 @@
   <div
     bind:this={box}
     class="relative overflow-hidden font-mono text-[30px] leading-[1.55] tracking-[0.01em] will-change-transform [contain:layout_paint] max-md:text-[24px] {pause
-      ? 'opacity-60 transition-opacity duration-200'
+      ? 'opacity-60 transition-opacity duration-160'
       : ''}"
     style:height="{lines * 1.55}em"
     style:--focus={focus ? fingerColor(focus) : undefined}
   >
-    <div bind:this={textEl} class="relative transition-transform duration-150" style:translate="0 {-caret.scroll}px" data-text>
+    <div bind:this={textEl} class="relative transition-transform duration-120" style:translate="0 {-caret.scroll}px" data-text>
       {#each chars as ch, i (i)}{#if extras[i]?.length}<span class="text-bad bg-bad-soft">{extras[i]?.join("")}</span
           >{/if}<span
           bind:this={spans[i]}
@@ -462,7 +462,7 @@
 
   <div class="h-[3px] rounded-full bg-track {shown ? 'invisible' : ''}" role="img" aria-label="{Math.round(progress * 100)}% of the round">
     <!-- scaled, not widened: the bar moves on the compositor, nothing else is painted again -->
-    <div class="h-[3px] origin-left rounded-full bg-accent transition-[scale] duration-300" style:scale="{progress} 1"></div>
+    <div class="h-[3px] origin-left rounded-full bg-accent transition-[scale] duration-200" style:scale="{progress} 1"></div>
   </div>
   <!-- on a phone the row wraps, and the live numbers, which a phone cannot move, leave room for the rest -->
   <div class="relative flex items-center justify-between font-mono text-base text-dim max-md:flex-wrap max-md:gap-y-2 {shown ? 'invisible' : ''}" aria-live="off">

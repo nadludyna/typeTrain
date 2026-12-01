@@ -4,6 +4,7 @@
    a class Tailwind cannot build from them is not written. The values live
    on :root so the theme switch is one attribute on <html>. */
 @theme inline {
+  --default-transition-duration: 120ms; /* a hover or press: DESIGN.md, Motion */
   --color-*: initial;
   --color-paper: var(--paper);
   --color-surface: var(--surface); /* cards */
@@ -207,21 +208,21 @@
 
 /* The page coming in: after the intro, and on every later visit. */
 @utility rise {
-  animation: rise 420ms var(--ease) backwards;
+  animation: rise 260ms var(--ease) backwards;
 }
 
 /* What stands round the text while you type: it fades out (slowly, so the eye is not pulled) and comes back quickly. */
 @utility calm {
-  transition: opacity 200ms var(--ease);
+  transition: opacity 150ms var(--ease);
   &.away {
     opacity: 0;
-    transition-duration: 600ms;
+    transition-duration: 400ms;
   }
 }
 
 /* Something that pops up in place: a card, a dialog, a new letter. */
 @utility pop {
-  animation: pop 200ms var(--ease) backwards;
+  animation: pop 160ms var(--ease) backwards;
 }
 
 @keyframes pop {
@@ -233,7 +234,7 @@
 
 /* A value that changed in place (a picker's choice): it slides in from below. */
 @utility tick {
-  animation: tick 160ms var(--ease) backwards;
+  animation: tick 140ms var(--ease) backwards;
 }
 
 @keyframes tick {
@@ -245,7 +246,7 @@
 
 /* A screen coming in when you switch to it: short, so switching fast never feels held. */
 @utility enter {
-  animation: enter 200ms var(--ease) backwards;
+  animation: enter 160ms var(--ease) backwards;
 }
 
 @keyframes enter {
@@ -271,7 +272,7 @@
 /* The page changing its look (ui/swap.ts): a language cross-fades, a theme opens as a circle. */
 html.vt-fade::view-transition-old(root),
 html.vt-fade::view-transition-new(root) {
-  animation-duration: 220ms;
+  animation-duration: 160ms;
 }
 html.vt-circle::view-transition-old(root),
 html.vt-circle::view-transition-new(root) {

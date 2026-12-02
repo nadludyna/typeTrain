@@ -1,11 +1,11 @@
 <script lang="ts">
   // Learn's progress under the text, with the live numbers: the letter this
-  // round leans on, a bar of its accuracy filling toward the line it must
+  // round leans on in a ring of its accuracy filling toward the mark it must
   // reach, and the letter that opens then, read as a sentence: O 87% of 90% to
   // unlock C. Usually it is the newest letter, which must reach the mark (chosen
   // in Settings); when an older letter slipped under the slip line, it holds the
   // next one back and is the one shown.
-  import { deep, fingerColor } from "../core/keys";
+  import { fingerColor } from "../core/keys";
   import { app } from "../core/state.svelte";
   import { T } from "../core/texts.svelte";
   import { learnFocus } from "./learn";
@@ -31,22 +31,31 @@
     return Math.round(focused.level * (1 - w) + (right / all) * 100 * w);
   });
   const reached = $derived(level >= line);
+  const R = 17;
+  const C = 2 * Math.PI * R;
+  // a point on the ring at the mark, r from the centre (the svg is turned a quarter back, so 0 % is at the top)
+  const tick = (r: number) => ({ x: 20 + r * Math.cos((line / 100) * 2 * Math.PI), y: 20 + r * Math.sin((line / 100) * 2 * Math.PI) });
 </script>
 
 {#if stats && focused}
   <span class="flex items-center gap-3" title={next ? T.stats.bring(focused.char, line, next.char) : undefined}>
-    <span
-      class="grid size-8 place-items-center rounded-lg font-mono text-base font-semibold text-[#f5f5f7] uppercase [text-shadow:0_1px_1px_rgb(0_0_0/.35)]"
-      style:background={deep(fingerColor(focused.char))}>{focused.char}</span
-    >
-    <span class="relative h-2 w-28 overflow-hidden rounded-full bg-track" role="img" aria-label={T.letter.accuracy(level)}>
-      <!-- scaled, not widened: the bar moves on the compositor -->
-      <span
-        class="absolute inset-0 origin-left rounded-full transition-[scale] duration-160"
-        style:background={reached ? "var(--color-good)" : fingerColor(focused.char)}
-        style:scale="{Math.min(1, level / 100)} 1"
-      ></span>
-      <span class="absolute inset-y-0 w-0.5 bg-ink" style:left="{line}%"></span>
+    <!-- the letter in a ring of its accuracy, in its finger's colour, green once it is over the mark (the tick) -->
+    <span class="relative grid size-10 flex-none place-items-center" role="img" aria-label={T.letter.accuracy(level)}>
+      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" class="absolute inset-0 -rotate-90">
+        <circle cx="20" cy="20" r={R} fill="none" stroke="var(--track)" stroke-width="3" />
+        <circle
+          cx="20"
+          cy="20"
+          r={R}
+          fill="none"
+          stroke={reached ? "var(--color-good)" : fingerColor(focused.char)}
+          stroke-width="3"
+          stroke-linecap="round"
+          stroke-dasharray="{(Math.min(100, level) / 100) * C} {C}"
+        />
+        <line x1={tick(R - 4).x} y1={tick(R - 4).y} x2={tick(R + 4).x} y2={tick(R + 4).y} stroke="var(--ink)" stroke-width="2" stroke-linecap="round" />
+      </svg>
+      <span class="font-mono text-base font-semibold text-ink uppercase" aria-hidden="true">{focused.char}</span>
     </span>
     <b class="text-lg font-semibold text-ink tabular-nums">{level}%</b>
     {#if next}

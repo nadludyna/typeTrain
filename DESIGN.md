@@ -21,13 +21,13 @@ Check every interface change against this list before showing it.
 10. **Check the whole and the detail.** Review every change two ways:
     - across all screens (does it fit with the rest?);
     - up close (edges, alignment, a 14 px label).
-11. **Cheap per keystroke.** Nothing on the typing screen recalculates or animates every frame. A key press changes at most a `transform`. Measured by `web/e2e/perf.ts`: with the CPU slowed 6×, at most 15 % of frames take over 25 ms while typing (CI checks it on every pull request).
+11. **Cheap per keystroke.** Nothing on the typing screen recalculates or animates every frame, except the caret's blink, which only changes `opacity` and so runs on the compositor. A key press changes at most a `transform`. Measured by `web/e2e/perf.ts`: with the CPU slowed 6×, at most 15 % of frames take over 25 ms while typing (CI checks it on every pull request).
 
 ## Motion
 
 - **Animate only for a reason:** something appears, something leaves, or the one key a screen is waiting for. No decorative blinking.
 - **Animate only `transform` and `opacity`**, never properties that trigger layout. View transitions (theme, language) are rendered by the browser from page snapshots, so they count as the same.
-- **Only the caret glides per keystroke.** During a round the caret slides to the next letter (`translate`, 90 ms, the one easing curve), so the eye can follow it; it starts gliding with the round's first key, so a new round never sends it across the text. Everything else a key press touches jumps straight to its place: the hand and the highlighted key. The flash over a typed letter is a box that is moved and faded, not a CSS transition. Any new per-key motion is measured with `perf.ts --against main` first.
+- **Only the caret glides per keystroke.** The caret is a 4 px bar that blinks softly, in `opacity` only; every key starts its blink over, so it holds still while you type. During a round it slides to the next letter (`translate`, 90 ms, the one easing curve), so the eye can follow it; it starts gliding with the round's first key, so a new round never sends it across the text. Everything else a key press touches jumps straight to its place: the letter's colour, the hand and the highlighted key. Nothing flashes or glows over a typed letter: it pulls the eye off the next one. Any new per-key motion is measured with `perf.ts --against main` first.
 - **Fast switching never waits.** When a screen, card or value comes in, the one it replaces leaves immediately. A repeated animation restarts instead of queuing.
 - **One easing curve:** `cubic-bezier(0.2, 0.7, 0.2, 1)`: fast start, soft landing. No bounce, no overshoot.
 - **Durations:** short, so the page answers at once. No wait is added for its own sake: a pause only shows something that just happened (the tick after a Basics line), and any key skips it.
@@ -35,12 +35,12 @@ Check every interface change against this list before showing it.
   | change | duration |
   |---|---|
   | caret gliding to the next letter | 90 ms |
+  | caret blinking once you stop typing (lit, fading almost out, back) | 1.1 s a cycle |
   | hover, press, selected option's tint | 120 ms |
   | value changing in place (picker choice), toast | 140 ms |
   | screen, card, dialog, Basics step, mode tab | 160 ms |
   | keyboard shown or hidden, with the text sliding | 180 ms |
   | progress bar or ring filling | 200–250 ms |
-  | a typed letter's flash fading | 240 ms |
   | page around the text fading out for focus / back in | 400 ms / 150 ms |
   | page entrance / theme switch circle | 260 ms / 320 ms |
   | the tick after a Basics line, before the next line | 300 ms |

@@ -466,22 +466,22 @@
   </div>
   <!-- on a phone the row wraps, and the live numbers, which a phone cannot move, leave room for the rest -->
   <div class="flex items-center justify-between gap-5 font-mono text-base text-dim max-md:flex-wrap max-md:gap-y-2 {shown ? 'invisible' : ''}" aria-live="off">
-    <span class="flex items-center gap-5 max-md:flex-wrap max-md:gap-y-2">
-    {@render lead?.()}
-    <!-- a pause or the save takes the live numbers' place, which stand still meanwhile:
-         one cell for both, so they never overlap and nothing beside them moves -->
-    <span class="grid items-baseline">
-      <span class="flex items-baseline gap-5 tabular-nums transition-opacity [grid-area:1/1] max-md:hidden {started && !saving && !pause ? 'opacity-100' : 'opacity-0'}">
-        <span><b class="text-lg font-semibold text-ink">{live.wpm}</b> {T.live.wpm}</span>
-        <span><b class="text-lg font-semibold text-ink">{live.acc}%</b> {T.live.acc}</span>
+    <!-- a pause or the save takes the place of what stands still meanwhile, the lead and
+         the live numbers: one cell for both, so they never overlap and nothing moves -->
+    <span class="grid min-w-0 items-center">
+      <span class="flex items-center gap-5 transition-opacity [grid-area:1/1] max-md:flex-wrap max-md:gap-y-2 {saving || pause ? 'opacity-0' : ''}">
+        {@render lead?.()}
+        <span class="flex items-baseline gap-5 tabular-nums transition-opacity max-md:hidden {started ? 'opacity-100' : 'opacity-0'}">
+          <span><b class="text-lg font-semibold text-ink">{live.wpm}</b> {T.live.wpm}</span>
+          <span><b class="text-lg font-semibold text-ink">{live.acc}%</b> {T.live.acc}</span>
+        </span>
       </span>
-      <span class="pointer-events-none font-ui whitespace-nowrap text-sub [grid-area:1/1]" aria-live="polite">
-        {#if saving}<span class="tick inline-block">{T.save.saving}</span
-          >{:else}{#key pause}{#if pause}<span class="tick inline-block">{T.pause[pause]}</span>{/if}{/key}{/if}
+      <span class="pointer-events-none min-w-0 font-ui text-sub [grid-area:1/1]" aria-live="polite">
+        {#if saving}<span class="tick block truncate">{T.save.saving}</span
+          >{:else}{#key pause}{#if pause}<span class="tick block truncate">{T.pause[pause]}</span>{/if}{/key}{/if}
       </span>
     </span>
-    </span>
-    <span class="tabular-nums">
+    <span class="shrink-0 tabular-nums">
       {#if length.kind === "time"}{started ? left : length.n} s{:else}{typed} / {length.n}{/if}
     </span>
   </div>

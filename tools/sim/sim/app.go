@@ -8,12 +8,10 @@ import (
 	"math/rand"
 	"net/http"
 	"net/http/httptest"
-	"strconv"
 	"strings"
 
 	"typetrain/internal/config"
 	"typetrain/internal/engine"
-	"typetrain/internal/modes/freetype"
 	"typetrain/internal/modes/learn"
 	"typetrain/internal/modes/reinforce"
 	"typetrain/internal/storage"
@@ -39,7 +37,7 @@ func (w Words) String() string {
 	return "the app"
 }
 
-// App is the three modes as one typist's browser sees them: the app's own
+// App is Learn and Reinforce as one typist's browser sees them: the app's own
 // handlers and settings, over a store in memory.
 type App struct {
 	h      http.Handler
@@ -49,8 +47,6 @@ type App struct {
 	open   int      // Learn's open letters
 	level  int      // Reinforce's word level, 1..
 	step   int      // Reinforce's speed goal step
-	list   int      // Freetype's word list: the n most common words
-	pairs  []string // Freetype's stumble pairs, as its stats name them
 	weak   string   // the weak finger Reinforce's stats name
 	slow   []string // the slow pairs Reinforce's stats name
 	sent   int
@@ -72,9 +68,8 @@ func NewApp(cfg config.Config, seed int64) (*App, error) {
 	mux := http.NewServeMux()
 	learn.Register(mux, t)
 	reinforce.Register(mux, t)
-	freetype.Register(mux, t)
 	return &App{h: mux, t: t, corpus: corpus, words: cfg.Engine.RoundPortions * cfg.Engine.PortionWords,
-		open: words.Gen.Clamp(0), level: cfg.Levels.LevelStart, list: cfg.Freetype.Lists[0]}, nil
+		open: words.Gen.Clamp(0), level: cfg.Levels.LevelStart}, nil
 }
 
 // Fingers is the letters each finger presses, in the order Learn opens them.
@@ -119,13 +114,6 @@ func (a *App) NextReinforce() (words, why []string, err error) {
 
 // Corpus is every word, the most common first.
 func (a *App) Corpus() []string { return a.corpus }
-
-// List is Freetype's word list: the n most common words.
-func (a *App) List() int { return a.list }
-
-// Stumbles is the pairs Freetype names as the typist's stumble pairs after
-// the last round.
-func (a *App) Stumbles() []string { return a.pairs }
 
 // Letters is every letter in the order Learn opens them.
 func (a *App) Letters() []string { return a.t.Words.Gen.Order() }
@@ -180,66 +168,6 @@ func (a *App) ReinforceRound(t *Typist, from Words, rng *rand.Rand) error {
 		a.slow = append(a.slow, x.Pair)
 	}
 	return nil
-}
-
-// FreetypeRound types one usual Freetype round of the word list and sends it,
-// with the presses in each full second; then the word list follows the
-// rounds, as on the page. It is the round's consistency, nil for none.
-func (a *App) FreetypeRound(t *Typist, from Words, rng *rand.Rand) (*float64, error) {
-	a.sent++
-	id := fmt.Sprintf("sim-%d", a.sent)
-	var words []string
-	if from == RandomWords {
-		words = pick(a.corpus[:min(a.list, len(a.corpus))], a.words, rng)
-	} else {
-		var got freetype.Portions
-		req := freetype.PortionRequest{Start: true, Words: a.words, List: a.list}
-		if err := a.post("/api/freetype/portion", req, &got); err != nil {
-			return nil, err
-		}
-		for _, p := range got.Portions {
-			words = append(words, p.Words...)
-		}
-	}
-	keys := t.Seen(t.Type(strings.Join(words, " ")))
-	keys[0].Ms = 0
-	res := trainer.Result{ID: id, Keys: keys, Chars: len(keys), Length: fmt.Sprintf("words-%d", a.words),
-		List: a.list, PerSecond: perSecond(keys)}
-	res.WPM, res.Accuracy = score(keys)
-	var out freetype.Result
-	if err := a.post("/api/freetype/results", res, &out); err != nil {
-		return nil, err
-	}
-	var st freetype.Stats
-	if err := a.get("/api/freetype/stats?list="+strconv.Itoa(a.list), &st); err != nil {
-		return nil, err
-	}
-	if st.Standing.Moved != 0 {
-		a.list = st.Lists[st.Standing.Level-1]
-	}
-	a.pairs = a.pairs[:0]
-	for _, x := range st.Rhythm.Pairs {
-		a.pairs = append(a.pairs, x.Pair)
-	}
-	return out.Consistency, nil
-}
-
-// perSecond is the presses in each full second from the first press, as the
-// page counts them (Round.seconds in web/src/core/round.ts).
-func perSecond(keys []engine.Sample) []int {
-	at := make([]float64, len(keys))
-	sum := 0.0
-	for i, k := range keys {
-		sum += k.Ms
-		at[i] = sum
-	}
-	out := make([]int, int(sum/1000))
-	for _, ms := range at {
-		if s := int(ms / 1000); s < len(out) {
-			out[s]++
-		}
-	}
-	return out
 }
 
 // typeRound types a round, from the app's portions of mode or random words

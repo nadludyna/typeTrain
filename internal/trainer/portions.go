@@ -1,6 +1,5 @@
 // The text is a stream of short portions, a few words each, built while the
-// typist types. Learn and Reinforce build theirs from the letter model here;
-// Freetype draws its own.
+// typist types. Learn and Reinforce build theirs from the letter model here.
 
 package trainer
 

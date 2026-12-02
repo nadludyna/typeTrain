@@ -1,6 +1,6 @@
 // What a typist's rounds say about them: the weak pairs, the weak finger,
-// the rhythm, the owned words, tiredness and where a level stands; and why
-// each word of a portion came.
+// the owned words, tiredness and where a level stands; and why each word of
+// a portion came.
 
 package trainer
 
@@ -11,7 +11,6 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"typetrain/internal/freetype"
 	"typetrain/internal/levels"
 	"typetrain/internal/profile"
 	"typetrain/internal/storage"
@@ -27,12 +26,6 @@ func (t *Trainer) Pairs(rounds []storage.Round) []levels.Pair {
 func (t *Trainer) Profile(rounds []storage.Round) profile.Profile {
 	rounds = rounds[:min(len(rounds), t.Cfg.Profile.Rounds)]
 	return profile.Read(Keys(rounds), t.Words.Places, t.Words.Fingers, t.Cfg.Profile)
-}
-
-// Rhythm is the rhythm of the last RhythmRounds of these Freetype rounds.
-func (t *Trainer) Rhythm(rounds []storage.Round) freetype.Rhythm {
-	rounds = rounds[:min(len(rounds), t.Cfg.Freetype.RhythmRounds)]
-	return freetype.ReadRhythm(Keys(rounds), t.Cfg.Freetype)
 }
 
 // Tired says whether these rounds (newest first) end in a sitting where
@@ -146,7 +139,7 @@ func (t *Trainer) Vocabulary(user string, fresh bool) (profile.Vocabulary, profi
 func (t *Trainer) OwnedPerList(v profile.Vocabulary, sizes []int) []int {
 	out := make([]int, len(sizes))
 	for i, n := range sizes {
-		out[i] = v.OwnedOf(t.Words.Picker.Top(n))
+		out[i] = v.OwnedOf(t.Words.Top(n))
 	}
 	return out
 }
@@ -155,23 +148,21 @@ func (t *Trainer) OwnedPerList(v profile.Vocabulary, sizes []int) []int {
 
 // The kinds of reasons, each followed by ":" and what it is about.
 const (
-	whyBack    = "back"    // a letter not typed for long
-	whyPair    = "pair"    // a slow pair of letters
-	whyStumble = "stumble" // a pair the rhythm stumbles on
-	whyFinger  = "finger"  // the weak finger
-	whyFocus   = "focus"   // the letter in focus
-	whyOwned   = "owned"   // a word the typist owns, in a sprint
+	whyBack   = "back"   // a letter not typed for long
+	whyPair   = "pair"   // a slow pair of letters
+	whyFinger = "finger" // the weak finger
+	whyFocus  = "focus"  // the letter in focus
+	whyOwned  = "owned"  // a word the typist owns, in a sprint
 )
 
 // Spots is what the words of a round are weighed toward.
 type Spots struct {
-	Back     []string        // letters coming back
-	Pairs    []string        // slow pairs
-	Stumbles []string        // stumble pairs
-	Finger   string          // the weak finger, "" with none
-	Letters  string          // its letters
-	Share    float64         // the share of a word's letters that makes it the finger's word
-	Owned    map[string]bool // a sprint's owned words; nil outside a sprint
+	Back    []string        // letters coming back
+	Pairs   []string        // slow pairs
+	Finger  string          // the weak finger, "" with none
+	Letters string          // its letters
+	Share   float64         // the share of a word's letters that makes it the finger's word
+	Owned   map[string]bool // a sprint's owned words; nil outside a sprint
 }
 
 // Why is the first reason that holds for the word: in a sprint the word
@@ -188,11 +179,6 @@ func (s Spots) Why(word, focus string) string {
 	for _, p := range s.Pairs {
 		if strings.Contains(word, p) {
 			return whyPair + ":" + p
-		}
-	}
-	for _, p := range s.Stumbles {
-		if strings.Contains(word, p) {
-			return whyStumble + ":" + p
 		}
 	}
 	if s.Finger != "" && word != "" {

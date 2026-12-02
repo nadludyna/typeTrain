@@ -30,12 +30,9 @@ func Default() Params {
 		ReinforceRounds: 300,
 		ControlRounds:   30,
 
-		FreetypeRounds: 100,
-		StumblePairs:   6,
-		StumbleMs:      400,
-		SlowPairRate:   0.002,
-		CommonPairs:    30,
-		Window:         10,
+		StumblePairs: 6,
+		StumbleMs:    400,
+		CommonPairs:  30,
 
 		WeakFingerErr: 0.10,
 		LevelRounds:   10,
@@ -66,12 +63,9 @@ type Params struct {
 	ReinforceRounds int // Reinforce rounds each typist types
 	ControlRounds   int // Reinforce rounds of the control group: later every letter is at the floor
 
-	FreetypeRounds int     // Freetype rounds each typist types
-	StumblePairs   int     // pairs a typist stumbles on, drawn among the CommonPairs most common
-	StumbleMs      float64 // the extra time of a stumble pair at the start
-	SlowPairRate   float64 // PairRate of the typist who learns pairs slowly (SlowPairs)
-	CommonPairs    int
-	Window         int // rounds whose median consistency is told, at the start and at the end
+	StumblePairs int     // pairs a typist stumbles on, drawn among the CommonPairs most common
+	StumbleMs    float64 // the extra time of a stumble pair at the start
+	CommonPairs  int
 
 	WeakFingerErr float64 // added to the share of mistakes of every letter of the weak finger
 	LevelRounds   int     // Reinforce rounds after which the weak finger is measured: later it is at the floor

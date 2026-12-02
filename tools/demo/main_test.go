@@ -28,7 +28,7 @@ func TestDemoImports(t *testing.T) {
 	if rec.Code != http.StatusOK {
 		t.Fatalf("import: %d %s", rec.Code, rec.Body)
 	}
-	for _, path := range []string{"/api/learn/stats", "/api/reinforce/stats", "/api/freetype/stats?list=1000"} {
+	for _, path := range []string{"/api/learn/stats", "/api/reinforce/stats"} {
 		rec := httptest.NewRecorder()
 		h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, path, nil))
 		var st struct {
@@ -38,5 +38,21 @@ func TestDemoImports(t *testing.T) {
 		if rec.Code != http.StatusOK || st.History.Count == 0 {
 			t.Errorf("%s: %d, %d rounds", path, rec.Code, st.History.Count)
 		}
+	}
+	// the old Freetype rounds are kept: the export holds them
+	rec = httptest.NewRecorder()
+	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/export", nil))
+	var back app.File
+	if err := json.Unmarshal(rec.Body.Bytes(), &back); err != nil {
+		t.Fatal(err)
+	}
+	n := 0
+	for _, r := range back.Rounds {
+		if r.Mode == storage.FreetypeMode(freetypeList) {
+			n++
+		}
+	}
+	if n != freetypeRounds {
+		t.Errorf("the export holds %d Freetype rounds, want %d", n, freetypeRounds)
 	}
 }

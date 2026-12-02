@@ -4,7 +4,7 @@ import "testing"
 
 var testParams = Params{
 	LevelStart:   1,
-	PassAccuracy: 96, FailAccuracy: 92, FailSpeed: 0.9, ConsPass: 80, ConsFail: 70, PassesUp: 3, FailsDown: 2, History: 50,
+	PassAccuracy: 96, FailAccuracy: 92, FailSpeed: 0.9, PassesUp: 3, FailsDown: 2, History: 50,
 	WeakRounds: 20, WeakMinSamples: 15, WeakMissMs: 1000, WeakPairs: 3,
 }
 
@@ -75,32 +75,6 @@ func TestStanding(t *testing.T) {
 		if got := Standing(c.rounds, Judge, 10, p); got != c.want {
 			t.Errorf("%s: %+v, want %+v", c.name, got, c.want)
 		}
-	}
-}
-
-func TestJudgeRhythm(t *testing.T) {
-	c := func(v float64) *float64 { return &v }
-	for _, x := range []struct {
-		r    Round
-		want Verdict
-	}{
-		{Round{Accuracy: 98, Consistency: c(85)}, Pass},
-		{Round{Accuracy: 96, Consistency: c(80)}, Pass},
-		{Round{Accuracy: 95, Consistency: c(90)}, Hold},
-		{Round{Accuracy: 98, Consistency: c(75)}, Hold},
-		{Round{Accuracy: 98, Consistency: c(69)}, Fail},
-		{Round{Accuracy: 90, Consistency: c(95)}, Fail},
-		{Round{Accuracy: 100}, Hold},
-		{Round{Accuracy: 100, WPM: 10, Goal: 100, Consistency: c(85)}, Pass},
-	} {
-		if got := JudgeRhythm(x.r, testParams); got != x.want {
-			t.Errorf("%+v: %s, want %s", x.r, got, x.want)
-		}
-	}
-	c80 := c(85)
-	run := []Round{{Level: 2, Accuracy: 98, Consistency: c80}, {Level: 2, Accuracy: 98, Consistency: c80}, {Level: 2, Accuracy: 98, Consistency: c80}}
-	if got := Standing(run, JudgeRhythm, 10, testParams); got.Level != 3 || got.Moved != 1 {
-		t.Fatalf("three even rounds move the list up: %+v", got)
 	}
 }
 

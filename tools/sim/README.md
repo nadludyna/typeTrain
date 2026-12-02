@@ -12,8 +12,8 @@ go run ./tools/sim
 
 ## How it works
 
-- **The app, not a copy of it.** Each typist gets their own app: `trainer.New` with `config.Default()`, a memory store and the HTTP handlers of the three modes. A round is sent the way the page sends it: the first portion request, one request after each typed portion with the words typed with a mistake, then the result with every press. The model learns once per round. In Reinforce and Freetype the word level or list follows the stats' standing after each round, as the page does.
-- **Random words** are the baseline: 30 words drawn from the words of the open letters (Learn), of the word level (Reinforce) or of the word list (Freetype), sent as the same result, so letters open, the speed goal steps and the level or list moves by the same rules.
+- **The app, not a copy of it.** Each typist gets their own app: `trainer.New` with `config.Default()`, a memory store and the HTTP handlers of Learn and Reinforce. A round is sent the way the page sends it: the first portion request, one request after each typed portion with the words typed with a mistake, then the result with every press. The model learns once per round. In Reinforce the word level follows the stats' standing after each round, as the page does.
+- **Random words** are the baseline: 30 words drawn from the words of the open letters (Learn) or of the word level (Reinforce), sent as the same result, so letters open, the speed goal steps and the level moves by the same rules.
 - **The typist.** Each letter starts with a share of mistakes and a time per press drawn between two bounds; every press of a letter moves both 2 % closer to the floor (1 % mistakes, 200 ms). Three kinds of typist:
 
   | kind | mistakes per letter | ms per press | learns |
@@ -22,9 +22,9 @@ go run ./tools/sim
   | middle | 4–8 % | 250–450 | yes |
   | fast, steady | 2–4 % | 120–250 | no |
 
-  In Freetype the typist also stumbles on 6 of the 30 most common letter pairs of the first word list: the pair's second letter takes 400 ms longer, and the delay shrinks by the same 2 % with every press of the pair.
+  For the levels switched off one at a time, the typist also stumbles on 6 of the 30 most common letter pairs of the first word level (200 words): the pair's second letter takes 400 ms longer, and the delay shrinks by the same 2 % with every press of the pair.
 
-- **The control group.** A beginner gets 3 pairs of letters next to each other in the order (so about as common and opened at about the same time), both letters equally weak: 30 % mistakes in Learn, 900 ms per press in Reinforce. The app receives the presses of one letter of each pair as clean and at the round's mean time: it never targets that letter, but the typist still learns it whenever it comes in a word. In Freetype the same is done with the stumble pairs: of each two pairs next to each other in frequency, one reaches the app at the round's mean time.
+- **The control group.** A beginner gets 3 pairs of letters next to each other in the order (so about as common and opened at about the same time), both letters equally weak: 30 % mistakes in Learn, 900 ms per press in Reinforce. The app receives the presses of one letter of each pair as clean and at the round's mean time: it never targets that letter, but the typist still learns it whenever it comes in a word.
 
 The numbers of the typists are in `sim.Default` and `sim.Kinds`; the app's numbers come from `internal/config`.
 
@@ -90,38 +90,7 @@ With the app the slow letters it saw catch up with the rest, while those it neve
 
 ## Freetype
 
-Freetype never updates the letter model. It reads the stumble pairs from the last 20 rounds (`freetype.ReadRhythm`: a pair whose presses are slower than the typist's usual rhythm far more often than the rest), brings words with up to 3 of them more often, and moves the word list (200 to 25 000 words) by consistency: a round passes at 80 % consistency and 96 % accuracy.
-
-### Consistency, the word list and the stumble pairs
-
-20 typists of each kind type 100 rounds. Medians: consistency of the first and the last 10 rounds; rounds to reach the last list (25 000 words); after 30 rounds, the pairs Freetype names (in brackets, how many of them the typist really stumbles on) and the extra time left on the typist's pairs.
-
-| typist | words | consistency at the start | at the end | last list | pairs named (right) | pair delay left |
-|---|---|--:|--:|--:|--:|--:|
-| beginner | the app | 72 | 89 | 31 | 3.0 (2.4) | 145 ms |
-| beginner | random words | 72 | 89 | 31 | 3.0 (2.7) | 195 ms |
-| middle | the app | 79 | 90 | 18 | 3.0 (3.0) | 127 ms |
-| middle | random words | 80 | 89 | 19 | 3.0 (3.0) | 185 ms |
-| fast, steady | the app | 78 | 75 | stuck | 3.0 (3.0) | 400 ms |
-| fast, steady | random words | 79 | 80 | 35 | 3.0 (3.0) | 400 ms |
-| fast, steady, learns pairs slowly | the app | 78 | 83 | 51 | 3.0 (3.0) | 353 ms |
-| fast, steady, learns pairs slowly | random words | 79 | 83 | 30 | 3.0 (3.0) | 367 ms |
-
-Freetype finds the stumble pairs: for the middle and the fast typist every pair it names is a real one; for beginners some are not, because their letters differ a lot in speed. Bringing those pairs more often removes their delay faster: 127–145 ms left against 185–195 ms with random words. Two more results:
-
-- **Consistency does not show the gain.** It grows from 72–80 to about 90 with or without targeting, because it follows the letters getting faster, not the pairs.
-- **Targeting holds a typist who does not improve at the first lists.** The fast, steady typist does not learn, so the pairs Freetype brings more often stay slow, consistency falls to 75, rounds fail, and the list never reaches 25 000; with random words the same typist gets there in 35 rounds. For typists who learn, the list reaches 25 000 in 18–31 rounds either way. The last two rows give the same typist pairs that get 0.2 % faster with every press, ten times slower than the others learn: the list then reaches 25 000 in 51 rounds against 30 with random words, and the pairs keep less delay. So Freetype trades a slower climb for practice on the pairs only for a typist who barely learns them, and never holds one who learns at all. Freetype is left as it is.
-
-### The control group
-
-Mean extra time left on the stumble pairs of 20 beginners after 30 rounds.
-
-| words | seen | hidden |
-|---|--:|--:|
-| the app | 120 ms | 180 ms |
-| random words | 179 ms | 187 ms |
-
-With the app the pairs it saw lose two thirds of their delay and those it never saw lose half, the same as with random words: the gain comes from targeting the stumble pairs.
+Freetype was merged into Reinforce: its pair targeting removed the stumble pairs' delay faster than random words did, but its measure, consistency, did not show that gain (it grew to about 90 % with or without targeting).
 
 ## The levels switched off one at a time
 

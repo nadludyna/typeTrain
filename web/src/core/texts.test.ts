@@ -67,7 +67,7 @@ describe("texts", () => {
     useLang("en");
     expect(T.result.why.finger?.("lp")).toBe("your left pinky");
     expect(T.result.why.focus?.("f")).toBe("letter F");
-    expect(T.result.why.back?.("q")).toBe("Q — untouched for days");
+    expect(T.result.why.back?.("q")).toBe("Q, not typed for days");
   });
 
   it("knows the idea's bright word in every language", () => {

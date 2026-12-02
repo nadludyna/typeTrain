@@ -3,7 +3,7 @@
   // numbers and the keyboard. Its words come from a Source (modes/); the
   // rules of a press are in core/round.ts.
   import { type Snippet, tick, untrack } from "svelte";
-  import { fingerColor } from "../core/keys";
+  import { fingerColor, otherLayout } from "../core/keys";
   import { EASE } from "../core/motion";
   import { type Pause, pauseAfter } from "../core/pause";
   import { ApiError } from "../core/api";
@@ -278,7 +278,7 @@
     }
     const ch = e.key;
     if (ch !== " " && !/^[a-z]$/.test(ch)) {
-      if (/\p{L}/u.test(ch)) toast(T.warn.layout);
+      if (otherLayout(ch)) toast(T.warn.layout);
       return;
     }
     if (document.activeElement instanceof HTMLElement && document.activeElement !== document.body) {

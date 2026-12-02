@@ -27,12 +27,15 @@
   let ticked = $state(false);
   let reps = $state(0); // lines typed through in this visit of the step
   let typed = $state(new Set<string>()); // the keys typed in this visit of the step: the keyboard lights them
-  let done = $state(new Set<number>()); // the steps with a line typed through
+  let done = $state(new Set<number>()); // the steps whose five lines were typed through in one visit
   const opened = new Set<number>([0]); // the steps whose first line was shown
   let pending: ReturnType<typeof setTimeout> | undefined;
 
   const finished = $derived(stage >= STEPS);
-  const next = $derived(finished || ticked ? "" : (line[at] ?? ""));
+  // the hand stays on the line's last key through the tick, so it does not blink out between lines;
+  // only the key to press next goes dark, as there is none
+  const rest = $derived(finished ? "" : (line[at] ?? ""));
+  const next = $derived(ticked ? "" : rest);
   const firstLetters = $derived((app.learn?.letters ?? []).slice(0, app.learn?.unlocked ?? 6).map((l) => l.char));
   const marker = (ch: string) => (ch === " " ? "#a3abb5" : fingerColor(ch));
 
@@ -95,7 +98,7 @@
     // the line is done: a tick, then a fresh line of the same step, or after the fifth the next step
     ticked = true;
     reps++;
-    done = new Set([...done, stage]);
+    if (reps >= REPS) done = new Set([...done, stage]);
     pending = setTimeout(onward, PAUSE);
   }
 
@@ -179,9 +182,9 @@
         {/each}
         <span class="ml-4 font-ui text-2xl text-good transition-opacity duration-160 {ticked ? 'opacity-100' : 'opacity-0'}">✓</span>
       </p>{/key}
-      <!-- how many times this line is typed: beside it, so it reads as "this line ×5", not as a second row of steps;
-           a phone does not type, and its line leaves no room -->
-      <span class="ml-4 flex h-[1.55em] items-center gap-1.5 max-md:hidden" role="img" aria-label="{reps} / {REPS}">
+      <!-- how many times this line is typed: in its row, so it reads as "this line ×5", not as a second row of steps;
+           at the row's end, so it stays put whatever the line's length; a phone does not type, and its line leaves no room -->
+      <span class="ml-auto flex h-[1.55em] flex-none items-center gap-1.5 pl-4 max-md:hidden" role="img" aria-label="{reps} / {REPS}">
         {#each { length: REPS } as _, i (i)}
           <span class="size-2.5 rounded-full transition-[background-color,scale] duration-160 {i < reps ? 'scale-110 bg-good' : 'bg-track'}"></span>
         {/each}
@@ -214,4 +217,4 @@
 </section>
 
 <!-- the keyboard and the hand, the same through the whole lesson -->
-<Board {next} open={typed} lesson />
+<Board {next} target={rest} open={typed} lesson />

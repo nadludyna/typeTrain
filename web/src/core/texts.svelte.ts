@@ -46,7 +46,6 @@ function words(lang: Lang) {
 
 function build(lang: Lang) {
   const s = words(lang);
-  const idea = s("idea");
   // a finger's name by its code (lp … rp, th), for the stats
   const fingers: Record<string, string> = {
     lp: s("fingers.lp"),
@@ -69,12 +68,6 @@ function build(lang: Lang) {
       theme: s("nav.theme"),
       language: s("nav.language"),
     },
-    /** idea: the site's idea, plain; ideaBright: which of its words is the bright one */
-    idea: idea.replace(/\*/g, ""),
-    ideaBright: Math.max(
-      0,
-      idea.split(" ").findIndex((w) => w.startsWith("*")),
-    ),
     goalDone: { title: s("goalDone.title"), text: s("goalDone.text"), keep: s("goalDone.keep") },
     footer: {
       today: s("footer.today"),
@@ -130,6 +123,7 @@ function build(lang: Lang) {
       newTitle: s("letter.newTitle"),
       hold: s("letter.hold"),
       held: s("letter.held"),
+      anyKey: s("letter.anyKey"),
       soon: s("letter.soon"),
       start: s("letter.start"),
       openOf: (n: number, all: number) => s("letter.openOf", { n, all }),
@@ -139,6 +133,7 @@ function build(lang: Lang) {
       later: s("letter.later"),
       accuracy: (p: number) => s("letter.accuracy", { p }),
       mastery: s("letter.mastery"),
+      toUnlock: (p: number) => s("letter.toUnlock", { p }),
     },
     checkin: {
       title: s("checkin.title"),

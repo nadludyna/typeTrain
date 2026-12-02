@@ -185,6 +185,17 @@ test("a wrong letter is marked, the caret moves on and Backspace takes it back",
   await expect(marked).toHaveCount(0);
 });
 
+test("Learn's line reads as a sentence, and Settings picks where a letter opens", async ({ page }) => {
+  await toLearn(page);
+  const text = page.getByRole("region", { name: "Text to type" });
+  // a new typist's first letter is under the slip line, 5 under the mark (90 by default), so it holds the next one back
+  await expect(text.getByText("of 85% to unlock")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByRole("group", { name: "Learn opens a new letter at" }).getByRole("button", { name: "95%" }).click();
+  await page.keyboard.press("Escape");
+  await expect(text.getByText("of 90% to unlock")).toBeVisible(); // the slip line moves with the mark
+});
+
 /** otherLayout sends keys as a Russian layout does: the letters on the keys asked for are Cyrillic. */
 async function otherLayout(page: Page, n: number) {
   for (let i = 0; i < n; i++) {

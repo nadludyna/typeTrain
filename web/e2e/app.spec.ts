@@ -113,7 +113,7 @@ test("Basics: a key during the tick after a line goes on at once, and is not los
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Index fingers on F and J" })).toBeVisible();
   const shown = page.locator("main p[aria-label]");
-  const tick = page.getByText("✓");
+  const tick = page.locator("[data-tick]");
   for (const ch of "fj") await page.keyboard.press(ch);
   await expect(tick).toHaveClass(/opacity-100/); // the line is done
   await page.keyboard.press("f"); // typed on at once, as a fast typist does
@@ -137,18 +137,18 @@ test("Basics: a step's tab is ticked only when its five lines are typed through"
   await typeLine(); // one line of five, then on to the next step by hand
   await page.keyboard.press("ArrowRight");
   await expect(page.getByRole("heading", { name: "All fingers on the home row" })).toBeVisible();
-  await expect(tab).not.toContainText("✓");
+  await expect(tab).not.toHaveAccessibleName(/5 of 5 lines$/);
   await page.keyboard.press("ArrowLeft");
   for (let n = 0; n < 5; n++) await typeLine();
   await expect(page.getByRole("heading", { name: "All fingers on the home row" })).toBeVisible();
-  await expect(tab).toContainText("✓");
+  await expect(tab).toHaveAccessibleName(/5 of 5 lines$/);
 });
 
 test("Basics: the hand stays on the board during the tick after a line", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Index fingers on F and J" })).toBeVisible();
   const hand = page.locator("main svg[viewBox='0 -12 100 96']");
-  const tick = page.getByText("✓", { exact: true }).last();
+  const tick = page.locator("[data-tick]");
   await expect(hand).toBeVisible();
   for (const ch of "fj") await page.keyboard.press(ch);
   await expect(tick).toHaveClass(/opacity-100/);

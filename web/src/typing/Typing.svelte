@@ -134,7 +134,7 @@
   // place puts the caret before the letter to type and scrolls the text so
   // its line is the first of the two, the next one under it: only the caret
   // and the scroll move. Measured on the next frame, when the typed letters
-  // are in the page; the caret's glide starts in that same frame.
+  // are in the page; the caret stands there in that same frame.
   function place() {
     requestAnimationFrame(measure);
   }
@@ -155,7 +155,7 @@
   }
 
   // each key starts the caret's blink over from its lit part: it holds still
-  // while you type and blinks once you stop (its glide is a transition, not an animation)
+  // while you type and blinks once you stop
   function awake() {
     for (const a of caretEl?.getAnimations() ?? []) if (a instanceof CSSAnimation) a.currentTime = 0;
   }
@@ -426,7 +426,7 @@
     style:height="{lines * 1.55}em"
     style:--focus={focus ? fingerColor(focus) : undefined}
   >
-    <div bind:this={textEl} class="relative transition-[translate] duration-100 ease-linear" style:translate="0 {-caret.scroll}px" data-text>
+    <div bind:this={textEl} class="relative" style:translate="0 {-caret.scroll}px" data-text>
       {#each chars as ch, i (i)}{#if extras[i]?.length}<span class="text-bad bg-bad-soft">{extras[i]?.join("")}</span
           >{/if}<span
           bind:this={spans[i]}
@@ -436,9 +436,7 @@
       <span
         bind:this={caretEl}
         aria-hidden="true"
-        class="caret absolute top-0 left-0 w-1 rounded-sm bg-accent-text will-change-transform {started
-          ? 'transition-[translate] duration-100 ease-linear'
-          : ''}"
+        class="caret absolute top-0 left-0 w-1 rounded-sm bg-accent-text will-change-transform"
         style:height="{caret.h}px"
         style:translate="{caret.x - 2}px {caret.y}px"
       ></span>

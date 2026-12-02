@@ -174,7 +174,16 @@ func (p *PostgresStore) HasRound(user, id string) (bool, error) {
 }
 
 func (p *PostgresStore) Rounds(user, prefix string, limit int) ([]Round, error) {
-	query := `SELECT COALESCE(round_id, ''), mode, kind, level, lap, length, wpm, accuracy, chars, consistency, unlocked, finished_at, keys
+	return p.read(user, prefix, limit, "keys")
+}
+
+func (p *PostgresStore) Heads(user, prefix string) ([]Round, error) {
+	return p.read(user, prefix, 0, "NULL::jsonb")
+}
+
+// read is the typist's rounds, newest first; keys is the presses' column, or NULL to leave them out.
+func (p *PostgresStore) read(user, prefix string, limit int, keys string) ([]Round, error) {
+	query := `SELECT COALESCE(round_id, ''), mode, kind, level, lap, length, wpm, accuracy, chars, consistency, unlocked, finished_at, ` + keys + `
 		FROM rounds WHERE user_id = $1 AND deleted_at IS NULL AND starts_with(mode, $2) ORDER BY id DESC`
 	args := []any{user, prefix}
 	if limit > 0 {

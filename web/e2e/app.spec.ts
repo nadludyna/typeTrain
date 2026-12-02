@@ -716,3 +716,19 @@ test("keys go to the layer on top: the guide over the stats takes Escape", async
   await page.keyboard.press("Escape");
   await expect(stats).toBeHidden();
 });
+
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+
+  test("the page says typing needs a keyboard and shows no key chips", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByText("typeTrain is typed on a keyboard.", { exact: false })).toBeVisible();
+    await expect(page.locator(".kbd:visible")).toHaveCount(0);
+  });
+});
+
+test("on a computer the page says nothing about a keyboard and names the keys", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByText("typeTrain is typed on a keyboard.", { exact: false })).toBeHidden();
+  await expect(page.locator(".kbd:visible").first()).toBeVisible();
+});

@@ -18,6 +18,8 @@ const SIZES = [
   { width: 390, height: 844 },
   { width: 683, height: 384 }, // a laptop at 200 % zoom
 ];
+// a phone has a touch screen, and the page reads it so (the "phone" variant in app.css)
+const touch = (size: { width: number }) => size.width === 390;
 const THEMES = ["dark", "light"];
 const LANGS = { en, pl, ru };
 const FONTS = ["Geist Mono", "Space Grotesk"];
@@ -49,58 +51,60 @@ async function check(page: Page, state: string) {
 }
 
 for (const size of SIZES) {
-  for (const theme of THEMES) {
-    for (const [lang, table] of Object.entries(LANGS)) {
-      const t = (k: Key) => table[k] ?? en[k];
-      test(`layout at ${size.width}×${size.height}, ${theme}, ${lang}`, async ({ page }) => {
-        await page.setViewportSize(size);
-        await page.addInitScript(
-          (kept) => {
-            for (const [k, v] of Object.entries(kept)) localStorage.setItem(`tt.${k}`, JSON.stringify(v));
-          },
-          { introSeen: true, guideSeen: true, welcomed: true, theme, lang },
-        );
-        await page.goto("/");
-        await check(page, "a new visitor's Basics");
-        await page.evaluate(() => localStorage.setItem("tt.screen", JSON.stringify("learn")));
-        await page.reload();
-        await check(page, "Learn's check-in");
-
-        expect((await page.request.post("/api/import", { data: demo })).ok()).toBe(true);
-        await page.evaluate(() => localStorage.setItem("tt.checkedIn", "true"));
-        for (const screen of SCREENS) {
-          await page.evaluate((s) => localStorage.setItem("tt.screen", JSON.stringify(s)), screen);
+  test.describe(`${size.width}×${size.height}`, () => {
+    test.use({ viewport: size, isMobile: touch(size), hasTouch: touch(size) });
+    for (const theme of THEMES) {
+      for (const [lang, table] of Object.entries(LANGS)) {
+        const t = (k: Key) => table[k] ?? en[k];
+        test(`layout at ${size.width}×${size.height}, ${theme}, ${lang}`, async ({ page }) => {
+          await page.addInitScript(
+            (kept) => {
+              for (const [k, v] of Object.entries(kept)) localStorage.setItem(`tt.${k}`, JSON.stringify(v));
+            },
+            { introSeen: true, guideSeen: true, welcomed: true, theme, lang },
+          );
+          await page.goto("/");
+          await check(page, "a new visitor's Basics");
+          await page.evaluate(() => localStorage.setItem("tt.screen", JSON.stringify("learn")));
           await page.reload();
-          await expect(page.getByRole("region", { name: /./ }).first()).toBeVisible();
-          await check(page, screen);
-          if (screen !== "welcome") {
-            // mid-round and in a pause, where the row under the text changes its words
-            const text = await page.$$eval("[data-text] > span[data-m]", (l) => l.map((e) => e.textContent).join(""));
-            for (const ch of text.slice(0, 6)) await page.keyboard.press(ch === " " ? "Space" : ch);
-            await check(page, `${screen}: typing`);
-            await page.waitForTimeout(2600);
-            await check(page, `${screen}: a pause`);
-            await page.keyboard.press("Tab"); // the round starts again, as it was
-            await page.keyboard.press("Backquote");
-            const stats = page.getByRole("region", { name: `${t(`nav.${screen}`)} ${t("nav.stats")}` });
-            await expect(stats).toBeVisible();
-            await check(page, `${screen}: stats`);
-            if (size.width >= LAPTOP.width && size.height >= LAPTOP.height) {
-              // on a laptop the stats are one screen: nothing hides below, "esc back" included
-              const hidden = await stats.evaluate((el) =>
-                el.parentElement ? el.parentElement.scrollHeight - el.parentElement.clientHeight : 0,
-              );
-              expect(hidden, `${screen}: stats scroll by`).toBeLessThanOrEqual(1);
+          await check(page, "Learn's check-in");
+
+          expect((await page.request.post("/api/import", { data: demo })).ok()).toBe(true);
+          await page.evaluate(() => localStorage.setItem("tt.checkedIn", "true"));
+          for (const screen of SCREENS) {
+            await page.evaluate((s) => localStorage.setItem("tt.screen", JSON.stringify(s)), screen);
+            await page.reload();
+            await expect(page.getByRole("region", { name: /./ }).first()).toBeVisible();
+            await check(page, screen);
+            if (screen !== "welcome") {
+              // mid-round and in a pause, where the row under the text changes its words
+              const text = await page.$$eval("[data-text] > span[data-m]", (l) => l.map((e) => e.textContent).join(""));
+              for (const ch of text.slice(0, 6)) await page.keyboard.press(ch === " " ? "Space" : ch);
+              await check(page, `${screen}: typing`);
+              await page.waitForTimeout(2600);
+              await check(page, `${screen}: a pause`);
+              await page.keyboard.press("Tab"); // the round starts again, as it was
+              await page.keyboard.press("Backquote");
+              const stats = page.getByRole("region", { name: `${t(`nav.${screen}`)} ${t("nav.stats")}` });
+              await expect(stats).toBeVisible();
+              await check(page, `${screen}: stats`);
+              if (size.width >= LAPTOP.width && size.height >= LAPTOP.height) {
+                // on a laptop the stats are one screen: nothing hides below, "esc back" included
+                const hidden = await stats.evaluate((el) =>
+                  el.parentElement ? el.parentElement.scrollHeight - el.parentElement.clientHeight : 0,
+                );
+                expect(hidden, `${screen}: stats scroll by`).toBeLessThanOrEqual(1);
+              }
+              await page.keyboard.press("Escape");
             }
             await page.keyboard.press("Escape");
+            await expect(page.getByRole("dialog")).toBeVisible();
+            await check(page, `${screen}: settings`);
+            await page.keyboard.press("Escape");
+            await expect(page.getByRole("dialog")).toHaveCount(0);
           }
-          await page.keyboard.press("Escape");
-          await expect(page.getByRole("dialog")).toBeVisible();
-          await check(page, `${screen}: settings`);
-          await page.keyboard.press("Escape");
-          await expect(page.getByRole("dialog")).toHaveCount(0);
-        }
-      });
+        });
+      }
     }
-  }
+  });
 }

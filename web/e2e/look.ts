@@ -135,7 +135,9 @@ async function shoot(dir: string): Promise<string[]> {
       for (const size of SIZES) {
         for (const theme of THEMES) {
           // a new browser for each: a new guest, whose data is only what the state asks for
-          const context = await browser.newContext({ viewport: size });
+          // a phone has a touch screen, and the page reads it so (the "phone" variant in app.css)
+          const phone = size.width < 768;
+          const context = await browser.newContext({ viewport: size, isMobile: phone, hasTouch: phone });
           const page = await context.newPage();
           await page.addInitScript(
             (kept) => {

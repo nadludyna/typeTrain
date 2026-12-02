@@ -170,6 +170,28 @@ test("a wrong letter is marked, the caret moves on and Backspace takes it back",
   await expect(marked).toHaveCount(0);
 });
 
+/** otherLayout sends keys as a Russian layout does: the letters on the keys asked for are Cyrillic. */
+async function otherLayout(page: Page, n: number) {
+  for (let i = 0; i < n; i++) {
+    await page.evaluate(() => {
+      const key = { key: "ы", code: "KeyS", bubbles: true, cancelable: true };
+      document.body.dispatchEvent(new KeyboardEvent("keydown", key));
+      document.body.dispatchEvent(new KeyboardEvent("keyup", key));
+    });
+  }
+}
+
+test("another keyboard layout is named once, in Basics and in a mode, however many keys come", async ({ page }) => {
+  const warning = page.getByText("Your keyboard is set to another language. Switch it to English (US).");
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Find home" })).toBeVisible();
+  await otherLayout(page, 3);
+  await expect(warning).toHaveCount(1);
+  await toLearn(page);
+  await otherLayout(page, 3);
+  await expect(warning).toHaveCount(1);
+});
+
 test("Tab starts the round again", async ({ page }) => {
   await toLearn(page);
   const before = (await untyped(page)).join("");

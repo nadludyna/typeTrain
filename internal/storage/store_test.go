@@ -22,6 +22,7 @@ var storeTests = map[string]func(*testing.T, Store){
 	"ImportKeepsOld": testImportKeepsOld,
 	"TypistsApart":   testTypistsApart,
 	"RoundKeepsKeys": testRoundKeepsKeys,
+	"LearnChars":     testLearnChars,
 }
 
 func runStoreTests(t *testing.T, fresh func(*testing.T) Store) {
@@ -245,6 +246,34 @@ func testRoundKeepsKeys(t *testing.T, s Store) {
 	if got.ID != "k" || got.Kind != KindWeak || got.Level != 3 || got.Lap != 2 || got.WPM != 55.5 || *got.Consistency != 87.5 ||
 		got.Unlocked != 26 || !got.FinishedAt.Equal(at) || !slices.Equal(got.Keys, r.Keys) {
 		t.Fatalf("round read back: %+v", got)
+	}
+}
+
+// LearnChars sums in the store what summing Rounds by hand gives: the chars
+// of the live Learn rounds that ended with at least that many letters open.
+func testLearnChars(t *testing.T, s Store) {
+	typed := func(mode string, unlocked, chars int) Round {
+		r := round(mode, 30)
+		r.Unlocked, r.Chars = unlocked, chars
+		return r
+	}
+	if n, err := s.LearnChars(u, 26); err != nil || n != 0 {
+		t.Fatalf("a new typist: %d %v", n, err)
+	}
+	replaced := typed(ModeLearn, 26, 1000)
+	s.Save(u, nil, &replaced)
+	s.Import(u, Progress{}, []Round{typed(ModeLearn, 26, 10), typed(ModeLearn, 25, 20), typed(ModeLearn, 27, 40), typed(ModeReinforce, 30, 80)})
+	other := typed(ModeLearn, 26, 160)
+	s.Save("g2", nil, &other)
+	want := 0
+	rs, _ := s.Rounds(u, ModeLearn, 0)
+	for _, r := range rs {
+		if r.Unlocked >= 26 {
+			want += r.Chars
+		}
+	}
+	if n, err := s.LearnChars(u, 26); err != nil || n != want || n != 50 {
+		t.Fatalf("LearnChars = %d %v, the rounds sum to %d, want 50", n, err, want)
 	}
 }
 

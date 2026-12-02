@@ -28,7 +28,7 @@
     source: Source;
     open?: Set<string> | null;
     waiting?: string;
-    /** focus: a letter the text marks wherever it comes (Learn's newest) */
+    /** focus: a letter the text colours wherever it comes (Learn's newest) */
     focus?: string;
     after: (c: Card) => Promise<void>;
     /** lead: what stands before the live numbers (Learn's ring) */
@@ -490,9 +490,13 @@
   </div>{/if}
 
 <style>
-  /* the letter in focus, wherever it comes: a line in its finger's colour */
+  /* the letter in focus, wherever it comes, in its finger's colour until it is typed;
+     on paper a deeper shade of it, so it reads as text */
   .focus {
-    box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--focus) 60%, transparent);
+    color: var(--focus);
+  }
+  :global([data-theme="light"]) .focus {
+    color: color-mix(in srgb, var(--focus) 65%, #000);
   }
   /* the box that flashes over a letter just typed */
   .flash {

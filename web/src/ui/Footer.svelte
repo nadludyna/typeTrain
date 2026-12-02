@@ -1,8 +1,8 @@
 <script lang="ts">
   // The footer: how much you typed today against your daily goal (the ring
-  // fills as you type) and the keys of the page as buttons, all of one look.
+  // fills as you type) and the keys of the page, named.
   // In a narrow window only the first key stays.
-  import { app, keep, type Mode, SCREENS } from "../core/state.svelte";
+  import { app, keep, type Mode } from "../core/state.svelte";
   import { clock, saved } from "../core/today";
   import Picker from "./Picker.svelte";
   import { T } from "../core/texts.svelte";
@@ -19,47 +19,26 @@
     keep("goal", n);
   }
 
-  // A key of the page as a button: a click presses that key, so the button
-  // does exactly what the key does, wherever the key is handled. Settings is
-  // the exception: over the stats Escape means back, so its button opens the
-  // settings itself and does what it says.
+  // The keys of the page, named: a hint to read, not a button. Each does its
+  // job from the keyboard alone.
   interface Hint {
     chip: string;
     label: string;
-    shortcut: string;
-    key: KeyboardEventInit;
-    act?: () => void;
   }
-  const hints: Hint[] = $derived.by(() => {
-    const settings: Hint = {
-      chip: "esc",
-      label: T.nav.settings,
-      shortcut: "Escape",
-      key: { key: "Escape", code: "Escape" },
-      act: () => (app.settingsOpen = true),
-    };
-    // the next mode, round from the last to the first: what the chip does when clicked
-    const next = (SCREENS.indexOf(app.screen) + 1) % SCREENS.length + 1;
-    const modes: Hint = {
-      chip: "alt+1–4",
-      label: T.footer.modes,
-      shortcut: `Alt+${next}`,
-      key: { key: String(next), code: `Digit${next}`, altKey: true },
-    };
-    return mode
+  const hints: Hint[] = $derived(
+    mode
       ? [
-          { chip: "tab", label: T.footer.newRound, shortcut: "Tab", key: { key: "Tab", code: "Tab" } },
-          settings,
-          { chip: "~", label: T.nav.stats, shortcut: "`", key: { key: "`", code: "Backquote" } },
-          { chip: "alt+k", label: T.footer.keyboard, shortcut: "Alt+K", key: { key: "k", code: "KeyK", altKey: true } },
-          modes,
+          { chip: "tab", label: T.footer.newRound },
+          { chip: "esc", label: T.nav.settings },
+          { chip: "~", label: T.nav.stats },
+          { chip: "alt+k", label: T.footer.keyboard },
+          { chip: "alt+1–4", label: T.footer.modes },
         ]
-      : [settings, modes];
-  });
-  const press = (key: KeyboardEventInit) => {
-    window.dispatchEvent(new KeyboardEvent("keydown", { ...key, cancelable: true }));
-    window.dispatchEvent(new KeyboardEvent("keyup", key)); // the board lets the key up again
-  };
+      : [
+          { chip: "esc", label: T.nav.settings },
+          { chip: "alt+1–4", label: T.footer.modes },
+        ],
+  );
 </script>
 
 <footer class="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-6 px-8 py-3 [@media(max-height:800px)]:py-1.5 text-[13px] text-dim max-md:grid-cols-[1fr_auto] max-md:gap-4 max-md:px-4">
@@ -92,14 +71,9 @@
 
   <div class="flex flex-wrap items-center justify-center gap-x-2 gap-y-2 max-md:hidden" data-guide="keys">
     {#each hints as h, i (h.label)}
-      <button
-        type="button"
-        class="ghost whitespace-nowrap {i > 0 ? 'max-lg:hidden' : ''}"
-        aria-keyshortcuts={h.shortcut}
-        onclick={() => (h.act ? h.act() : press(h.key))}
-      >
+      <span class="flex h-7 items-center gap-1.5 px-2 whitespace-nowrap {i > 0 ? 'max-lg:hidden' : ''}">
         <kbd class="kbd">{h.chip}</kbd>{h.label}
-      </button>
+      </span>
     {/each}
   </div>
 

@@ -10,11 +10,12 @@
   // like. The keys typed so far keep their finger's colour, so the board
   // fills up as you go. Nothing here goes into the stats.
   import { FIRST, line as freshLine, STEPS } from "../core/basics";
-  import { deep, fingerColor } from "../core/keys";
+  import { deep, fingerColor, otherLayout } from "../core/keys";
   import { app, keep } from "../core/state.svelte";
   import { keys } from "../core/route.svelte";
   import { T } from "../core/texts.svelte";
   import Board from "../typing/Board.svelte";
+  import { toast } from "../ui/messages.svelte";
 
   const PAUSE = 300; // ms the tick shows before the next line: seen, and not waited for
   const REPS = 5; // lines a step, then the next step opens
@@ -25,7 +26,7 @@
   let miss = $state(false);
   let ticked = $state(false);
   let reps = $state(0); // lines typed through in this visit of the step
-  let typed = $state(new Set<string>());
+  let typed = $state(new Set<string>()); // the keys typed in this visit of the step: the keyboard lights them
   let done = $state(new Set<number>()); // the steps whose five lines were typed through in one visit
   const opened = new Set<number>([0]); // the steps whose first line was shown
   let pending: ReturnType<typeof setTimeout> | undefined;
@@ -45,6 +46,7 @@
     miss = false;
     at = 0;
     reps = 0;
+    typed = new Set();
     stage = step;
     if (step >= STEPS) return;
     line = opened.has(step) ? freshLine(step) : (FIRST[step] ?? "");
@@ -73,6 +75,10 @@
     }
     if (finished || e.key.length !== 1) return;
     e.preventDefault(); // space is a key of the lesson, not a page scroll
+    if (otherLayout(e.key)) {
+      toast(T.warn.layout);
+      return;
+    }
     const k = e.key.toLowerCase();
     if (ticked) {
       // a key during the tick goes on at once: the next line comes, and the key counts on it if it is its first

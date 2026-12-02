@@ -124,6 +124,51 @@ test("Basics: a key during the tick after a line goes on at once, and is not los
   expect(typed).toBe(line.startsWith("f") ? 1 : 0);
 });
 
+test("Basics: a step's tab is ticked only when its five lines are typed through", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Index fingers on F and J" })).toBeVisible();
+  const shown = page.locator("main p[aria-label]");
+  const tab = page.getByRole("button", { name: "Index fingers on F and J" });
+  const typeLine = async () => {
+    const line = (await shown.getAttribute("aria-label")) ?? "";
+    for (const ch of line) await page.keyboard.press(ch === " " ? "Space" : ch);
+    await expect(shown).not.toHaveAttribute("aria-label", line); // past the tick: the next line is up
+  };
+  await typeLine(); // one line of five, then on to the next step by hand
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("heading", { name: "All fingers on the home row" })).toBeVisible();
+  await expect(tab).not.toContainText("✓");
+  await page.keyboard.press("ArrowLeft");
+  for (let n = 0; n < 5; n++) await typeLine();
+  await expect(page.getByRole("heading", { name: "All fingers on the home row" })).toBeVisible();
+  await expect(tab).toContainText("✓");
+});
+
+test("Basics: the hand stays on the board during the tick after a line", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Index fingers on F and J" })).toBeVisible();
+  const hand = page.locator("main svg[viewBox='0 -12 100 96']");
+  const tick = page.getByText("✓", { exact: true }).last();
+  await expect(hand).toBeVisible();
+  for (const ch of "fj") await page.keyboard.press(ch);
+  await expect(tick).toHaveClass(/opacity-100/);
+  // no retry: the tick lasts 300 ms, and the hand must be there within it
+  expect(await hand.isVisible()).toBe(true);
+  expect(await tick.getAttribute("class")).toMatch(/opacity-100/); // and it was looked at within the tick
+});
+
+test("Basics: the dots of a step stay in place whatever the line's length", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Index fingers on F and J" })).toBeVisible();
+  const shown = page.locator("main p[aria-label]");
+  const dots = page.getByRole("img", { name: /^\d \/ 5$/ });
+  const x = async () => (await dots.boundingBox())?.x; // the page's entrance moves it only up and down
+  const first = await x();
+  for (const ch of "fj") await page.keyboard.press(ch);
+  await expect(shown).not.toHaveAttribute("aria-label", "fj"); // the next line, longer than fj
+  expect(await x()).toBe(first);
+});
+
 test("a Learn round is typed and saved, its result stands where the text was, and Enter goes on", async ({ page }) => {
   test.slow(); // a whole round at a human pace, beside the other tests
   await toLearn(page);

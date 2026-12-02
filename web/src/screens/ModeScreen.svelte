@@ -1,14 +1,11 @@
 <script lang="ts">
   // One mode's screen: its bar, the text and, between rounds, a card (a new
-  // letter, the finish, a result). Its source is built again whenever a
-  // choice it reads (kind, level, list, length) changes, which starts a new round.
+  // letter, the finish). Its source is built again whenever a choice it reads
+  // (kind, level) changes, which starts a new round.
   import { app, type Mode } from "../core/state.svelte";
   import Checkin from "../modes/Checkin.svelte";
   import Finish from "../modes/Finish.svelte";
-  import FreetypeBar from "../modes/FreetypeBar.svelte";
-  import FreetypeResult from "../modes/FreetypeResult.svelte";
   import GoalDone from "../modes/GoalDone.svelte";
-  import { freetypeSource } from "../modes/freetype";
   import LearnLetters from "../modes/LearnLetters.svelte";
   import LearnProgress from "../modes/LearnProgress.svelte";
   import { learnFocus } from "../modes/learn";
@@ -24,11 +21,10 @@
   const make: Record<Mode, () => Source> = {
     learn: learnSource,
     reinforce: reinforceSource,
-    freetype: freetypeSource,
   };
   const source = $derived.by(() => {
     // the choices each source reads, and the data under them, so a change makes a new one
-    void [app.kind[mode], app.level, app.list, app.length, app.replaced];
+    void [app.kind[mode], app.level, app.replaced];
     return make[mode]();
   });
 
@@ -59,13 +55,11 @@
 {:else}
   <!-- the mode's line: the same room on every screen, so the text under it never moves (Learn's: its letters) -->
   <div class="calm flex h-[60px] w-full flex-none items-center max-md:h-auto {app.calm ? 'away' : ''}">
-    {#if mode === "reinforce"}<ReinforceBar />{:else if mode === "freetype"}<FreetypeBar />{:else}<LearnLetters />{/if}
+    {#if mode === "reinforce"}<ReinforceBar />{:else}<LearnLetters />{/if}
   </div>
 
   {#if app.goalReached && !card}
     <GoalDone done={() => (app.goalReached = false)} />
-  {:else if card?.show === "result"}
-    <FreetypeResult result={card.result} done={release} />
   {:else if card?.show === "letter"}
     <NewLetter
       letter={card.letter}

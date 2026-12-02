@@ -1,6 +1,5 @@
 // What a round did, as its result shows it: the mode's own measure first,
-// then what the round changed. Learn and Reinforce show it where the text
-// stands (ResultStrip), Freetype on a card (FreetypeResult).
+// then what the round changed, where the text stood (ResultStrip).
 
 import type { Round } from "../core/api-types";
 
@@ -20,31 +19,13 @@ export interface Measure {
 /** What a round changed. */
 export type Change =
   | { kind: "letter"; letter: string }
-  | { kind: "level"; up: boolean; words: number } // Reinforce's word level, Freetype's word list
-  | { kind: "goal"; from: number; to: number }
-  | { kind: "best"; wpm: number };
-
-export interface WordSpeed {
-  word: string;
-  wrong: boolean;
-  wpm: number | null;
-  acc: number; // % of its letters right on the first try
-  ms: number; // the time its timed presses took
-  why: string;
-}
+  | { kind: "level"; up: boolean; words: number } // Reinforce's word level
+  | { kind: "goal"; from: number; to: number };
 
 export interface RoundResult {
   measures: Measure[]; // the mode's own first
   changes: Change[];
   tired: boolean;
-  words: WordSpeed[]; // Freetype's card shows them; empty elsewhere
-}
-
-/** slowestFirst is the words from slow to fast; a word without a speed goes last, equal ones keep the typing order. */
-export function slowestFirst(words: WordSpeed[]): WordSpeed[] {
-  return words.toSorted((a, b) =>
-    a.wpm === null || b.wpm === null ? Number(a.wpm === null) - Number(b.wpm === null) : a.wpm - b.wpm,
-  );
 }
 
 /** previous is the rounds before this one, oldest first, from a history that holds this round first. */

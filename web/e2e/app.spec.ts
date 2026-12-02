@@ -152,7 +152,7 @@ test("Reinforce: the result stands where the text was, and the next round's firs
   await typeRound(page);
   const result = page.getByRole("region", { name: "Result" });
   await expect(result.getByText(/goal \d+ wpm/).first()).toBeVisible();
-  await expect(result.locator("kbd", { hasText: "tab" })).toBeVisible(); // the same hint row as Freetype's
+  await expect(result.locator("kbd", { hasText: "tab" })).toBeVisible(); // the same hint row as Learn's
   await expect.poll(() => counter(page)).toBe("0 / 30");
   await page.keyboard.press((await untyped(page))[0] ?? "a");
   await expect(result).toBeHidden();
@@ -233,29 +233,11 @@ test("Reinforce: a word level is picked and a clean round ends at the third mist
     .toMatchObject({ kind: "clean", level: 2 });
 });
 
-test("Freetype: a 10-word round ends on its result, and Enter goes on", async ({ page }) => {
+test("Reinforce: today's clock counts a finished round once, while its result shows", async ({ page }) => {
+  test.slow(); // a whole round at a human pace, beside the other tests
   await page.goto("/");
-  await page.getByRole("button", { name: "Freetype" }).click();
-  await spinTo(page, "Length", "10 words");
-  await expect.poll(() => counter(page)).toBe("0 / 10");
-  await expect(page.locator("[data-text] > span:not(.invisible)").filter({ hasText: /\S/ })).not.toHaveCount(0);
-  await typeRound(page);
-  const result = page.getByRole("region", { name: "Result" });
-  await expect(result).toBeVisible();
-  await expect(result.getByText("wpm", { exact: true })).toBeVisible();
-  // the way on: the same quiet hint row as Learn's and Reinforce's, nothing blinking
-  await expect(result.locator("kbd", { hasText: "tab" })).toBeVisible();
-  await expect(result.locator(".animate-pulse")).toHaveCount(0);
-  await page.keyboard.press("Enter");
-  await expect(result).toBeHidden();
-  await expect.poll(() => counter(page)).toBe("0 / 10");
-});
-
-test("Freetype: today's clock counts a finished round once, while its result shows", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("button", { name: "Freetype" }).click();
-  await spinTo(page, "Length", "10 words");
-  await expect.poll(() => counter(page)).toBe("0 / 10");
+  await page.getByRole("button", { name: "Reinforce" }).click();
+  await expect(page.getByRole("region", { name: "Text to type" })).toHaveAttribute("aria-busy", "false");
   await typeRound(page);
   await expect(page.getByRole("region", { name: "Result" })).toBeVisible();
   const clock = page.locator("footer").getByText(/^\d+:\d\d$/);
@@ -265,11 +247,12 @@ test("Freetype: today's clock counts a finished round once, while its result sho
   await expect(clock).toHaveText(shown ?? "");
 });
 
-test("Freetype: a time round ends when its time is up", async ({ page }) => {
+test("Reinforce: a sprint ends when its time is up", async ({ page }) => {
   test.slow(); // a whole round at a human pace, beside the other tests
   await page.goto("/");
-  await page.getByRole("button", { name: "Freetype" }).click();
-  await spinTo(page, "Length", "15 s");
+  await page.getByRole("button", { name: "Reinforce" }).click();
+  await page.getByRole("button", { name: "Sprint" }).click();
+  await expect.poll(() => counter(page)).toMatch(/^15\b/);
   const result = page.getByRole("region", { name: "Result" });
   const until = Date.now() + 25_000;
   while (!(await result.count()) && Date.now() < until) {
@@ -282,8 +265,10 @@ test("Freetype: a time round ends when its time is up", async ({ page }) => {
 test("a quiet pause: the clock stops soon after the last key, and any key goes on", async ({ page }) => {
   test.slow(); // it waits for the pause and for its second line
   await page.goto("/");
-  await page.getByRole("button", { name: "Freetype" }).click();
-  await spinTo(page, "Length", "30 s");
+  await page.getByRole("button", { name: "Reinforce" }).click();
+  // a sprint: its counter is the seconds left, so a clock that did not stop would show
+  await page.getByRole("button", { name: "Sprint" }).click();
+  await expect.poll(() => counter(page)).toMatch(/^15\b/);
   for (let i = 0; i < 3; i++) await page.keyboard.press((await untyped(page))[0] ?? "a");
   const quiet = page.getByText("paused", { exact: true });
   await expect(quiet).toBeVisible({ timeout: 3000 });
@@ -476,7 +461,7 @@ test("a phone reaches the stats and Settings, though its footer hides their keys
   await expect(page.getByRole("region", { name: "Reinforce Stats" })).toBeVisible();
 });
 
-test("alt+1 to alt+4 open the modes from anywhere, the typing screen too, with no mouse", async ({ page }) => {
+test("alt+1 to alt+3 open the modes from anywhere, the typing screen too, with no mouse", async ({ page }) => {
   await toLearn(page);
   const open = (name: string) =>
     expect(page.getByRole("navigation", { name: "Modes" }).getByRole("button", { name, exact: true })).toHaveAttribute(
@@ -486,14 +471,49 @@ test("alt+1 to alt+4 open the modes from anywhere, the typing screen too, with n
   await page.keyboard.press("j"); // the round has started
   for (const [key, name] of [
     ["Alt+3", "Reinforce"],
-    ["Alt+4", "Freetype"],
+    ["Alt+4", "Reinforce"], // no fourth mode: nothing changes
     ["Alt+1", "Basics"],
     ["Alt+2", "Learn"],
   ]) {
     await page.keyboard.press(key);
     await open(name);
   }
+  await expect(page.getByRole("navigation", { name: "Modes" }).getByRole("button")).toHaveCount(3);
   await expect(page.getByRole("button", { name: "Learn", exact: true })).toHaveAttribute("aria-keyshortcuts", "Alt+2");
+});
+
+test("a browser left on Freetype opens Reinforce, and its unsaved round is still saved", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => {
+    if (m.type() === "error") errors.push(m.text());
+  });
+  const keys = [..."the "].map((char) => ({ char, errors: 0, ms: 200 }));
+  const round = { id: "ft-left", samples: [], keys, chars: 4, wpm: 60, accuracy: 100, perSecond: [4] };
+  const unsaved = [
+    { path: "/api/freetype/results", body: { ...round, length: "time-30", kind: "", level: 0, list: 200 } },
+  ];
+  await page.addInitScript((u) => {
+    localStorage.setItem("tt.screen", JSON.stringify("freetype"));
+    localStorage.setItem("tt.keyboard", JSON.stringify({ learn: true, reinforce: false, freetype: true }));
+    localStorage.setItem("tt.kind", JSON.stringify({ learn: "", reinforce: "", freetype: "sprint" }));
+    localStorage.setItem("tt.unsaved", JSON.stringify(u));
+  }, unsaved);
+  await page.goto("/");
+  await expect(
+    page.getByRole("navigation", { name: "Modes" }).getByRole("button", { name: "Reinforce" }),
+  ).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("region", { name: "Text to type" })).toHaveAttribute("aria-busy", "false");
+  // Freetype's choices do not carry over: Reinforce's own stand
+  await expect(page.getByRole("group", { name: "Round" }).getByRole("button", { pressed: true })).toHaveText(
+    "Standard",
+  );
+  await expect(page.getByLabel("Keyboard", { exact: true })).toBeHidden();
+  // its round, kept in the browser when the server was not reached, is saved through Freetype's old route
+  await expect
+    .poll(async () => (await page.request.get("/api/export").then((r) => r.json())).rounds)
+    .toEqual([expect.objectContaining({ id: "ft-left", mode: "freetype-200" })]);
+  expect(errors).toEqual([]);
 });
 
 test("the language button goes round the languages and the choice stays", async ({ page }) => {

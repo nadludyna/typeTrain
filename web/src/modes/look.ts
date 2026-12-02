@@ -1,6 +1,6 @@
 // How a round's result reads on the page: each measure's name, colour and
 // unit, its change against the rounds before, and each change the round made
-// as a chip. The strip (Learn, Reinforce) and Freetype's card share it.
+// as a chip, in the strip (ResultStrip.svelte).
 
 import { T } from "../core/texts.svelte";
 import { type Change, delta, type Measure, type MeasureKind } from "./result";
@@ -17,11 +17,10 @@ export function against(m: Measure): string {
   return m.past.length ? T.result.against(m.past.length) : "";
 }
 
-/** markLabel names the mode's bar: Reinforce's speed goal, Learn's unlock accuracy, Freetype's steadiness for a bigger list. */
+/** markLabel names the mode's bar: Reinforce's speed goal, Learn's unlock accuracy. */
 export function markLabel(m: Measure): string {
   if (m.mark === undefined) return "";
-  if (m.kind === "speed") return T.result.goal(m.mark);
-  return m.kind === "steadiness" ? T.result.listAt(m.mark) : T.result.unlockAt(m.mark);
+  return m.kind === "speed" ? T.result.goal(m.mark) : T.result.unlockAt(m.mark);
 }
 
 export interface Chip {
@@ -54,7 +53,5 @@ export function changeChip(c: Change): Chip {
       return { text: c.up ? T.result.levelUp(c.words) : T.result.levelDown(c.words), tone: c.up ? TONE.up : TONE.flat };
     case "goal":
       return { text: T.result.goalUp(c.from, c.to), tone: TONE.gold };
-    case "best":
-      return { text: T.result.best(c.wpm), tone: TONE.gold };
   }
 }

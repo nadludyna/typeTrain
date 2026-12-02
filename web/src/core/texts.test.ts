@@ -16,8 +16,6 @@ describe("texts", () => {
     expect([1, 2, 5, 22].map(T.footer.rounds)).toEqual(["runda", "rundy", "rund", "rundy"]);
     useLang("ru");
     expect([1, 3, 5, 21].map(T.footer.rounds)).toEqual(["раунд", "раунда", "раундов", "раунд"]);
-    expect(T.len("words-30")).toBe("30 слов");
-    expect(T.len("time-15")).toBe("15 с");
     expect([1, 2, 5].map(T.stats.restarts)).toEqual(["сброшено 1 раз", "сброшено 2 раза", "сброшено 5 раз"]);
     useLang("en");
     expect([1, 3].map(T.stats.finished)).toEqual(["finished once", "finished 3 times"]);
@@ -61,13 +59,6 @@ describe("texts", () => {
     useLang("pl");
     expect(T.finish.took(26, 5, 22)).toBe("Wszystkie 26 liter w 5 dni · 22 rundy");
     useLang("en");
-  });
-
-  it("names a round's reasons in words: the finger by its name, a letter in capitals", () => {
-    useLang("en");
-    expect(T.result.why.finger?.("lp")).toBe("your left pinky");
-    expect(T.result.why.focus?.("f")).toBe("letter F");
-    expect(T.result.why.back?.("q")).toBe("Q — untouched for days");
   });
 
   it("knows the idea's bright word in every language", () => {

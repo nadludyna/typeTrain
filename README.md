@@ -39,7 +39,6 @@ An adaptive touch-typing trainer that uses real words. It tracks which letters s
 - **Basics** is the first lesson, with a hand on the on-screen keyboard showing which finger to use.
 - **Learn** trains accuracy: letters unlock one at a time, starting from the home row.
 - **Reinforce** trains speed: common words, a rising speed goal, and a word difficulty level that adjusts automatically.
-- **Freetype** trains rhythm: letter pairs where your rhythm breaks appear more often.
 - **Real words only.** The 25,000 most common English words, no random letter combinations.
 - **Three languages.** The interface is available in English, Polish and Russian.
 

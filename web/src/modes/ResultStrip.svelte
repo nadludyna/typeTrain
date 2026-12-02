@@ -12,14 +12,13 @@
   import type { RoundResult } from "./result";
   import ResultScale from "./ResultScale.svelte";
 
-  // region: false inside Freetype's card, which is the region itself
-  let { result, region = true }: { result: RoundResult; region?: boolean } = $props();
+  let { result }: { result: RoundResult } = $props();
 
   const main = $derived(result.measures[0]);
   const rest = $derived(result.measures.slice(1));
 </script>
 
-<section class="enter flex h-full w-full flex-col justify-center gap-2.5 font-ui" aria-label={region ? "Result" : undefined}>
+<section class="enter flex h-full w-full flex-col justify-center gap-2.5 font-ui" aria-label="Result">
   <div class="flex items-center gap-6">
     {#if main}
       <b class="font-mono text-[52px] leading-none font-semibold text-ink tabular-nums"

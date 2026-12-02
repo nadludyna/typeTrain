@@ -41,7 +41,7 @@
     // the next mode, round from the last to the first: what the chip does when clicked
     const next = (SCREENS.indexOf(app.screen) + 1) % SCREENS.length + 1;
     const modes: Hint = {
-      chip: "alt+1–4",
+      chip: `alt+1–${SCREENS.length}`,
       label: T.footer.modes,
       shortcut: `Alt+${next}`,
       key: { key: String(next), code: `Digit${next}`, altKey: true },

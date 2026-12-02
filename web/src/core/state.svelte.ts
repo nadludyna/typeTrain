@@ -2,28 +2,35 @@
 // the layout and each mode's stats. One object, so any part can read it and
 // Svelte redraws exactly what reads a changed field.
 
-import type { FreetypeStats, Layout, LearnStats, ReinforceStats } from "./api-types";
+import type { Layout, LearnStats, ReinforceStats } from "./api-types";
 import { keep, kept, keptOneOf, keptRecord } from "./stored";
 import { type Lang, storedLang, useLang } from "./texts.svelte";
 
 export { keep };
 
-export type Mode = "learn" | "reinforce" | "freetype";
+export type Mode = "learn" | "reinforce";
 export type Screen = "welcome" | Mode;
 /** SCREENS is the modes in the header's order: alt+1 opens the first. */
-export const SCREENS: Screen[] = ["welcome", "learn", "reinforce", "freetype"];
+export const SCREENS: Screen[] = ["welcome", "learn", "reinforce"];
 export type Kind = "" | "weak" | "clean" | "sprint";
 const KINDS: Kind[] = ["", "weak", "clean", "sprint"];
 type Theme = "dark" | "light";
 
+// The screen of Freetype, a mode merged into Reinforce: a page left on it opens Reinforce.
+const FREETYPE_SCREEN = "freetype";
+
+/** storedScreen is the screen open last time, else the first. */
+function storedScreen(): Screen {
+  return kept<unknown>("screen", null) === FREETYPE_SCREEN ? "reinforce" : keptOneOf("screen", SCREENS, "welcome");
+}
+
 class State {
-  screen = $state<Screen>(keptOneOf("screen", SCREENS, "welcome"));
+  screen = $state<Screen>(storedScreen());
   layout = $state<Layout | null>(null);
   learn = $state<LearnStats | null>(null);
   /** learnFocus: the letter Learn's words lean on this round, as the server picked it */
   learnFocus = $state("");
   reinforce = $state<ReinforceStats | null>(null);
-  freetype = $state<FreetypeStats | null>(null);
   statsOpen = $state(false);
   settingsOpen = $state(false);
   /** intro: what the first visit shows over the page: the logo, then the guide; null when nothing */
@@ -34,12 +41,10 @@ class State {
   shown = $state(kept("introSeen", false));
 
   /** keyboard: shown in each mode, by default only in Learn. */
-  keyboard = $state<Record<Mode, boolean>>(keptRecord("keyboard", { learn: true, reinforce: false, freetype: false }));
+  keyboard = $state<Record<Mode, boolean>>(keptRecord("keyboard", { learn: true, reinforce: false }));
   /** kind: the kind of round of each mode; Learn has only the usual one. */
-  kind = $state<Record<Mode, Kind>>(keptRecord("kind", { learn: "", reinforce: "", freetype: "" }, KINDS));
+  kind = $state<Record<Mode, Kind>>(keptRecord("kind", { learn: "", reinforce: "" }, KINDS));
   level = $state<number>(kept("level", 1)); // Reinforce's word level, 1..
-  list = $state<number>(kept("list", 200)); // Freetype's word list
-  length = $state<string>(kept("length", "words-30")); // Freetype's round length
   checkedIn = $state<boolean>(kept("checkedIn", false)); // Learn's first question is answered
   welcomed = $state<boolean>(kept("welcomed", false));
   theme = $state<Theme>(kept("theme", "dark"));

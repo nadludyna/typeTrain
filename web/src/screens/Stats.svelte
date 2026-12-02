@@ -9,32 +9,14 @@
   import { fingerColor } from "../core/keys";
   import { app, type Mode } from "../core/state.svelte";
   import { type Part, T } from "../core/texts.svelte";
-  import { refreshFreetype, setList } from "../modes/freetype";
-  import { toast } from "../ui/messages.svelte";
   import LetterTile from "../modes/LetterTile.svelte";
   import Keyboard from "../typing/Keyboard.svelte";
   import Gauge from "../ui/Gauge.svelte";
 
   let { mode }: { mode: Mode } = $props();
 
-  const history = $derived(
-    mode === "learn" ? app.learn?.history : mode === "reinforce" ? app.reinforce?.history : app.freetype?.history,
-  );
+  const history = $derived(mode === "learn" ? app.learn?.history : app.reinforce?.history);
   const rounds = $derived([...(history?.rounds ?? [])].reverse().slice(-20)); // oldest first
-  // Freetype's word lists with rounds on them, when the open one has none
-  const elsewhere = $derived(
-    mode === "freetype" && app.freetype
-      ? app.freetype.lists.map((list, i) => ({ list, count: app.freetype?.counts[i] ?? 0 })).filter((l) => l.count > 0)
-      : [],
-  );
-  async function openList(list: number) {
-    setList(list);
-    try {
-      await refreshFreetype();
-    } catch {
-      toast(T.server);
-    }
-  }
   const today = new Date().toDateString();
   const isToday = (r: Round) => new Date(r.finishedAt).toDateString() === today;
 
@@ -44,10 +26,7 @@
   const waiting = $derived(learn ? learn.letters[learn.unlocked] : undefined);
 
   // the board: open letters by how right they are; the marked key and the keys hit instead of it
-  // Freetype keeps no letters: its card shows the stumble pairs and the bests instead of the board
-  const letters = $derived(
-    mode === "learn" ? (learn?.letters ?? []) : mode === "reinforce" ? (app.reinforce?.letters ?? []) : [],
-  );
+  const letters = $derived(mode === "learn" ? (learn?.letters ?? []) : (app.reinforce?.letters ?? []));
   const heat = $derived(Object.fromEntries(letters.filter((l) => l.open && l.count > 0).map((l) => [l.char, Math.round(l.level)])));
   const mark = $derived(mode === "learn" ? (newest?.char ?? "") : "");
   const slips = $derived(
@@ -100,7 +79,6 @@
   const tiles = $derived.by((): Tile[] => {
     const acc = trend(T.result.accuracy, "var(--good-text)", (r) => r.accuracy, "%", 80);
     const wpm = trend(T.result.speed, "var(--accent-text)", (r) => r.wpm, T.live.wpm, 10);
-    if (mode === "freetype") return [trend(T.result.steadiness, "var(--steady)", (r) => r.consistency ?? 0, "%", 50), wpm, acc];
     return mode === "learn" ? [acc, wpm, clean()] : [wpm, acc, clean()];
   });
   const TONE: Record<string, string> = {
@@ -124,21 +102,14 @@
         go: null,
       };
     }
-    if (mode === "reinforce" && app.reinforce) {
-      const s = app.reinforce;
-      const next = s.wordLevels[app.level];
-      const left = Math.max(0, s.standing.passesUp - s.standing.passes);
-      return {
-        title: plain(next ? T.toNext(left, T.words(next)) : T.stats.topLevel),
-        sub: plain(T.stats.hold(s.goal)),
-        button: plain(T.stats.keepGoing),
-        go: null,
-      };
-    }
-    const pair = app.freetype?.rhythm.pairs[0];
+    // Reinforce's step shows only with rounds, so its stats are in by then
+    const s = app.reinforce;
+    if (!s) return { title: [], sub: [], button: plain(T.stats.keepGoing), go: null };
+    const next = s.wordLevels[app.level];
+    const left = Math.max(0, s.standing.passesUp - s.standing.passes);
     return {
-      title: plain(pair ? T.stats.stumble(pair.pair) : T.stats.even),
-      sub: plain(pair ? T.stats.weakSpots : T.stats.keepEven),
+      title: plain(next ? T.toNext(left, T.words(next)) : T.stats.topLevel),
+      sub: plain(T.stats.hold(s.goal)),
       button: plain(T.stats.keepGoing),
       go: null,
     };
@@ -180,19 +151,7 @@
 <section class="enter grid w-full max-w-[1136px] grid-cols-12 content-start gap-4 max-md:grid-cols-1" aria-label="{T.nav[mode]} {T.nav.stats}">
   {#if !history || history.count === 0}
     <div class="col-span-full flex flex-col items-center gap-4 py-16">
-      {#if elsewhere.length}
-        <!-- Freetype keeps its stats per word list: rounds on other lists are one click away -->
-        <p class="text-lg font-medium text-sub">{T.stats.noneOnList(T.words(app.list))}</p>
-        <div class="flex flex-wrap justify-center gap-2">
-          {#each elsewhere as l (l.list)}
-            <button type="button" class="btn font-semibold" onclick={() => openList(l.list)}
-              >{T.words(l.list)} · {l.count} {T.footer.rounds(l.count)}</button
-            >
-          {/each}
-        </div>
-      {:else}
-        <p class="text-lg font-medium text-sub">{T.stats.none}</p>
-      {/if}
+      <p class="text-lg font-medium text-sub">{T.stats.none}</p>
       {#if mode === "learn"}{@render counts("")}{/if}
     </div>
   {:else}
@@ -262,39 +221,10 @@
           </div>
         {/if}
       </div>
-    {:else if mode === "freetype" && app.freetype}
-      <!-- under the three numbers, the whole width: Freetype has no board to stand beside them -->
-      <div class="card order-1 col-span-full grid grid-cols-2 gap-x-8 gap-y-3 px-6 py-5 max-md:grid-cols-1">
-        <div class="flex flex-col gap-3">
-          <span class="caption text-ink">{T.stats.stumbles}</span>
-          <ul class="flex flex-wrap gap-3">
-            {#each app.freetype.rhythm.pairs as p (p.pair)}
-              <li class="flex items-center gap-2.5">
-                <b class="rounded-lg bg-bad-soft px-2.5 py-1 font-mono text-lg text-bad">{p.pair}</b>
-                <span class="font-mono text-[15px] text-sub">{Math.round(p.rate * 100)}%</span>
-              </li>
-            {:else}
-              <li class="text-sub">{T.stats.even}</li>
-            {/each}
-          </ul>
-        </div>
-        <div class="flex flex-col gap-3">
-          <span class="caption text-ink">{T.stats.bestTitle}</span>
-          <ul class="flex flex-wrap gap-x-6 gap-y-2 font-mono">
-            {#each Object.entries(app.freetype.history.bests) as [len, r] (len)}
-              <li><span class="text-sub">{T.len(len)}</span> <b>{Math.round(r.wpm)}</b> <span class="text-sub">{T.live.wpm}</span></li>
-            {/each}
-          </ul>
-        </div>
-      </div>
     {/if}
 
     <!-- 3. Am I getting better: each number with its last 20 rounds, today's in the accent. -->
-    <div
-      class="flex flex-col gap-4 max-md:col-span-full {mode === 'freetype'
-        ? 'col-span-full grid grid-cols-3 max-md:grid-cols-1'
-        : 'col-span-4'}"
-    >
+    <div class="col-span-4 flex flex-col gap-4 max-md:col-span-full">
       {#each tiles as t (t.label)}
         <div class="card flex flex-1 flex-col gap-3.5 px-5 py-[18px]">
           <div class="flex items-baseline justify-between gap-2">

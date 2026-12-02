@@ -751,3 +751,20 @@ test("on a computer the page says nothing about a keyboard and names the keys", 
   await expect(page.getByText("typeTrain is typed on a keyboard.", { exact: false })).toBeHidden();
   await expect(page.locator(".kbd:visible").first()).toBeVisible();
 });
+
+test("a round in progress waits in its mode while another mode is open", async ({ page }) => {
+  await toLearn(page);
+  const text = () => page.$$eval("[data-text] > span[data-m]", (s) => s.map((e) => e.textContent).join(""));
+  const typedHere = () => page.locator("[data-text] > span.text-ink").count();
+  const before = await text();
+  for (const ch of before.slice(0, 8)) await page.keyboard.press(ch === " " ? "Space" : ch);
+  await expect.poll(typedHere).toBe(8);
+  await page.keyboard.press("Alt+3");
+  await expect(page.getByRole("button", { name: "Sprint" })).toBeVisible();
+  await page.keyboard.press("Alt+2");
+  await expect(page.getByText("Paused. Your round is kept — press any key to go on.", { exact: true })).toBeVisible();
+  expect((await text()).slice(0, 20)).toBe(before.slice(0, 20));
+  await expect.poll(typedHere).toBe(8);
+  await page.keyboard.press(before[8] === " " ? "Space" : (before[8] ?? "a"));
+  await expect.poll(typedHere).toBe(9);
+});

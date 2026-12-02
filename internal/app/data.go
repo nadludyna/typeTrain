@@ -25,7 +25,8 @@ type Imported struct {
 }
 
 func registerData(mux *http.ServeMux, t *trainer.Trainer) {
-	mux.HandleFunc("GET /api/export", t.Route(func(w http.ResponseWriter, r *http.Request, user string) {
+	// an export holds a whole history in memory, as an import does: a few at a time, however many ask
+	exports := trainer.OneAtATime(t.Cfg.Limits.ExportsAtOnce, t.Cfg.Limits.ImportWait, func(w http.ResponseWriter, r *http.Request, user string) {
 		p, err := t.Store.Progress(user)
 		if err != nil {
 			trainer.Fail(w, err)
@@ -38,7 +39,8 @@ func registerData(mux *http.ServeMux, t *trainer.Trainer) {
 		}
 		slices.Reverse(rounds)
 		trainer.JSON(w, File{Progress: p, Rounds: rounds})
-	}))
+	})
+	mux.HandleFunc("GET /api/export", t.Route(exports))
 	imports := trainer.OneAtATime(t.Cfg.Limits.ImportsAtOnce, t.Cfg.Limits.ImportWait, func(w http.ResponseWriter, r *http.Request, user string) {
 		var f File
 		if !trainer.Read(w, r, t.Cfg.MaxImportBytes, &f) {
@@ -86,6 +88,10 @@ func check(t *trainer.Trainer, f File) string {
 		if k.Count < 0 || k.Mistakes < 0 || k.Mistakes > k.Count || k.TimedCount < 0 || k.TimedCount > k.Count ||
 			k.ErrEMA < 0 || k.ErrEMA > 1 || k.TimeEMA < 0 {
 			return "progress: impossible numbers for " + c
+		}
+		// the recent presses the accuracy reads: 1 right, 0 wrong, no more of them than it looks at
+		if len(k.Hits) > t.ParamsOf(p).AccWindow || strings.Trim(k.Hits, "01") != "" {
+			return "progress: impossible recent presses for " + c
 		}
 	}
 	if len(f.Rounds) > t.Cfg.MaxImportRounds {

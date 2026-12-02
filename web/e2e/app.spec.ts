@@ -126,9 +126,9 @@ test("Basics: a key during the tick after a line goes on at once, and is not los
 
 test("Basics: a step's tab is ticked only when its five lines are typed through", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Find home" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Index fingers on F and J" })).toBeVisible();
   const shown = page.locator("main p[aria-label]");
-  const tab = page.getByRole("button", { name: "Find home" });
+  const tab = page.getByRole("button", { name: "Index fingers on F and J" });
   const typeLine = async () => {
     const line = (await shown.getAttribute("aria-label")) ?? "";
     for (const ch of line) await page.keyboard.press(ch === " " ? "Space" : ch);
@@ -136,17 +136,17 @@ test("Basics: a step's tab is ticked only when its five lines are typed through"
   };
   await typeLine(); // one line of five, then on to the next step by hand
   await page.keyboard.press("ArrowRight");
-  await expect(page.getByRole("heading", { name: "Place your hands" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "All fingers on the home row" })).toBeVisible();
   await expect(tab).not.toContainText("✓");
   await page.keyboard.press("ArrowLeft");
   for (let n = 0; n < 5; n++) await typeLine();
-  await expect(page.getByRole("heading", { name: "Place your hands" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "All fingers on the home row" })).toBeVisible();
   await expect(tab).toContainText("✓");
 });
 
 test("Basics: the hand stays on the board during the tick after a line", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Find home" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Index fingers on F and J" })).toBeVisible();
   const hand = page.locator("main svg[viewBox='0 -12 100 96']");
   const tick = page.getByText("✓", { exact: true }).last();
   await expect(hand).toBeVisible();
@@ -159,7 +159,7 @@ test("Basics: the hand stays on the board during the tick after a line", async (
 
 test("Basics: the dots of a step stay in place whatever the line's length", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Find home" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Index fingers on F and J" })).toBeVisible();
   const shown = page.locator("main p[aria-label]");
   const dots = page.getByRole("img", { name: /^\d \/ 5$/ });
   const x = async () => (await dots.boundingBox())?.x; // the page's entrance moves it only up and down

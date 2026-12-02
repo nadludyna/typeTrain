@@ -1,7 +1,9 @@
 <script lang="ts">
   // The footer: how much you typed today against your daily goal (the ring
   // fills as you type) and the keys of the page, named.
-  // In a narrow window only the first key stays.
+  // In a narrow window only the first key stays. While you type the footer
+  // steps back, but today's clock only dims: it is the one thing in it you
+  // want to glance at mid-round.
   import { app, keep, type Mode } from "../core/state.svelte";
   import { clock, saved } from "../core/today";
   import Picker from "./Picker.svelte";
@@ -9,6 +11,7 @@
 
   let { mode }: { mode: Mode | null } = $props();
 
+  const away = $derived(app.calm ? "away" : "");
   const day = $derived(saved());
   const seconds = $derived(day.seconds + app.roundSeconds);
   const share = $derived(app.goal ? Math.min(1, seconds / (app.goal * 60)) : 0);
@@ -43,7 +46,7 @@
 
 <footer class="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-6 px-8 py-3 [@media(max-height:800px)]:py-1.5 text-[13px] text-dim max-md:grid-cols-[1fr_auto] max-md:gap-4 max-md:px-4">
   <div class="flex items-center gap-4 justify-self-start whitespace-nowrap" data-guide="day">
-    <span class="flex items-center gap-2" title={T.footer.todayTip}>
+    <span class="calm flex items-center gap-2 {app.calm ? 'dim' : ''}" title={T.footer.todayTip}>
       <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" class="-rotate-90">
         <circle cx="12" cy="12" r="9" fill="none" stroke="var(--track)" stroke-width="3" />
         {#if app.goal}<circle
@@ -60,16 +63,18 @@
       </svg>
       <b class="font-mono font-semibold text-ink tabular-nums">{clock(seconds)}</b>{#if app.goal}<span class="font-mono">/ {app.goal}:00</span>{:else}{T.footer.today}{/if}
     </span>
-    <Picker
-      label={T.footer.goal}
-      value={app.goal}
-      pick={setGoal}
-      options={GOALS.map((n) => ({ value: n, label: n ? T.footer.goalMin(n) : T.footer.goalOff }))}
-    />
-    <span class="flex items-center gap-1.5"><b class="font-mono font-semibold text-ink">{day.rounds}</b>{T.footer.rounds(day.rounds)}</span>
+    <span class="calm flex items-center gap-4 {away}">
+      <Picker
+        label={T.footer.goal}
+        value={app.goal}
+        pick={setGoal}
+        options={GOALS.map((n) => ({ value: n, label: n ? T.footer.goalMin(n) : T.footer.goalOff }))}
+      />
+      <span class="flex items-center gap-1.5"><b class="font-mono font-semibold text-ink">{day.rounds}</b>{T.footer.rounds(day.rounds)}</span>
+    </span>
   </div>
 
-  <div class="flex flex-wrap items-center justify-center gap-x-2 gap-y-2 max-md:hidden" data-guide="keys">
+  <div class="calm flex flex-wrap items-center justify-center gap-x-2 gap-y-2 max-md:hidden {away}" data-guide="keys">
     {#each hints as h, i (h.label)}
       <span class="flex h-7 items-center gap-1.5 px-2 whitespace-nowrap {i > 0 ? 'max-lg:hidden' : ''}">
         <kbd class="kbd">{h.chip}</kbd>{h.label}
@@ -78,7 +83,7 @@
   </div>
 
   <!-- the same 40 px box on the same right edge as the header's last button, so both corners line up; the negative margin keeps the footer as slim as its text -->
-  <div class="flex items-center justify-self-end">
+  <div class="calm flex items-center justify-self-end {away}">
     <a
       href="https://github.com/nadludyna/typeTrain"
       target="_blank"

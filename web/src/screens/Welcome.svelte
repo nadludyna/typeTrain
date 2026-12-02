@@ -25,7 +25,7 @@
   let miss = $state(false);
   let ticked = $state(false);
   let reps = $state(0); // lines typed through in this visit of the step
-  let typed = $state(new Set<string>());
+  let typed = $state(new Set<string>()); // the keys typed in this visit of the step: the keyboard lights them
   let done = $state(new Set<number>()); // the steps with a line typed through
   const opened = new Set<number>([0]); // the steps whose first line was shown
   let pending: ReturnType<typeof setTimeout> | undefined;
@@ -42,6 +42,7 @@
     miss = false;
     at = 0;
     reps = 0;
+    typed = new Set();
     stage = step;
     if (step >= STEPS) return;
     line = opened.has(step) ? freshLine(step) : (FIRST[step] ?? "");

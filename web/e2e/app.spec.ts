@@ -94,6 +94,21 @@ test("Basics: five lines a step, then the next opens by itself; arrows go back a
   expect(stats.unlocked).toBe(10);
 });
 
+test("Basics: a step lights only the keys typed in it, not those of the step before", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Find home" })).toBeVisible();
+  const lit = page.locator("[data-lit]");
+  for (const ch of "fj") await page.keyboard.press(ch);
+  await expect(lit).toHaveCount(2);
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("heading", { name: "Place your hands" })).toBeVisible();
+  await expect(lit).toHaveCount(0);
+  await page.keyboard.press("a");
+  await expect(lit).toHaveCount(1);
+  await page.keyboard.press("ArrowLeft");
+  await expect(lit).toHaveCount(0);
+});
+
 test("Basics: a key during the tick after a line goes on at once, and is not lost", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Find home" })).toBeVisible();

@@ -2,7 +2,7 @@
 
 import { expect, test } from "@playwright/test";
 
-test("first visit: the logo types itself, a key skips it, the guide goes part by part, and neither comes back", async ({
+test("first visit: the logo comes in, a key skips it, the guide goes part by part, and neither comes back", async ({
   page,
 }) => {
   await page.goto("/");

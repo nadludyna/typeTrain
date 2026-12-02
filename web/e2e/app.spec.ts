@@ -210,6 +210,28 @@ test("the text shows two lines and the caret one line tall", async ({ page }) =>
   expect(caret).toBeLessThanOrEqual(line);
 });
 
+test("the caret holds still while you type and blinks once you stop", async ({ page }) => {
+  await toLearn(page);
+  const caret = page.locator("[data-text] .caret");
+  const opacity = async () => Number(await caret.evaluate((e) => getComputedStyle(e).opacity));
+  const lowest = async (ms: number) => {
+    let low = 1;
+    for (let t = 0; t < ms; t += 50) {
+      low = Math.min(low, await opacity());
+      await page.waitForTimeout(50);
+    }
+    return low;
+  };
+  // a key every 150 ms for longer than a blink's cycle: it never dims
+  let low = 1;
+  for (const c of (await untyped(page)).slice(0, 10)) {
+    await page.keyboard.press(c === " " ? "Space" : c);
+    low = Math.min(low, await lowest(150));
+  }
+  expect(low).toBeGreaterThan(0.95);
+  expect(await lowest(1200)).toBeLessThan(0.3);
+});
+
 test("Reinforce: a word level is picked and a clean round ends at the third mistake", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Reinforce" }).click();

@@ -404,6 +404,17 @@ test("settings: an import over rounds you have asks before it replaces them", as
   await dialog.locator("input[type=file]").setInputFiles(file);
   await dialog.getByRole("button", { name: "Import" }).last().click();
   await expect.poll(rounds).toBe(0);
+  // Freetype rounds are kept rounds too, even with nothing else
+  const keys = [..."the"].map((char) => ({ char, errors: 0, ms: 200 }));
+  const freetype = { mode: "freetype-200", length: "time-30", wpm: 60, accuracy: 99, chars: 3, consistency: 85 };
+  const old = { ...JSON.parse(empty), rounds: [{ ...freetype, finishedAt: "2026-01-02T03:04:05Z", keys }] };
+  expect((await page.request.post("/api/import", { data: old })).ok()).toBe(true);
+  await page.reload();
+  await page.keyboard.press("Escape");
+  await dialog.locator("input[type=file]").setInputFiles(file);
+  await expect(dialog.getByText("1 round", { exact: false })).toBeVisible();
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  expect(await rounds()).toBe(1);
 });
 
 test("a session that ends mid-round: the round is kept for a new guest, and the page says so", async ({

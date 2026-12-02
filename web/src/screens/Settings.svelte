@@ -16,9 +16,8 @@
   let asking = $state<"learn" | "all" | "import" | null>(null);
   // a backup read and waiting for a yes: an import replaces every round you have
   let pending: unknown = null;
-  const mine = $derived(
-    (app.learn?.history.count ?? 0) + (app.reinforce?.history.count ?? 0) + (app.freetype?.counts.reduce((s, n) => s + n, 0) ?? 0),
-  );
+  // the rounds an import replaces: every kept round, whatever mode it was typed in, so counted from the export
+  let mine = $state(0);
 
   // the dialog itself takes the focus, not its first button: a ringed Export looked chosen
   $effect(() => {
@@ -50,6 +49,7 @@
     if (!f) return;
     try {
       const data: unknown = JSON.parse(await f.text());
+      mine = (await get<File>("/api/export")).rounds.length;
       if (mine > 0) {
         pending = data;
         asking = "import";

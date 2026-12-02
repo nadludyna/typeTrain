@@ -230,6 +230,18 @@ test("a wrong letter is marked, the caret moves on and Backspace takes it back",
   await expect(marked).toHaveCount(0);
 });
 
+test("Settings dims the page and closes with a tap outside it, as a phone needs", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Settings" });
+  await expect(dialog).toBeVisible();
+  const dim = await dialog.evaluate((d) => getComputedStyle(d, "::backdrop").backgroundColor);
+  expect(dim).toBe("rgba(0, 0, 0, 0.6)");
+  await page.mouse.click(10, 10);
+  await expect(dialog).toBeHidden();
+});
+
 test("Learn's line reads as a sentence, and Settings picks where a letter opens", async ({ page }) => {
   await toLearn(page);
   const text = page.getByRole("region", { name: "Text to type" });

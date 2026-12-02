@@ -28,6 +28,11 @@
   });
   // the page under the dialog takes no keys; Escape closes it (the dialog's own)
   layer(Rank.settings);
+  // a click or tap on the dimmed page closes it too: a phone has no Escape
+  function outside(e: MouseEvent) {
+    const r = dialog?.getBoundingClientRect();
+    if (r && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) dialog?.close();
+  }
 
   // the data changed under the page: every mode's stats again, and a new round from them
   async function refresh() {
@@ -109,8 +114,9 @@
 <dialog
   bind:this={dialog}
   tabindex="-1"
-  class="pop m-auto w-96 rounded-2xl outline-none backdrop:animate-[fade_160ms_var(--ease)_backwards] border border-line bg-surface p-6 text-ink shadow-[var(--rim-glow)] backdrop:bg-black/60"
+  class="pop m-auto w-96 rounded-2xl outline-none backdrop:animate-[fade_160ms_var(--ease)_backwards] border border-line bg-surface p-6 text-ink shadow-[var(--rim-glow)] backdrop:bg-[rgb(0_0_0/.6)]"
   onclose={close}
+  onclick={outside}
   aria-label={T.settings.title}
 >
   <div class="flex flex-col gap-5">

@@ -129,6 +129,19 @@ test("Basics: a step's tab is ticked only when its five lines are typed through"
   await expect(tab).toContainText("✓");
 });
 
+test("Basics: the hand stays on the board during the tick after a line", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Find home" })).toBeVisible();
+  const hand = page.locator("main svg[viewBox='0 -12 100 96']");
+  const tick = page.getByText("✓", { exact: true }).last();
+  await expect(hand).toBeVisible();
+  for (const ch of "fj") await page.keyboard.press(ch);
+  await expect(tick).toHaveClass(/opacity-100/);
+  // no retry: the tick lasts 300 ms, and the hand must be there within it
+  expect(await hand.isVisible()).toBe(true);
+  expect(await tick.getAttribute("class")).toMatch(/opacity-100/); // and it was looked at within the tick
+});
+
 test("a Learn round is typed and saved, its result stands where the text was, and Enter goes on", async ({ page }) => {
   test.slow(); // a whole round at a human pace, beside the other tests
   await toLearn(page);

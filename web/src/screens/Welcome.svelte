@@ -31,7 +31,10 @@
   let pending: ReturnType<typeof setTimeout> | undefined;
 
   const finished = $derived(stage >= STEPS);
-  const next = $derived(finished || ticked ? "" : (line[at] ?? ""));
+  // the hand stays on the line's last key through the tick, so it does not blink out between lines;
+  // only the key to press next goes dark, as there is none
+  const rest = $derived(finished ? "" : (line[at] ?? ""));
+  const next = $derived(ticked ? "" : rest);
   const firstLetters = $derived((app.learn?.letters ?? []).slice(0, app.learn?.unlocked ?? 6).map((l) => l.char));
   const marker = (ch: string) => (ch === " " ? "#a3abb5" : fingerColor(ch));
 
@@ -208,4 +211,4 @@
 </section>
 
 <!-- the keyboard and the hand, the same through the whole lesson -->
-<Board {next} open={typed} lesson />
+<Board {next} target={rest} open={typed} lesson />

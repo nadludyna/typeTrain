@@ -242,6 +242,9 @@ func TestExportImport(t *testing.T) {
 	call(t, h, "POST", "/api/learn/results", result(presses("saldfe", 30), `,"id":"a"`))
 	_, file := call(t, h, "GET", "/api/export", "")
 	body, _ := json.Marshal(file)
+	if !strings.Contains(string(body), `"hits":"`) {
+		t.Fatal("the export holds each letter's recent presses")
+	}
 	if rounds := file["rounds"].([]any); len(rounds) != 2 || rounds[0].(map[string]any)["mode"] != "freetype-1000" ||
 		rounds[1].(map[string]any)["mode"] != "learn" {
 		t.Fatalf("export, oldest first: %v", rounds)
@@ -258,6 +261,9 @@ func TestExportImport(t *testing.T) {
 		strings.Replace(string(body), `"mode":"freetype-1000"`, `"mode":"freetype-x"`, 1),
 		strings.Replace(string(body), `"unlocked":7`, `"unlocked":70`, 1),
 		strings.Replace(string(body), `"length":"words-30"`, `"length":"words-7"`, 1),
+		// a letter's recent presses: only 1 (right) and 0 (wrong), never more than the accuracy looks at
+		strings.Replace(string(body), `"hits":"`, `"hits":"2`, 1),
+		strings.Replace(string(body), `"hits":"`, `"hits":"`+strings.Repeat("1", 5000), 1),
 	} {
 		if code, _ := call(t, other, "POST", "/api/import", bad); code != 400 {
 			t.Errorf("a bad file was taken: %.120s", bad)
@@ -350,6 +356,29 @@ func TestGuestsApart(t *testing.T) {
 	h.ServeHTTP(rec, httptest.NewRequest("GET", "/", nil))
 	if c := rec.Result().Cookies(); len(c) != 1 || c[0].Name != "tt_guest" || !c[0].HttpOnly || len(c[0].Value) != 64 {
 		t.Fatalf("a new browser gets a guest cookie: %v", c)
+	}
+}
+
+// A browser that sends the cookie empty is a new guest too, never the one
+// typist of a site without guests, whom every such browser would share.
+func TestEmptyCookieNotShared(t *testing.T) {
+	h := newApp(t)
+	empty := func(method, url, body string) *httptest.ResponseRecorder {
+		rec := httptest.NewRecorder()
+		req := httptest.NewRequest(method, url, strings.NewReader(body))
+		req.Header.Set("Cookie", "tt_guest=")
+		h.ServeHTTP(rec, req)
+		return rec
+	}
+	if rec := empty("POST", "/api/learn/results", result(presses("saldfe", 30), "")); rec.Code != 200 {
+		t.Fatalf("results: %d %s", rec.Code, rec.Body)
+	}
+	var st map[string]any
+	if err := json.Unmarshal(empty("GET", "/api/learn/stats", "").Body.Bytes(), &st); err != nil {
+		t.Fatal(err)
+	}
+	if get(st, "history", "count") != 0.0 {
+		t.Fatal("two browsers with an empty cookie share one typist's rounds")
 	}
 }
 
@@ -531,5 +560,20 @@ func TestLimits(t *testing.T) {
 	}
 	if code, _ := call(t, h, "POST", "/api/import", backup); code != http.StatusTooManyRequests {
 		t.Fatalf("one import past the burst: %d, want 429", code)
+	}
+}
+
+// A wrong key is a key a person can press: never a control character, which
+// PostgreSQL's JSON cannot even hold (a zero byte), so it would fail the save.
+func TestWrongKeyPrintable(t *testing.T) {
+	h := newApp(t)
+	for _, typed := range []string{`\u0000`, `\u001b`} {
+		keys := `[{"char":"s","errors":1,"ms":200,"typed":"` + typed + `"}]`
+		if code, _ := call(t, h, "POST", "/api/learn/results", result(keys, "")); code != 400 {
+			t.Errorf("typed %s: %d, want 400", typed, code)
+		}
+	}
+	if code, _ := call(t, h, "POST", "/api/learn/results", result(`[{"char":"s","errors":1,"ms":200,"typed":"ś"}]`, "")); code != 200 {
+		t.Errorf("a printable wrong key: %d, want 200", code)
 	}
 }

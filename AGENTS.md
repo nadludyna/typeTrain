@@ -1,7 +1,7 @@
 # Rules for AI agents working on typeTrain
 
 - **Be concise.** Code, comments and commits are in English.
-- **Ask first.** Before starting, find out what the task is and why. Restate it in one sentence and wait for a yes. Settle unclear terms, data or flow before writing code.
+- **Ask about forks, not steps.** A clear task is done and shown, not announced. Ask only at a real choice (what to build, a name, a design direction) or before anything hard to undo (deleting, publishing, a release): once, with a recommendation. Settle unclear terms, data or flow before writing code.
 - **Write plainly.** Commits, PRs, comments and docs: the point first, in normal technical English. Commit subject = imperative verb + what (+ where), one topic per commit. Don't copy the riddle style of older commits ("focus: while you type, all but the text steps back"); write "Dim everything except the text while typing".
 - **Run locally:** `cd web && npm ci && npm run build`, then `go run ./cmd/typetrain` → http://localhost:3000. For the page with hot reload: `npm run dev` in `web/`. With `DATABASE_URL=postgres://…` data is stored in PostgreSQL, otherwise in memory.
 - **Before a PR, run `go run ./tools/check`.** It runs every linter and test; the rules it enforces are not repeated here.
@@ -13,8 +13,8 @@
 - **Typing screen changes:** measure performance against `main` before the PR: `node e2e/perf.ts --against main` in `web/`.
 - **Word selection changes:** show `go run ./tools/sim` output before and after.
 - **Ask before** adding a dependency, changing a mode's algorithm, or removing or adding a feature.
-- **One topic = one branch from fresh `main` = one PR.** Push and open PRs only when the maintainer says so. Never push to `main`.
-- **Only the maintainer merges.** Merge a PR or turn on auto-merge only when the maintainer says so for that PR. Green CI only shows that nothing broke, not that the right thing was done.
+- **One topic = one branch from fresh `main` = one PR.** Never push to `main`.
+- **The agent merges its own work.** Once the PR's checks are green and the diff, read again, does what was asked, squash-merge it. Green CI only shows that nothing broke, not that the right thing was done: that re-read is the agent's job. Tell the maintainer what changed in words, not by PR number.
 - **PR description:** what changed, what else it affects, how it was checked (commands and numbers).
 - **Use the project's terms.** Names follow `DESIGN.md` and the words already shown on the page. If a term and an identifier don't match, raise it instead of working around it.
 - **Before changing an engine or a mode,** read its tests and its `git log` to understand why it works that way.

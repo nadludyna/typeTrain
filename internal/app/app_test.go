@@ -577,3 +577,55 @@ func TestWrongKeyPrintable(t *testing.T) {
 		t.Errorf("a printable wrong key: %d, want 200", code)
 	}
 }
+
+// wholeReads counts the reads of every round of a mode with all their presses.
+type wholeReads struct {
+	storage.Store
+	reads []string
+}
+
+func (s *wholeReads) Rounds(user, prefix string, limit int) ([]storage.Round, error) {
+	if limit <= 0 {
+		s.reads = append(s.reads, prefix)
+	}
+	return s.Store.Rounds(user, prefix, limit)
+}
+
+// The stats are read after every round: they read each round's head, and
+// the presses of the last rounds only, never every press ever typed.
+func TestStatsReadNoWholeHistory(t *testing.T) {
+	store := &wholeReads{Store: storage.NewMemoryStore()}
+	h, _, err := New(store, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	callAs(t, h, "one", "POST", "/api/learn/results", result(presses("saldfe", 30), ""))
+	callAs(t, h, "one", "POST", "/api/reinforce/results", result(presses("the", 30), `,"level":1`))
+	store.reads = nil
+	for _, path := range []string{"/api/learn/stats", "/api/reinforce/stats"} {
+		if code, _ := callAs(t, h, "one", "GET", path, ""); code != 200 {
+			t.Fatalf("%s: %d", path, code)
+		}
+	}
+	if len(store.reads) > 0 {
+		t.Fatalf("the stats read every round with its presses: %q", store.reads)
+	}
+}
+
+// The keys typed instead of others are counted over the last rounds: what
+// the typist slips on now, not what they stopped slipping on long ago.
+func TestLearnConfusionsRecent(t *testing.T) {
+	h := newApp(t)
+	slip := `{"char":"s","errors":1,"ms":200,"typed":"d"}`
+	keys := "[" + strings.Repeat(slip+",", 3) + strings.TrimPrefix(presses("saldfe", 30), "[")
+	call(t, h, "POST", "/api/learn/results", result(keys, ""))
+	if _, st := call(t, h, "GET", "/api/learn/stats", ""); len(st["confusions"].([]any)) != 1 {
+		t.Fatalf("a slip three times is shown: %v", st["confusions"])
+	}
+	for range config.Default().ConfusionRounds {
+		call(t, h, "POST", "/api/learn/results", result(presses("saldfe", 30), ""))
+	}
+	if _, st := call(t, h, "GET", "/api/learn/stats", ""); len(st["confusions"].([]any)) != 0 {
+		t.Fatalf("a slip of long ago is still shown: %v", st["confusions"])
+	}
+}

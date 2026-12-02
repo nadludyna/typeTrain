@@ -115,7 +115,13 @@ func (m mode) stats(w http.ResponseWriter, r *http.Request, user string) {
 		trainer.Fail(w, err)
 		return
 	}
-	rounds, err := m.t.Store.Rounds(user, storage.ModeReinforce, 0)
+	// every round's head for the history and the level, and the presses of the rounds the pairs read only
+	rounds, err := m.t.Store.Heads(user, storage.ModeReinforce)
+	if err != nil {
+		trainer.Fail(w, err)
+		return
+	}
+	recent, err := m.t.Store.Rounds(user, storage.ModeReinforce, m.t.Cfg.Levels.WeakRounds)
 	if err != nil {
 		trainer.Fail(w, err)
 		return
@@ -138,7 +144,7 @@ func (m mode) stats(w http.ResponseWriter, r *http.Request, user string) {
 	sizes := m.t.Cfg.WordLevels[:len(m.t.Words.Levels)]
 	trainer.JSON(w, Stats{
 		Letters: m.t.Letters(p, len(m.t.Words.Gen.Order())), Goal: m.t.Params(lap).TargetWPM, Step: lap, LastStep: m.t.LastLap(), Goals: goals,
-		WordLevels: sizes, Standing: m.standing(rounds), Pairs: m.t.Pairs(rounds[:min(len(rounds), m.t.Cfg.Levels.WeakRounds)]),
+		WordLevels: sizes, Standing: m.standing(rounds), Pairs: m.t.Pairs(recent),
 		Owned: m.t.OwnedPerList(v, sizes), WeakSpots: m.t.WeakSpots(learning),
 		History: trainer.HistoryOf(rounds, length), Profile: m.t.Profile(learning), Tired: m.t.Tired(rounds),
 	})

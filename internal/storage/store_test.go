@@ -23,6 +23,7 @@ var storeTests = map[string]func(*testing.T, Store){
 	"TypistsApart":   testTypistsApart,
 	"RoundKeepsKeys": testRoundKeepsKeys,
 	"LearnChars":     testLearnChars,
+	"Heads":          testHeads,
 }
 
 func runStoreTests(t *testing.T, fresh func(*testing.T) Store) {
@@ -318,5 +319,32 @@ func TestMemoryStore_LargestImportIsQuick(t *testing.T) {
 	}
 	if rs, _ := s.Rounds(u, "", 0); len(rs) != len(rounds)-1 {
 		t.Fatalf("%d rounds kept, want %d", len(rs), len(rounds)-1)
+	}
+}
+
+// Heads are the rounds Rounds gives, without their presses, and never a round an import replaced.
+func testHeads(t *testing.T, s Store) {
+	keys := []engine.Sample{{Char: "a", Ms: 120}}
+	old := Round{ID: "old", Mode: ModeLearn, Length: "words-30", WPM: 20, FinishedAt: at, Keys: keys}
+	s.Save(u, nil, &old)
+	s.Import(u, Progress{}, []Round{{ID: "a", Mode: ModeLearn, Length: "words-30", WPM: 30, FinishedAt: at, Keys: keys}})
+	for _, r := range []Round{
+		{ID: "b", Mode: ModeReinforce, Level: 1, Length: "words-30", WPM: 40, FinishedAt: at, Keys: keys},
+		{ID: "c", Mode: ModeLearn, Length: "words-30", WPM: 50, FinishedAt: at, Keys: keys},
+	} {
+		s.Save(u, nil, &r)
+	}
+	heads, _ := s.Heads(u, ModeLearn)
+	full, _ := s.Rounds(u, ModeLearn, 0)
+	if wpms(heads) != "50 30 " || wpms(heads) != wpms(full) {
+		t.Fatalf("heads %q, rounds %q: the same rounds, newest first, the replaced one left out", wpms(heads), wpms(full))
+	}
+	for _, h := range heads {
+		if h.Keys != nil {
+			t.Fatalf("a head with its presses: %+v", h)
+		}
+	}
+	if full[0].Keys == nil {
+		t.Fatal("Heads took the presses off the rounds themselves")
 	}
 }

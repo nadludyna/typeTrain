@@ -93,6 +93,14 @@ func (m *MemoryStore) LearnChars(user string, unlocked int) (int, error) {
 	return n, nil
 }
 
+func (m *MemoryStore) Heads(user, prefix string) ([]Round, error) {
+	rounds, err := m.Rounds(user, prefix, 0)
+	for i := range rounds {
+		rounds[i].Keys = nil
+	}
+	return rounds, err
+}
+
 func (m *MemoryStore) Reset(user string) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()

@@ -113,18 +113,25 @@ func (m mode) stats(w http.ResponseWriter, r *http.Request, user string) {
 		trainer.Fail(w, err)
 		return
 	}
-	rounds, err := m.t.Store.Rounds(user, storage.ModeLearn, 0)
+	// every round's head for the history, and the presses of the last rounds only: the profile and the
+	// keys typed instead of others read what the typist does now
+	c := m.t.Cfg
+	rounds, err := m.t.Store.Heads(user, storage.ModeLearn)
+	if err != nil {
+		trainer.Fail(w, err)
+		return
+	}
+	recent, err := m.t.Store.Rounds(user, storage.ModeLearn, max(c.Profile.Rounds, c.ConfusionRounds))
 	if err != nil {
 		trainer.Fail(w, err)
 		return
 	}
 	open := m.t.Words.Gen.Clamp(p.Unlocked)
-	c := m.t.Cfg
 	trainer.JSON(w, Stats{
 		Letters: m.t.Letters(p, open), Unlocked: open, Mastery: float64(m.t.Mastery(p)), Slip: math.Round(100 * m.t.ParamsOf(p).AccSlip),
 		Masteries: c.Masteries,
-		History:   trainer.HistoryOf(rounds, ""), Profile: m.t.Profile(rounds),
-		Confusions: history.Confusions(rounds, c.ConfusionMin, c.ConfusionShown), Tired: m.t.Tired(rounds),
+		History:   trainer.HistoryOf(rounds, ""), Profile: m.t.Profile(recent),
+		Confusions: history.Confusions(recent[:min(len(recent), c.ConfusionRounds)], c.ConfusionMin, c.ConfusionShown), Tired: m.t.Tired(rounds),
 		Finished: p.Finished, Restarts: p.Restarts,
 	})
 }

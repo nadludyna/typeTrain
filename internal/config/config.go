@@ -34,6 +34,7 @@ type Config struct {
 	ConsistencyMinSeconds int
 	ConfusionMin          int
 	ConfusionShown        int
+	ConfusionRounds       int  // the last Learn rounds the keys typed instead of others are counted over
 	Guests                bool // a guest cookie per browser; off on GitHub Pages, where one guest is all
 	GuestDays             int  // how long a guest cookie lasts
 	Engine                engine.Params
@@ -123,6 +124,7 @@ func Default() Config {
 		Masteries:             []int{85, 90, 95},
 		Checkin:               Checkin{SomeLetters: 10},
 		ConfusionShown:        6,
+		ConfusionRounds:       20,
 		GuestDays:             365,
 		Engine: engine.Params{
 			Alpha:         0.1,

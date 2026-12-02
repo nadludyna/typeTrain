@@ -138,6 +138,10 @@ type Store interface {
 	// Rounds is the typist's rounds whose mode starts with prefix ("": every
 	// mode), newest first, at most limit (0: all of them).
 	Rounds(user, prefix string, limit int) ([]Round, error)
+	// Heads is every round of the typist whose mode starts with prefix,
+	// newest first, without their presses: what the history and the levels
+	// read, without loading every press ever typed.
+	Heads(user, prefix string) ([]Round, error)
 	// LearnChars is the chars of the typist's Learn rounds that ended with
 	// at least unlocked letters open, summed without reading the rounds.
 	LearnChars(user string, unlocked int) (int, error)

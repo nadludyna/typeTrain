@@ -133,23 +133,25 @@
 
   // place puts the caret before the letter to type and scrolls the text so
   // its line is the first of the two, the next one under it: only the caret
-  // and the scroll move.
+  // and the scroll move. Measured on the next frame, when the typed letters
+  // are in the page; the caret's glide starts in that same frame.
   function place() {
-    requestAnimationFrame(() => {
-      const s = spans[Math.min(pos, spans.length - 1)];
-      if (!s) return;
-      const end = pos >= spans.length;
-      if (!metrics) {
-        const cs = getComputedStyle(s);
-        const fs = parseFloat(cs.fontSize);
-        metrics = { lineH: parseFloat(cs.lineHeight) || s.offsetHeight, fs };
-      }
-      const { lineH, fs } = metrics;
-      const line = Math.round(s.offsetTop / lineH);
-      // a letter's box runs from the font's ascent to its descent; the caret
-      // stands on the letters instead: from just over the capitals to just under the baseline
-      caret = { x: s.offsetLeft + (end ? s.offsetWidth : 0), y: s.offsetTop + fs * 0.24, h: fs * 0.87, scroll: Math.max(0, line - (lines - 2)) * lineH };
-    });
+    requestAnimationFrame(measure);
+  }
+  function measure() {
+    const s = spans[Math.min(pos, spans.length - 1)];
+    if (!s) return;
+    const end = pos >= spans.length;
+    if (!metrics) {
+      const cs = getComputedStyle(s);
+      const fs = parseFloat(cs.fontSize);
+      metrics = { lineH: parseFloat(cs.lineHeight) || s.offsetHeight, fs };
+    }
+    const { lineH, fs } = metrics;
+    const line = Math.round(s.offsetTop / lineH);
+    // a letter's box runs from the font's ascent to its descent; the caret
+    // stands on the letters instead: from just over the capitals to just under the baseline
+    caret = { x: s.offsetLeft + (end ? s.offsetWidth : 0), y: s.offsetTop + fs * 0.24, h: fs * 0.87, scroll: Math.max(0, line - (lines - 2)) * lineH };
   }
 
   // each key starts the caret's blink over from its lit part: it holds still
@@ -424,7 +426,7 @@
     style:height="{lines * 1.55}em"
     style:--focus={focus ? fingerColor(focus) : undefined}
   >
-    <div bind:this={textEl} class="relative transition-transform duration-120" style:translate="0 {-caret.scroll}px" data-text>
+    <div bind:this={textEl} class="relative transition-[translate] duration-100 ease-linear" style:translate="0 {-caret.scroll}px" data-text>
       {#each chars as ch, i (i)}{#if extras[i]?.length}<span class="text-bad bg-bad-soft">{extras[i]?.join("")}</span
           >{/if}<span
           bind:this={spans[i]}
@@ -434,8 +436,8 @@
       <span
         bind:this={caretEl}
         aria-hidden="true"
-        class="caret absolute top-0 left-0 w-1 rounded-sm bg-accent will-change-transform {started
-          ? 'transition-[translate] duration-[90ms] ease-(--ease)'
+        class="caret absolute top-0 left-0 w-1 rounded-sm bg-accent-text will-change-transform {started
+          ? 'transition-[translate] duration-100 ease-linear'
           : ''}"
         style:height="{caret.h}px"
         style:translate="{caret.x - 2}px {caret.y}px"

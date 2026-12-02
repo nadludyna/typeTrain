@@ -1,15 +1,14 @@
 <script lang="ts">
   // Learn's progress under the text, with the live numbers: the letter this
   // round leans on, a bar of its accuracy filling toward the line it must
-  // reach, and the letter that opens then. Read left to right: O is at 87 % of
-  // 90 % → C. Usually it is the newest letter, which must reach the mark (a
-  // choice: the wheel over it, or its arrows, step it); when an older letter
-  // slipped under the slip line, it holds the next one back and is the one shown.
+  // reach, and the letter that opens then, read as a sentence: O 87% of 90% to
+  // unlock C. Usually it is the newest letter, which must reach the mark (chosen
+  // in Settings); when an older letter slipped under the slip line, it holds the
+  // next one back and is the one shown.
   import { deep, fingerColor } from "../core/keys";
   import { app } from "../core/state.svelte";
   import { T } from "../core/texts.svelte";
-  import Picker from "../ui/Picker.svelte";
-  import { learnFocus, setMastery } from "./learn";
+  import { learnFocus } from "./learn";
 
   const stats = $derived(app.learn);
   const newest = $derived(stats ? stats.letters[stats.unlocked - 1] : undefined);
@@ -50,20 +49,8 @@
       <span class="absolute inset-y-0 w-0.5 bg-ink" style:left="{line}%"></span>
     </span>
     <b class="text-lg font-semibold text-ink tabular-nums">{level}%</b>
-    {#if holding}
-      <span class="text-sub tabular-nums">/ {line}%</span>
-    {:else}
-      <Picker
-        label={T.letter.mastery}
-        value={stats.mastery}
-        pick={setMastery}
-        options={stats.masteries.map((m) => ({ value: m, label: `${m}%` }))}
-      >
-        <span class="tabular-nums">/ {stats.mastery}%</span>
-      </Picker>
-    {/if}
     {#if next}
-      <span class="text-sub" aria-hidden="true">→</span>
+      <span class="text-sub">{T.letter.toUnlock(line)}</span>
       <span
         class="grid size-8 place-items-center rounded-lg font-mono text-base font-semibold text-accent-text uppercase shadow-[inset_0_0_0_1.5px_currentColor]"
         title={T.letter.next}>{next.char}</span

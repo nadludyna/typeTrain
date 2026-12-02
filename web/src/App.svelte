@@ -130,7 +130,8 @@
     </div>
     {#if app.statsOpen && mode}<div class="flex min-h-0 w-full flex-1 justify-center overflow-y-auto"><Stats {mode} /></div>{/if}
   </main>
-  <div class="calm {app.calm ? 'away' : ''}"><div class={app.shown ? "rise" : "opacity-0"}><Footer {mode} /></div></div>
+  <!-- the footer steps back part by part: today's clock stays in sight while you type (ui/Footer.svelte) -->
+  <div class={app.shown ? "rise" : "opacity-0"}><Footer {mode} /></div>
 </div>
 
 {#if app.settingsOpen}

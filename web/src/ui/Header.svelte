@@ -1,16 +1,12 @@
 <script lang="ts">
-  // The header: the logo on the left (pointing at it types the site's idea);
-  // on the right the modes, each by its icon and name, the open one tinted
+  // The header: the logo on the left; on the right the modes, each by its icon and name, the open one tinted
   // with its colour as a chosen option is (ui/Segments.svelte), and the page's
   // own buttons: stats, settings, language and theme. The footer only names
   // the keys that do the same.
   import { app, SCREENS, type Screen } from "../core/state.svelte";
   import { LANGS, T } from "../core/texts.svelte";
-  import Logo from "./Logo.svelte";
-  import { Reveal } from "./reveal.svelte";
+  import Logo, { NAME } from "./Logo.svelte";
   import { swap } from "./swap";
-
-  const reveal = new Reveal(() => T.idea.length);
 
   // Each mode has its own colour: the icon always, the tab's tint when it is open.
   // Each icon is what the screen trains: Basics a key with its home bump, Learn
@@ -34,19 +30,8 @@
 
 <!-- under 768 px the modes drop to a line of their own (their names do not fit beside the logo in every language), and on a narrow phone show only their icons; a short screen keeps one slim line -->
 <header class="grid grid-cols-[1fr_auto] items-center gap-6 px-8 py-3 [@media(max-height:960px)]:py-2.5 [@media(max-height:800px)]:py-1.5 max-md:grid-cols-[auto_1fr] max-md:gap-3 max-md:px-4">
-  <!-- pointing at the logo types the site's idea after the name: a small reward for the curious -->
-  <a
-    href="/"
-    data-logo
-    class="flex items-center gap-3.5 justify-self-start {app.intro === 'logo' ? 'invisible' : ''}"
-    aria-label="typeTrain"
-    title={T.idea}
-    onmouseenter={() => reveal.show()}
-    onmouseleave={() => reveal.hide()}
-    onfocus={() => reveal.show()}
-    onblur={() => reveal.hide()}
-  >
-    <Logo idea={reveal.shown} />
+  <a href="/" data-logo class="flex items-center gap-3.5 justify-self-start {app.intro === 'logo' ? 'invisible' : ''}" aria-label={NAME}>
+    <Logo />
   </a>
 
   <div class="flex items-center gap-4 justify-self-end max-md:contents">

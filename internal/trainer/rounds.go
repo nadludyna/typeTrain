@@ -7,6 +7,7 @@ import (
 	"slices"
 	"strings"
 	"time"
+	"unicode"
 	"unicode/utf8"
 
 	"typetrain/internal/engine"
@@ -66,8 +67,8 @@ func (t *Trainer) CheckSamples(samples []engine.Sample) string {
 		if utf8.RuneCountInString(s.Char) != 1 || s.Ms < 0 || s.Errors < 0 {
 			return "samples: each needs exactly one char, errors >= 0 and ms >= 0"
 		}
-		if s.Typed != "" && (utf8.RuneCountInString(s.Typed) != 1 || s.Errors == 0) {
-			return "samples: typed is one char, and only with errors"
+		if s.Typed != "" && (utf8.RuneCountInString(s.Typed) != 1 || s.Errors == 0 || !unicode.IsPrint([]rune(s.Typed)[0])) {
+			return "samples: typed is one printable char, and only with errors"
 		}
 		if s.Char != " " && !strings.Contains(t.Cfg.Alphabet, s.Char) {
 			return "samples: " + s.Char + " is not a letter"

@@ -36,11 +36,20 @@ func (t *Trainer) userOf(r *http.Request) string {
 	if !t.Cfg.Guests {
 		return storage.LocalUser
 	}
-	if c, err := r.Cookie(guestCookie); err == nil && c.Value != "" {
-		sum := sha256.Sum256([]byte(c.Value))
-		return storage.GuestPrefix + hex.EncodeToString(sum[:])
+	sum := sha256.Sum256([]byte(guestToken(r)))
+	return storage.GuestPrefix + hex.EncodeToString(sum[:])
+}
+
+// guestToken is the request's guest token: the last one that is not empty, so
+// a browser that sent the cookie empty gets the one WithGuest added after it.
+func guestToken(r *http.Request) string {
+	token := ""
+	for _, c := range r.Cookies() {
+		if c.Name == guestCookie && c.Value != "" {
+			token = c.Value
+		}
 	}
-	return storage.LocalUser
+	return token
 }
 
 // WithGuest gives a browser without the cookie a new guest token. The page
@@ -50,7 +59,7 @@ func (t *Trainer) WithGuest(next http.Handler) http.Handler {
 		return next
 	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if c, err := r.Cookie(guestCookie); err != nil || c.Value == "" {
+		if guestToken(r) == "" {
 			raw := make([]byte, 32)
 			if _, err := rand.Read(raw); err != nil {
 				Fail(w, err)

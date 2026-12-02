@@ -1,6 +1,5 @@
 // The English texts, the whole table: the other languages fall back to it. A text with
-// forms for numbers lists them with " | ": one | other. {x} is filled in; *x* in the idea
-// is its bright word.
+// forms for numbers lists them with " | ": one | other. {x} is filled in.
 
 export const en = {
   "nav.welcome": "Basics",
@@ -11,7 +10,6 @@ export const en = {
   "nav.settings": "Settings",
   "nav.theme": "Switch theme",
   "nav.language": "Switch language",
-  idea: "until only *thought* remains",
   "what.learn": "Accuracy first: nail a letter, unlock the next",
   "what.reinforce": "Speed on real words, toward your goal",
   "what.freetype": "Pure flow: test how steady your rhythm is",

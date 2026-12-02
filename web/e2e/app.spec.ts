@@ -223,6 +223,29 @@ test("the footer names the keys of the page, as hints, not buttons", async ({ pa
   await expect(footer.getByRole("button", { name: /New round|Settings|Stats|Keyboard|Modes/ })).toHaveCount(0);
 });
 
+test("while you type the page steps back, but today's clock stays in sight", async ({ page }) => {
+  await toLearn(page);
+  // what the eye gets of an element: its own opacity times all its parents'
+  const seen = (text: string) =>
+    page
+      .getByRole("contentinfo")
+      .getByText(text)
+      .first()
+      .evaluate((el) => {
+        let o = 1;
+        for (let at: Element | null = el; at; at = at.parentElement) o *= Number(getComputedStyle(at).opacity);
+        return o;
+      });
+  await page.mouse.move(1, 1); // out of the way: the mouse brings the page back
+  for (const c of (await untyped(page)).slice(0, 5)) {
+    await page.keyboard.press(c === " " ? "Space" : c);
+    await page.waitForTimeout(DELAY);
+  }
+  // read together, so the clock is checked while the rest of the footer is gone
+  const footer = async () => ({ hints: await seen("New round"), clockReadable: (await seen("/ 15:00")) >= 0.5 });
+  await expect.poll(footer).toEqual({ hints: 0, clockReadable: true });
+});
+
 test("the text shows two lines and the caret one line tall", async ({ page }) => {
   await toLearn(page);
   const { lines, caret, line } = await page.evaluate(() => {

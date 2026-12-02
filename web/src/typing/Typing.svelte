@@ -318,13 +318,14 @@
   }
 
   // The clock: a time round ends when its time is up. A still moment pauses
-  // the round from its last key and takes that time out (core/pause.ts); the
+  // a words round from its last key and takes that time out (core/pause.ts); the
   // page around the text comes back only once the typist is away, or leaves the page.
   $effect(() => {
     const timer = setInterval(() => {
       if (!round || round.startTime === null || round.lastKey === null || busy) return;
       const now = performance.now();
-      const p = pause === "away" ? pause : pauseAfter(now - round.lastKey);
+      // a sprint's clock runs through a still moment: it is a race against the time; leaving the page still stops it
+      const p = pause === "away" ? pause : length.kind === "time" ? "" : pauseAfter(now - round.lastKey);
       if (p) {
         if (!round.paused) {
           round.pause(round.lastKey);

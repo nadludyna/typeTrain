@@ -446,21 +446,32 @@ test("a quiet pause: the clock stops soon after the last key, and any key goes o
   test.slow(); // it waits for the pause and for its second line
   await page.goto("/");
   await page.getByRole("button", { name: "Reinforce" }).click();
-  // a sprint: its counter is the seconds left, so a clock that did not stop would show
-  await page.getByRole("button", { name: "Sprint" }).click();
-  await expect.poll(() => counter(page)).toMatch(/^15\b/);
+  await expect(page.getByRole("region", { name: "Text to type" })).toHaveAttribute("aria-busy", "false");
   for (let i = 0; i < 3; i++) await page.keyboard.press((await untyped(page))[0] ?? "a");
   const quiet = page.getByText("Paused. The clock waits for your next key.", { exact: true });
   await expect(quiet).toBeVisible({ timeout: 3000 });
-  const left = await counter(page);
+  // today's clock in the footer counts the round's running time: it stands still with it
+  const clock = page.locator("footer").getByText(/^\d+:\d\d$/);
+  const shown = await clock.textContent();
   await page.waitForTimeout(3000);
-  expect(await counter(page)).toBe(left);
+  expect(await clock.textContent()).toBe(shown);
   await expect(page.getByText("Paused. Your round is kept — press any key to go on.", { exact: true })).toBeVisible({
     timeout: 8000,
   });
-  expect(await counter(page)).toBe(left);
+  expect(await clock.textContent()).toBe(shown);
   await page.keyboard.press((await untyped(page))[0] ?? "a");
   await expect(page.getByText(/^Paused\./)).toHaveCount(0);
+});
+
+test("a sprint's clock runs through a still moment: it is a race against the time", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Reinforce" }).click();
+  await page.getByRole("button", { name: "Sprint" }).click();
+  await expect.poll(() => counter(page)).toMatch(/^15\b/);
+  for (let i = 0; i < 3; i++) await page.keyboard.press((await untyped(page))[0] ?? "a");
+  await page.waitForTimeout(3500);
+  await expect(page.getByText(/^Paused\./)).toHaveCount(0);
+  expect(Number.parseInt(await counter(page), 10)).toBeLessThanOrEqual(12);
 });
 
 test("the footer shows and hides the keyboard, and the wheel steps a picker", async ({ page }) => {

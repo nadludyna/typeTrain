@@ -90,13 +90,14 @@ function build(lang: Lang) {
       github: s("footer.github"),
     },
     what: { learn: s("what.learn"), reinforce: s("what.reinforce") },
-    live: { wpm: s("live.wpm"), acc: s("live.acc") },
+    live: { wpm: s("live.wpm"), acc: s("live.acc"), seconds: s("live.seconds") },
     kind: {
       label: s("kind.label"),
       "": s("kind.usual"),
       weak: s("kind.weak"),
       clean: s("kind.clean"),
       sprint: s("kind.sprint"),
+      strikes: (n: number, of: number) => s("kind.strikes", { n, of }),
       tip: {
         "": s("kind.tip.usual"),
         weak: s("kind.tip.weak"),
@@ -180,6 +181,7 @@ function build(lang: Lang) {
       letter: (l: string) => s("result.letter", { L: up(l) }),
       levelUp: (n: number) => s("result.levelUp", { n }),
       levelDown: (n: number) => s("result.levelDown", { n }),
+      struck: s("result.struck"),
       correct: s("result.correct"),
       wrong: s("result.wrong"),
       extra: s("result.extra"),

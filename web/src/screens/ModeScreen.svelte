@@ -3,6 +3,7 @@
   // letter, the finish). Its source is built again whenever a choice it reads
   // (kind, level) changes, which starts a new round.
   import { app, type Mode } from "../core/state.svelte";
+  import { T } from "../core/texts.svelte";
   import Checkin from "../modes/Checkin.svelte";
   import Finish from "../modes/Finish.svelte";
   import GoalDone from "../modes/GoalDone.svelte";
@@ -12,6 +13,7 @@
   import { learnSource } from "../modes/learn";
   import NewLetter from "../modes/NewLetter.svelte";
   import ReinforceBar from "../modes/ReinforceBar.svelte";
+  import RoundKind from "../modes/RoundKind.svelte";
   import { reinforceSource } from "../modes/reinforce";
   import type { Card, Source } from "../modes/source";
   import Typing from "../typing/Typing.svelte";
@@ -73,8 +75,8 @@
   {/if}
 
   <div class={card || app.goalReached ? "hidden" : "contents"}>
-    <Typing {source} {open} {waiting} {focus} {after}>
-      {#snippet lead()}{#if mode === "learn"}<LearnProgress />{/if}{/snippet}
+    <Typing {source} {open} {waiting} {focus} {after} hint={mode === "reinforce" ? T.kind.tip[app.kind.reinforce] : ""}>
+      {#snippet lead(round)}{#if mode === "learn"}<LearnProgress />{:else}<RoundKind {...round} />{/if}{/snippet}
     </Typing>
   </div>
 {/if}

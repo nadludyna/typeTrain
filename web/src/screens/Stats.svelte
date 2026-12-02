@@ -4,6 +4,7 @@
   // right each letter is, with the keys hit instead of the marked one; then
   // each number with its last 20 rounds beside it. Tab or the button goes
   // back to typing, Esc or ~ closes.
+  import { fit } from "../ui/fit";
   import { layer, Rank } from "../core/route.svelte";
   import type { Round } from "../core/api-types";
   import { fingerColor } from "../core/keys";
@@ -148,7 +149,8 @@
   {/if}
 {/snippet}
 
-<section class="enter grid w-full max-w-[1136px] grid-cols-12 content-start gap-4 max-md:grid-cols-1" aria-label="{T.nav[mode]} {T.nav.stats}">
+<!-- scaled, whole, to the room between the header and the footer, as a typing screen is: a short laptop sees all of it -->
+<section use:fit={true} class="enter grid w-full max-w-[1136px] self-start grid-cols-12 content-start gap-4 max-md:grid-cols-1" aria-label="{T.nav[mode]} {T.nav.stats}">
   {#if !history || history.count === 0}
     <div class="col-span-full flex flex-col items-center gap-4 py-16">
       <p class="text-lg font-medium text-sub">{T.stats.none}</p>
@@ -193,8 +195,9 @@
 
     <!-- 2. Which keys, and where the finger lands instead. -->
     {#if app.layout && Object.keys(heat).length}
-      <div class="card col-span-8 flex flex-col items-center justify-between gap-4 px-6 py-5 max-md:col-span-full max-md:px-3">
-        <div class="flex items-center gap-2 self-end font-mono text-[15px] font-semibold text-sub">
+      <!-- the scale sits in the card's corner over the board's empty top row, not on a row of its own: the page fits a short laptop -->
+      <div class="card relative col-span-8 flex flex-col items-center justify-center gap-4 px-6 pt-12 pb-5 max-md:col-span-full max-md:px-3">
+        <div class="absolute top-4 right-6 flex items-center gap-2 font-mono text-[15px] font-semibold text-sub max-md:right-3">
           80% <span class="h-2.5 w-[120px] rounded-full bg-[linear-gradient(90deg,#f28885,#e99355,#e9c85e,#98b958,#69c27e)]"></span> 98%
         </div>
         <div class="h-[277px] w-[706px] max-md:hidden">

@@ -1,5 +1,6 @@
-// Every screen and layer with a history in it, at every window size, in
-// both themes and every language, must pass the layout check (layout.ts).
+// Every screen and layer with a history in it, mid-round and in a pause too,
+// at every window size, in both themes and every language, must pass the
+// layout check (layout.ts).
 
 import { execFileSync } from "node:child_process";
 import { expect, type Page, test } from "@playwright/test";
@@ -73,6 +74,13 @@ for (const size of SIZES) {
           await expect(page.getByRole("region", { name: /./ }).first()).toBeVisible();
           await check(page, screen);
           if (screen !== "welcome") {
+            // mid-round and in a pause, where the row under the text changes its words
+            const text = await page.$$eval("[data-text] > span[data-m]", (l) => l.map((e) => e.textContent).join(""));
+            for (const ch of text.slice(0, 6)) await page.keyboard.press(ch === " " ? "Space" : ch);
+            await check(page, `${screen}: typing`);
+            await page.waitForTimeout(2600);
+            await check(page, `${screen}: a pause`);
+            await page.keyboard.press("Tab"); // the round starts again, as it was
             await page.keyboard.press("Backquote");
             const stats = page.getByRole("region", { name: `${t(`nav.${screen}`)} ${t("nav.stats")}` });
             await expect(stats).toBeVisible();

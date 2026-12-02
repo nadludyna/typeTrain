@@ -3,19 +3,25 @@
 // screen. Everything it needs is inside the function: it runs in the browser.
 
 /** layoutProblems: text cut by its box, boxes sticking out of the window,
- * controls overlapping, a button's label off its centre, and text in a font
- * other than the two of the theme. */
+ * controls overlapping, text drawn over text, a button's label off its
+ * centre, and text in a font other than the two of the theme. */
 export function layoutProblems(fonts: string[]): string[] {
   const out: string[] = [];
+  // seen: not hidden by itself or by a see-through parent (a parent at opacity 0 hides its text too)
+  const clear = (el: Element) => {
+    for (let at: Element | null = el; at; at = at.parentElement)
+      if (Number(getComputedStyle(at).opacity) === 0) return false;
+    return true;
+  };
   const shown = (el: Element) => {
     const s = getComputedStyle(el);
     const r = el.getBoundingClientRect();
     return (
       s.visibility !== "hidden" &&
-      Number(s.opacity) > 0 &&
       r.width > 0 &&
       r.height > 0 &&
-      !el.closest("[aria-hidden='true'], [inert]")
+      !el.closest("[aria-hidden='true'], [inert]") &&
+      clear(el)
     );
   };
   const name = (el: Element) => {
@@ -45,9 +51,11 @@ export function layoutProblems(fonts: string[]): string[] {
   const controls = all.filter((el) =>
     el.matches("button, a[href], input, select, textarea, [role=spinbutton], [role=radio], [role=tab]"),
   );
+  // a layer over the page (the guide, a dialog) stands over it on purpose
+  const layer = (el: Element) => el.closest("dialog, [role=dialog]");
   for (const [i, a] of controls.entries()) {
     for (const b of controls.slice(i + 1)) {
-      if (a.contains(b) || b.contains(a)) continue;
+      if (a.contains(b) || b.contains(a) || layer(a) !== layer(b)) continue;
       const x = a.getBoundingClientRect();
       const y = b.getBoundingClientRect();
       const w = Math.min(x.right, y.right) - Math.max(x.left, y.left);
@@ -64,6 +72,45 @@ export function layoutProblems(fonts: string[]): string[] {
       const w = Math.min(r.right, f.right) - Math.max(r.left, f.left);
       if (h > 1 && w > 1)
         out.push(`runs into the ${frame.tagName.toLowerCase()} by ${Math.round(h)} px: ${name(part)}`);
+    }
+  }
+  // text over text: the lines of two pieces of text drawn on each other
+  const lines = all.flatMap((el) =>
+    [...el.childNodes]
+      .filter((n) => n.nodeType === Node.TEXT_NODE && (n.textContent ?? "").trim())
+      .flatMap((n) => {
+        const range = document.createRange();
+        range.selectNodeContents(n);
+        // what an ancestor that hides or scrolls its overflow cuts off is not drawn (the text window's lines past
+        // the second, what a scrolled box holds below its fold)
+        let box = new DOMRect(-1e6, -1e6, 2e6, 2e6);
+        for (let at: Element | null = el; at; at = at.parentElement) {
+          if (!/hidden|clip|auto|scroll/.test(getComputedStyle(at).overflowX + getComputedStyle(at).overflowY))
+            continue;
+          const c = at.getBoundingClientRect();
+          const left = Math.max(box.left, c.left);
+          const top = Math.max(box.top, c.top);
+          box = new DOMRect(left, top, Math.min(box.right, c.right) - left, Math.min(box.bottom, c.bottom) - top);
+        }
+        return [...range.getClientRects()]
+          .map((r) => {
+            const left = Math.max(r.left, box.left);
+            const top = Math.max(r.top, box.top);
+            return new DOMRect(left, top, Math.min(r.right, box.right) - left, Math.min(r.bottom, box.bottom) - top);
+          })
+          .filter((r) => r.width > 1 && r.height > 1)
+          .map((r) => ({ el, r }));
+      }),
+  );
+  for (const [i, a] of lines.entries()) {
+    for (const b of lines.slice(i + 1)) {
+      if (a.el === b.el || a.el.contains(b.el) || b.el.contains(a.el)) continue;
+      if (layer(a.el) !== layer(b.el)) continue;
+      const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
+      const h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
+      // lines set tight may touch by a few pixels of their leading: a third of a line is drawn over
+      if (w > 2 && h > Math.min(a.r.height, b.r.height) / 3)
+        out.push(`text over text: ${name(a.el)} and ${name(b.el)}`);
     }
   }
   for (const b of controls.filter((el) => el.tagName === "BUTTON")) {

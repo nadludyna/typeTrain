@@ -30,7 +30,7 @@
 
 <!-- under 768 px the modes drop to a line of their own (their names do not fit beside the logo in every language), and on a narrow phone show only their icons; a short screen keeps one slim line -->
 <header class="grid grid-cols-[1fr_auto] items-center gap-6 px-8 py-3 [@media(max-height:960px)]:py-2.5 [@media(max-height:800px)]:py-1.5 max-md:grid-cols-[auto_1fr] max-md:gap-3 max-md:px-4">
-  <a href="/" data-logo class="flex items-center gap-3.5 justify-self-start {app.intro === 'logo' ? 'invisible' : ''}" aria-label={NAME}>
+  <a href="/" data-logo class="flex items-center gap-3 justify-self-start {app.intro === 'logo' ? 'invisible' : ''}" aria-label={NAME}>
     <Logo />
   </a>
 

@@ -96,12 +96,12 @@ test("Basics: five lines a step, then the next opens by itself; arrows go back a
 
 test("Basics: a step lights only the keys typed in it, not those of the step before", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Find home" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Index fingers on F and J" })).toBeVisible();
   const lit = page.locator("[data-lit]");
   for (const ch of "fj") await page.keyboard.press(ch);
   await expect(lit).toHaveCount(2);
   await page.keyboard.press("ArrowRight");
-  await expect(page.getByRole("heading", { name: "Place your hands" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "All fingers on the home row" })).toBeVisible();
   await expect(lit).toHaveCount(0);
   await page.keyboard.press("a");
   await expect(lit).toHaveCount(1);
@@ -199,7 +199,7 @@ async function otherLayout(page: Page, n: number) {
 test("another keyboard layout is named once, in Basics and in a mode, however many keys come", async ({ page }) => {
   const warning = page.getByText("Your keyboard is set to another language. Switch it to English (US).");
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Find home" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Index fingers on F and J" })).toBeVisible();
   await otherLayout(page, 3);
   await expect(warning).toHaveCount(1);
   await toLearn(page);

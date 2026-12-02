@@ -211,11 +211,16 @@
   animation: rise 260ms var(--ease) backwards;
 }
 
-/* What stands round the text while you type: it fades out (slowly, so the eye is not pulled) and comes back quickly. */
+/* What stands round the text while you type: it fades out (slowly, so the eye is not pulled) and comes back quickly.
+   What you still want to glance at while typing (today's clock) only dims. */
 @utility calm {
   transition: opacity 150ms var(--ease);
   &.away {
     opacity: 0;
+    transition-duration: 400ms;
+  }
+  &.dim {
+    opacity: 0.7;
     transition-duration: 400ms;
   }
 }

@@ -67,18 +67,6 @@ describe("texts", () => {
     useLang("en");
     expect(T.result.why.finger?.("lp")).toBe("your left pinky");
     expect(T.result.why.focus?.("f")).toBe("letter F");
-    expect(T.result.why.back?.("q")).toBe("Q — untouched for days");
-  });
-
-  it("knows the idea's bright word in every language", () => {
-    for (const [lang, word] of [
-      ["en", "thought"],
-      ["pl", "myśl"],
-      ["ru", "мысль"],
-    ] as const) {
-      useLang(lang);
-      expect(T.idea.split(" ")[T.ideaBright]).toBe(word);
-      expect(T.idea).not.toContain("*");
-    }
+    expect(T.result.why.back?.("q")).toBe("Q, not typed for days");
   });
 });

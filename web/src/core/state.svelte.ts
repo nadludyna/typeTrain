@@ -3,7 +3,7 @@
 // Svelte redraws exactly what reads a changed field.
 
 import type { FreetypeStats, Layout, LearnStats, ReinforceStats } from "./api-types";
-import { keep, kept } from "./stored";
+import { keep, kept, keptOneOf, keptRecord } from "./stored";
 import { type Lang, storedLang, useLang } from "./texts.svelte";
 
 export { keep };
@@ -13,10 +13,11 @@ export type Screen = "welcome" | Mode;
 /** SCREENS is the modes in the header's order: alt+1 opens the first. */
 export const SCREENS: Screen[] = ["welcome", "learn", "reinforce", "freetype"];
 export type Kind = "" | "weak" | "clean" | "sprint";
+const KINDS: Kind[] = ["", "weak", "clean", "sprint"];
 type Theme = "dark" | "light";
 
 class State {
-  screen = $state<Screen>(kept("screen", "welcome"));
+  screen = $state<Screen>(keptOneOf("screen", SCREENS, "welcome"));
   layout = $state<Layout | null>(null);
   learn = $state<LearnStats | null>(null);
   /** learnFocus: the letter Learn's words lean on this round, as the server picked it */
@@ -33,9 +34,9 @@ class State {
   shown = $state(kept("introSeen", false));
 
   /** keyboard: shown in each mode, by default only in Learn. */
-  keyboard = $state<Record<Mode, boolean>>(kept("keyboard", { learn: true, reinforce: false, freetype: false }));
+  keyboard = $state<Record<Mode, boolean>>(keptRecord("keyboard", { learn: true, reinforce: false, freetype: false }));
   /** kind: the kind of round of each mode; Learn has only the usual one. */
-  kind = $state<Record<Mode, Kind>>(kept("kind", { learn: "", reinforce: "", freetype: "" }));
+  kind = $state<Record<Mode, Kind>>(keptRecord("kind", { learn: "", reinforce: "", freetype: "" }, KINDS));
   level = $state<number>(kept("level", 1)); // Reinforce's word level, 1..
   list = $state<number>(kept("list", 200)); // Freetype's word list
   length = $state<string>(kept("length", "words-30")); // Freetype's round length

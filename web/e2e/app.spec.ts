@@ -60,9 +60,9 @@ test("Basics: five lines a step, then the next opens by itself; arrows go back a
 }) => {
   await page.goto("/");
   const step = (name: string) => expect(page.getByRole("heading", { name })).toBeVisible();
-  await step("Find home");
+  await step("Index fingers on F and J");
   await page.keyboard.press("j"); // wrong: F comes first
-  await step("Find home");
+  await step("Index fingers on F and J");
   const shown = page.locator("main p[aria-label]");
   await expect(shown).toHaveAttribute("aria-label", "fj");
   // five lines of the same keys, each a fresh one, then the second step
@@ -72,13 +72,13 @@ test("Basics: five lines a step, then the next opens by itself; arrows go back a
     for (const ch of line) await page.keyboard.press(ch === " " ? "Space" : ch);
     if (n < 4) await expect(shown).not.toHaveAttribute("aria-label", line);
   }
-  await step("Place your hands");
+  await step("All fingers on the home row");
   await expect(shown).toHaveAttribute("aria-label", "asdf jkl;");
   await page.keyboard.press("ArrowLeft");
-  await step("Find home");
+  await step("Index fingers on F and J");
   await page.keyboard.press("ArrowRight");
-  await step("Place your hands");
-  await page.getByRole("button", { name: "First real words" }).click();
+  await step("All fingers on the home row");
+  await page.getByRole("button", { name: "Your first words" }).click();
   await expect(shown).toHaveAttribute("aria-label", "sad lad fed led all fall sale deal");
   await page.keyboard.press("Enter");
   await step("First words — done without looking");
@@ -96,12 +96,12 @@ test("Basics: five lines a step, then the next opens by itself; arrows go back a
 
 test("Basics: a step lights only the keys typed in it, not those of the step before", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Find home" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Index fingers on F and J" })).toBeVisible();
   const lit = page.locator("[data-lit]");
   for (const ch of "fj") await page.keyboard.press(ch);
   await expect(lit).toHaveCount(2);
   await page.keyboard.press("ArrowRight");
-  await expect(page.getByRole("heading", { name: "Place your hands" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "All fingers on the home row" })).toBeVisible();
   await expect(lit).toHaveCount(0);
   await page.keyboard.press("a");
   await expect(lit).toHaveCount(1);
@@ -111,7 +111,7 @@ test("Basics: a step lights only the keys typed in it, not those of the step bef
 
 test("Basics: a key during the tick after a line goes on at once, and is not lost", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Find home" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Index fingers on F and J" })).toBeVisible();
   const shown = page.locator("main p[aria-label]");
   const tick = page.getByText("✓");
   for (const ch of "fj") await page.keyboard.press(ch);
@@ -197,6 +197,17 @@ test("Settings dims the page and closes with a tap outside it, as a phone needs"
   await expect(dialog).toBeHidden();
 });
 
+test("Learn's line reads as a sentence, and Settings picks where a letter opens", async ({ page }) => {
+  await toLearn(page);
+  const text = page.getByRole("region", { name: "Text to type" });
+  // a new typist's first letter is under the slip line, 5 under the mark (90 by default), so it holds the next one back
+  await expect(text.getByText("of 85% to unlock")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByRole("group", { name: "Learn opens a new letter at" }).getByRole("button", { name: "95%" }).click();
+  await page.keyboard.press("Escape");
+  await expect(text.getByText("of 90% to unlock")).toBeVisible(); // the slip line moves with the mark
+});
+
 /** otherLayout sends keys as a Russian layout does: the letters on the keys asked for are Cyrillic. */
 async function otherLayout(page: Page, n: number) {
   for (let i = 0; i < n; i++) {
@@ -211,7 +222,7 @@ async function otherLayout(page: Page, n: number) {
 test("another keyboard layout is named once, in Basics and in a mode, however many keys come", async ({ page }) => {
   const warning = page.getByText("Your keyboard is set to another language. Switch it to English (US).");
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Find home" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Index fingers on F and J" })).toBeVisible();
   await otherLayout(page, 3);
   await expect(warning).toHaveCount(1);
   await toLearn(page);
@@ -233,6 +244,29 @@ test("the footer names the keys of the page, as hints, not buttons", async ({ pa
   for (const name of ["New round", "Settings", "Stats", "Keyboard", "Modes"])
     await expect(footer.getByText(name)).toBeVisible();
   await expect(footer.getByRole("button", { name: /New round|Settings|Stats|Keyboard|Modes/ })).toHaveCount(0);
+});
+
+test("while you type the page steps back, but today's clock stays in sight", async ({ page }) => {
+  await toLearn(page);
+  // what the eye gets of an element: its own opacity times all its parents'
+  const seen = (text: string) =>
+    page
+      .getByRole("contentinfo")
+      .getByText(text)
+      .first()
+      .evaluate((el) => {
+        let o = 1;
+        for (let at: Element | null = el; at; at = at.parentElement) o *= Number(getComputedStyle(at).opacity);
+        return o;
+      });
+  await page.mouse.move(1, 1); // out of the way: the mouse brings the page back
+  for (const c of (await untyped(page)).slice(0, 5)) {
+    await page.keyboard.press(c === " " ? "Space" : c);
+    await page.waitForTimeout(DELAY);
+  }
+  // read together, so the clock is checked while the rest of the footer is gone
+  const footer = async () => ({ hints: await seen("New round"), clockReadable: (await seen("/ 15:00")) >= 0.5 });
+  await expect.poll(footer).toEqual({ hints: 0, clockReadable: true });
 });
 
 test("the text shows two lines and the caret one line tall", async ({ page }) => {
@@ -345,15 +379,17 @@ test("a quiet pause: the clock stops soon after the last key, and any key goes o
   await page.getByRole("button", { name: "Freetype" }).click();
   await spinTo(page, "Length", "30 s");
   for (let i = 0; i < 3; i++) await page.keyboard.press((await untyped(page))[0] ?? "a");
-  const quiet = page.getByText("paused", { exact: true });
+  const quiet = page.getByText("Paused. The clock waits for your next key.", { exact: true });
   await expect(quiet).toBeVisible({ timeout: 3000 });
   const left = await counter(page);
   await page.waitForTimeout(3000);
   expect(await counter(page)).toBe(left);
-  await expect(page.getByText("nothing's lost · any key", { exact: true })).toBeVisible({ timeout: 8000 });
+  await expect(page.getByText("Paused. Your round is kept — press any key to go on.", { exact: true })).toBeVisible({
+    timeout: 8000,
+  });
   expect(await counter(page)).toBe(left);
   await page.keyboard.press((await untyped(page))[0] ?? "a");
-  await expect(page.getByText(/^paused$|^nothing's lost/)).toHaveCount(0);
+  await expect(page.getByText(/^Paused\./)).toHaveCount(0);
 });
 
 test("the footer shows and hides the keyboard, and the wheel steps a picker", async ({ page }) => {
@@ -500,7 +536,7 @@ test("a slow connection: a round's end says it is saving until its result comes"
   await page.goto("/");
   await page.getByRole("button", { name: "Reinforce" }).click();
   await expect(page.getByRole("region", { name: "Text to type" })).toHaveAttribute("aria-busy", "false");
-  const saving = page.getByText("saving…");
+  const saving = page.getByText("Saving the round…");
   let n = 0;
   while (!(await saving.count()) && n++ < 400) {
     const next = (await untyped(page))[0];
@@ -554,7 +590,7 @@ test("the language button goes round the languages and the choice stays", async 
   await expect(page.getByRole("button", { name: "Podstawy" })).toBeVisible();
   await page.reload();
   await expect(page.getByRole("button", { name: "Zmień język" })).toHaveText("pl");
-  await expect(page.getByRole("heading", { name: "Pozycja wyjściowa" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Palce wskazujące na F i J" })).toBeVisible();
 });
 
 test("keys go to the layer on top: the guide over the stats takes Escape", async ({ page }) => {

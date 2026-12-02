@@ -2,7 +2,7 @@
 
 import { expect, test } from "@playwright/test";
 
-test("first visit: the logo types itself, a key skips it, the guide goes part by part, and neither comes back", async ({
+test("first visit: the logo comes in, a key skips it, the guide goes part by part, and neither comes back", async ({
   page,
 }) => {
   await page.goto("/");
@@ -19,7 +19,7 @@ test("first visit: the logo types itself, a key skips it, the guide goes part by
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page.locator("main p[aria-label]")).toHaveAttribute("aria-label", "fj");
   await page.reload();
-  await expect(page.getByRole("heading", { name: "Find home" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Index fingers on F and J" })).toBeVisible();
   await expect(cover).toHaveCount(0);
   await expect(page.getByRole("dialog")).toHaveCount(0);
   // settings play the guide again

@@ -181,7 +181,8 @@ test("Tab starts the round again", async ({ page }) => {
 test("the footer names the keys of the page, as hints, not buttons", async ({ page }) => {
   await toLearn(page);
   const footer = page.getByRole("contentinfo");
-  for (const name of ["New round", "Settings", "Stats", "Keyboard", "Modes"]) await expect(footer.getByText(name)).toBeVisible();
+  for (const name of ["New round", "Settings", "Stats", "Keyboard", "Modes"])
+    await expect(footer.getByText(name)).toBeVisible();
   await expect(footer.getByRole("button", { name: /New round|Settings|Stats|Keyboard|Modes/ })).toHaveCount(0);
 });
 

@@ -276,6 +276,15 @@ test("another keyboard layout is named once, in Basics and in a mode, however ma
 test("the text stands at the same height in Learn and Reinforce, keyboard or not", async ({ page }) => {
   await toLearn(page);
   const top = () => page.locator("[data-text]").evaluate((el) => Math.round(el.getBoundingClientRect().top));
+  // where it rests: Learn's screen comes in sliding up its last pixels, which a slow machine still reads
+  const still = () =>
+    page.evaluate(
+      () =>
+        document
+          .getAnimations()
+          .filter((a) => a.playState === "running" && a.effect?.getComputedTiming().iterations !== Infinity).length,
+    );
+  await expect.poll(still).toBe(0);
   const learn = await top();
   await page.keyboard.press("Alt+3");
   await expect(page.getByRole("button", { name: "Sprint" })).toBeVisible();
@@ -715,4 +724,20 @@ test("keys go to the layer on top: the guide over the stats takes Escape", async
   await expect(stats).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(stats).toBeHidden();
+});
+
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+
+  test("the page says typing needs a keyboard and shows no key chips", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByText("typeTrain is typed on a keyboard.", { exact: false })).toBeVisible();
+    await expect(page.locator(".kbd:visible")).toHaveCount(0);
+  });
+});
+
+test("on a computer the page says nothing about a keyboard and names the keys", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByText("typeTrain is typed on a keyboard.", { exact: false })).toBeHidden();
+  await expect(page.locator(".kbd:visible").first()).toBeVisible();
 });

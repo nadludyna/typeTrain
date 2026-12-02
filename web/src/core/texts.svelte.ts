@@ -59,6 +59,7 @@ function build(lang: Lang) {
     th: s("fingers.th"),
   };
   return {
+    phone: s("phone"),
     nav: {
       welcome: s("nav.welcome"),
       learn: s("nav.learn"),

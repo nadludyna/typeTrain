@@ -180,8 +180,10 @@ export const pl: Table = {
   "guide.top.text": "Tu zmienisz język i motyw.",
   "guide.keyboard.title": "Klawiatura",
   "guide.keyboard.text": "Podświetla kolejny klawisz i kolor palca. Przełącznik dłoni masz na obudowie.",
+  phone: "W typeTrain pisze się na klawiaturze. Otwórz go na komputerze albo podłącz klawiaturę do telefonu.",
   "guide.day.title": "Dzisiaj",
-  "guide.day.text": "Dzisiejszy czas, cel i rundy. Przewiń kółkiem na celu, żeby go zmienić.",
+  "guide.day.text":
+    "Dzisiejszy czas, cel i rundy. Przewiń kółkiem na celu albo stuknij jego strzałki, żeby go zmienić.",
   "guide.keys.title": "Skróty",
   "guide.keys.text": "Każda czynność ma swój klawisz, a stopka je podpisuje.",
   "guide.step": "Przewodnik · krok {n} z {of}",

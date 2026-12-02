@@ -6,6 +6,7 @@
   // want to glance at mid-round.
   import { app, keep, type Mode, SCREENS } from "../core/state.svelte";
   import { clock, saved } from "../core/today";
+  import PageControls from "./PageControls.svelte";
   import Picker from "./Picker.svelte";
   import { T } from "../core/texts.svelte";
 
@@ -83,7 +84,8 @@
   </div>
 
   <!-- the same 40 px box on the same right edge as the header's last button, so both corners line up; the negative margin keeps the footer as slim as its text -->
-  <div class="calm flex items-center justify-self-end {away}">
+  <div class="calm flex items-center gap-0.5 justify-self-end {away}">
+    <span class="max-md:hidden"><PageControls /></span>
     <a
       href="https://github.com/nadludyna/typeTrain"
       target="_blank"

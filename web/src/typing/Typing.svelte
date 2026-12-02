@@ -7,12 +7,13 @@
   import { EASE } from "../core/motion";
   import { type Pause, pauseAfter } from "../core/pause";
   import { ApiError } from "../core/api";
-  import { Mark, Round } from "../core/round";
+  import { type Draw, Mark, Round } from "../core/round";
   import { app } from "../core/state.svelte";
   import { keys } from "../core/route.svelte";
   import { T } from "../core/texts.svelte";
   import type { RoundResult } from "../modes/result";
   import ResultStrip from "../modes/ResultStrip.svelte";
+  import { stash, unstash } from "../modes/kept";
   import type { Card, Piece, Source } from "../modes/source";
   import { toast } from "../ui/messages.svelte";
   import Board from "./Board.svelte";
@@ -63,6 +64,7 @@
   let live = $state({ wpm: 0, acc: 100, miss: 0 });
   let left = $state(0); // a time round's seconds left
   let queue: Promise<void> = Promise.resolve();
+  let fetching = 0; // portions asked for and not in yet: a round is kept only without one on its way
   let generation = 0;
 
   let box = $state<HTMLDivElement>();
@@ -79,6 +81,16 @@
   const progress = $derived(
     length.kind === "words" ? Math.min(1, typed / length.n) : started ? 1 - left / length.n : 0,
   );
+
+  // what the round marks is drawn here
+  const draw: Draw = {
+    mark: (i, m) => {
+      marks[i] = m;
+    },
+    extras: (at, letters) => {
+      extras[at] = letters;
+    },
+  };
 
   function add(pieces: Piece[]) {
     const from = round.text.length;
@@ -97,17 +109,7 @@
     const id = ++generation;
     busy = true;
     const l = source.length();
-    round = new Round(
-      {
-        mark: (i, m) => {
-          marks[i] = m;
-        },
-        extras: (at, letters) => {
-          extras[at] = letters;
-        },
-      },
-      l.kind === "words" ? l.n : 0,
-    );
+    round = new Round(draw, l.kind === "words" ? l.n : 0);
     wordOf = [];
     try {
       const first = await source.start();
@@ -211,13 +213,16 @@
 
   function more(k: number) {
     const id = generation;
+    fetching++;
     queue = queue.then(async () => {
-      if (id !== generation) return;
       try {
+        if (id !== generation) return;
         const pieces = await source.next(k, round);
         if (id === generation && pieces.length) add(pieces);
       } catch {
         toast(T.server);
+      } finally {
+        fetching--;
       }
     });
   }
@@ -351,13 +356,51 @@
     };
   });
 
-  // A new source (another mode, kind, level or list) starts a new round, without the last one's result.
+  // A new source (another mode, kind, level or list) starts a new round, without the last one's result;
+  // the mode's round kept while another mode was open (modes/kept.ts) comes back instead, paused.
   $effect(() => {
     source;
     untrack(() => {
       shown = null;
       following = null;
-      load();
+      if (!restore()) load();
+    });
+  });
+
+  function restore(): boolean {
+    const k = unstash(source);
+    if (!k) return false;
+    generation++;
+    round = k.round;
+    round.redraw(draw);
+    ({ chars, marks, extras, wordOf, pos, typed, endAt, live, left } = k);
+    app.liveLetters = k.letters;
+    started = true;
+    pause = "away"; // "your round is kept": any key goes on
+    queue = Promise.resolve();
+    shownWords = shownUpTo;
+    if (round.lastKey !== null) showClock(round.lastKey);
+    place();
+    return true;
+  }
+
+  // leaving the screen with a round under way keeps it for when the mode opens again, its time stopped
+  $effect(() => () => {
+    if (!round || round.startTime === null || round.done || busy || shown || fetching) return;
+    round.pause(round.lastKey ?? performance.now());
+    stash({
+      source,
+      round,
+      chars: [...chars],
+      marks: [...marks],
+      extras: { ...extras },
+      wordOf,
+      pos,
+      typed,
+      endAt,
+      live,
+      left,
+      letters: { ...app.liveLetters },
     });
   });
 

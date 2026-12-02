@@ -165,7 +165,7 @@
           class="inline-flex h-6 items-center gap-1.5 rounded-[7px] px-2.5 text-[13px] leading-none font-medium {s.on
             ? 'bg-accent/15 text-accent-text shadow-[inset_0_0_0_1px_rgb(233_200_94/.35)]'
             : dark
-              ? 'bg-white/5 text-[#a6a8af] shadow-[inset_0_0_0_1px_rgb(255_255_255/.06)] hover:text-ink'
+              ? 'bg-[rgb(255_255_255/.05)] text-[#a6a8af] shadow-[inset_0_0_0_1px_rgb(255_255_255/.06)] hover:text-ink'
               : 'bg-black/5 text-[#55565c] shadow-[inset_0_0_0_1px_rgb(0_0_0/.08)] hover:text-ink'}"
           onclick={s.toggle}
           ><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"

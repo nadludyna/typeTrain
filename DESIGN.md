@@ -46,7 +46,7 @@ Check every interface change against this list before showing it.
   | the tick after a Basics line, before the next line | 300 ms |
   | first-visit logo intro | about 2 s, any key skips it |
 
-- **Animation shapes:** a screen or card moves up 6 px and fades in; a dialog or a new letter's tile scales up from 94 %; a value slides up 5 px; a toast drops 8 px; the keyboard moves down 16 px and fades out when hidden.
+- **Animation shapes:** a screen or card moves up 6 px and fades in; a dialog or a new letter's tile scales up from 94 %; a value slides up 5 px; a toast rises 8 px over the footer; the keyboard moves down 16 px and fades out when hidden.
 - **Reduced motion:** when the system setting is on, nothing animates; every change is applied instantly.
 
 ## UI text

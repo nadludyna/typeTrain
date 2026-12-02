@@ -41,6 +41,8 @@ async function settled(page: Page) {
       ),
     )
     .toBe(0);
+  // and two frames more: what changed size meanwhile is scaled to the room in the frame after (ui/fit.ts)
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 }
 
 async function check(page: Page, state: string) {

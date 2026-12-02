@@ -27,4 +27,5 @@
 - **Leave files no worse.** In any file you touch, add no new `as`, no new effect in a component, no new warning.
 - **Reproduce a bug before fixing it.** Write a failing test or e2e check first, then fix it, then show the same check passing.
 - **Save context.** Hand searches, logs and self-contained tasks to sub-agents. Write decisions into the repo before `/compact`.
+- **Shared kit.** The README layout, repo settings, topics, description and social preview follow the profile repo, [nadludyna/nadludyna](https://github.com/nadludyna/nadludyna); read its `AGENTS.md` before changing any of them.
 - **`AGENTS.local.md`**, if present, contains the maintainer's personal rules and overrides this file.

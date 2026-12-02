@@ -284,6 +284,17 @@ test("the text stands at the same height in Learn and Reinforce, keyboard or not
   await expect.poll(top).toBe(learn);
 });
 
+test("each typed word brings one more word into view", async ({ page }) => {
+  await toLearn(page);
+  const words = async () =>
+    (await page.locator("[data-text] > span[data-m]:not(.invisible)").allTextContents()).join("").trim().split(/\s+/)
+      .length;
+  const before = await words();
+  const first = (await untyped(page)).join("").split(" ")[0] ?? "";
+  for (const ch of `${first} `) await page.keyboard.press(ch === " " ? "Space" : ch);
+  await expect.poll(words).toBe(before + 1);
+});
+
 test("Tab starts the round again", async ({ page }) => {
   await toLearn(page);
   const before = (await untyped(page)).join("");

@@ -40,6 +40,7 @@
   const lines = 2;
   const SAVING_MS = 400; // a round's save that takes longer says "saving": on a fast connection nothing flickers
   const AHEAD = 6; // words shown past the one being typed, one at a time, for each line shown
+  const WORD_MS = 160; // a new word fading in (DESIGN.md, Motion)
 
   let round: Round;
   let chars = $state<string[]>([]);
@@ -129,6 +130,7 @@
     }
     await tick();
     textEl?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120, easing: EASE }); // a new round fades in
+    shownWords = shownUpTo; // the round's first words came in with it
     place();
   }
 
@@ -139,7 +141,19 @@
   function place() {
     requestAnimationFrame(measure);
   }
+  // the words that came into view since the last key fade in, one at a time as words are typed: the text
+  // grows a word for each word typed. Opacity only, once a word; nothing with reduced motion.
+  let shownWords = 0;
+  function reveal() {
+    if (shownUpTo <= shownWords) return;
+    const from = shownWords;
+    shownWords = shownUpTo;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    for (const [i, w] of wordOf.entries())
+      if (w >= from && w < shownWords) spans[i]?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: WORD_MS, easing: EASE });
+  }
   function measure() {
+    reveal();
     const s = spans[Math.min(pos, spans.length - 1)];
     if (!s) return;
     const end = pos >= spans.length;

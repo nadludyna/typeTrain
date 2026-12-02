@@ -132,6 +132,7 @@
             : "";
     return {
       isNext,
+      isLit,
       cap:
         `width:${c.width}px;background:linear-gradient(180deg,${mix(side, "#fff", 90)},${side} 30%,${mix(side, "#000", 82)});` +
         `box-shadow:0 0 0 1px rgb(0 0 0/${dark ? 0.55 : 0.22}),0 3px 6px rgb(0 0 0/${dark ? 0.45 : 0.18});${ring}` +
@@ -183,6 +184,7 @@
           <div
             class="relative h-[52px] flex-none rounded-[7px] will-change-transform data-down:translate-y-[2px]"
             data-key={c.char || undefined}
+            data-lit={l.isLit || undefined}
             style={l.cap}
             aria-label={l.isNext ? `${c.char === " " ? "space" : c.char}: ${T.fingers[c.finger] ?? ""}` : undefined}
           >

@@ -31,7 +31,7 @@ export const pl: Table = {
   "pause.away": "nic nie przepadło · dowolny klawisz",
   tired: "celność spada · krótka przerwa pomoże",
   "warn.caps": "Masz włączony Caps Lock.",
-  "warn.layout": "Inny układ klawiatury — przełącz na angielski (US).",
+  "warn.layout": "Klawiatura jest ustawiona na inny język. Przełącz ją na angielski (US).",
   "save.failed": "Brak sieci — runda się nie zapisała.",
   "save.again": "Zapisz ponownie",
   "save.done": "Zapisano",

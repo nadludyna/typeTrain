@@ -30,7 +30,7 @@ export const en = {
   "pause.away": "nothing's lost · any key",
   tired: "accuracy is slipping · a short break helps",
   "warn.caps": "Caps Lock is on.",
-  "warn.layout": "Wrong layout — switch to English (US).",
+  "warn.layout": "Your keyboard is set to another language. Switch it to English (US).",
   "save.failed": "Offline — couldn't save this round.",
   "save.again": "Save again",
   "save.done": "Saved",

@@ -3,7 +3,7 @@
   // numbers and the keyboard. Its words come from a Source (modes/); the
   // rules of a press are in core/round.ts.
   import { type Snippet, tick, untrack } from "svelte";
-  import { fingerColor } from "../core/keys";
+  import { fingerColor, otherLayout } from "../core/keys";
   import { EASE } from "../core/motion";
   import { type Pause, pauseAfter } from "../core/pause";
   import { ApiError } from "../core/api";
@@ -28,7 +28,7 @@
     source: Source;
     open?: Set<string> | null;
     waiting?: string;
-    /** focus: a letter the text marks wherever it comes (Learn's newest) */
+    /** focus: a letter the text colours wherever it comes (Learn's newest) */
     focus?: string;
     after: (c: Card) => Promise<void>;
     /** lead: what stands before the live numbers (Learn's ring) */
@@ -65,6 +65,7 @@
   let textEl = $state<HTMLDivElement>();
   let spans: HTMLSpanElement[] = $state([]);
   let caret = $state({ x: 0, y: 0, h: 0, scroll: 0 });
+  let caretEl = $state<HTMLSpanElement>();
   // the text's line height and font size: read once, not on every key
   let metrics: { lineH: number; fs: number } | null = null;
 
@@ -120,7 +121,6 @@
       started = false;
       pause = "";
       app.focus = false;
-      hit = null;
       live = { wpm: 0, acc: 100 };
       left = l.kind === "time" ? l.n : 0;
       queue = Promise.resolve();
@@ -152,26 +152,14 @@
       // a letter's box runs from the font's ascent to its descent; the caret
       // stands on the letters instead: from just over the capitals to just under the baseline
       caret = { x: s.offsetLeft + (end ? s.offsetWidth : 0), y: s.offsetTop + fs * 0.24, h: fs * 0.87, scroll: Math.max(0, line - (lines - 2)) * lineH };
-      // the letter just typed flashes where it stands: green right, red wrong; one of two boxes moves and fades
-      const h = hit;
-      hit = null;
-      const t = h && spans[h.i];
-      const ring = h?.ok ? good : bad;
-      if (!t || !ring) return;
-      ring.style.width = `${t.offsetWidth}px`;
-      ring.style.height = `${lineH}px`;
-      ring.animate(
-        [
-          { translate: `${t.offsetLeft}px ${t.offsetTop}px`, opacity: 0.9 },
-          { translate: `${t.offsetLeft}px ${t.offsetTop}px`, opacity: 0 },
-        ],
-        { duration: 240, easing: EASE },
-      );
     });
   }
-  let good = $state<HTMLElement>();
-  let bad = $state<HTMLElement>();
-  let hit: { i: number; ok: boolean } | null = null;
+
+  // each key starts the caret's blink over from its lit part: it holds still
+  // while you type and blinks once you stop (its glide is a transition, not an animation)
+  function awake() {
+    for (const a of caretEl?.getAnimations() ?? []) if (a instanceof CSSAnimation) a.currentTime = 0;
+  }
 
   function press(ch: string, now: number) {
     if (busy || round.done) return;
@@ -186,6 +174,7 @@
     pause = "";
     if (!app.focus) app.focus = true; // typing: the page around the text steps back
     pos = round.pos;
+    awake();
     if (out.wordDone) typed = round.wordsTyped;
     // the numbers move with every key; speed waits for a few, before that it is noise
     live = { wpm: round.pos >= 5 ? Math.round(round.wpm()) : live.wpm, acc: Math.round(round.accuracy()) };
@@ -193,7 +182,6 @@
       const ok = marks[at] === Mark.Right;
       const [right = 0, all = 0] = app.liveLetters[want] ?? [];
       app.liveLetters[want] = [right + (ok ? 1 : 0), all + 1]; // only what reads this letter redraws
-      hit = { i: at, ok };
     }
     if (out.portionDone >= 0) more(out.portionDone);
     if (out.roundDone || (source.maxMistakes && round.mistakes >= source.maxMistakes)) finish();
@@ -290,7 +278,7 @@
     }
     const ch = e.key;
     if (ch !== " " && !/^[a-z]$/.test(ch)) {
-      if (/\p{L}/u.test(ch)) toast(T.warn.layout);
+      if (otherLayout(ch)) toast(T.warn.layout);
       return;
     }
     if (document.activeElement instanceof HTMLElement && document.activeElement !== document.body) {
@@ -447,15 +435,14 @@
           data-m={marks[i]}>{ch}</span
         >{/each}
       <span
+        bind:this={caretEl}
         aria-hidden="true"
-        class="absolute top-0 left-0 w-[3px] rounded-sm bg-accent will-change-transform {started
+        class="caret absolute top-0 left-0 w-1 rounded-sm bg-accent will-change-transform {started
           ? 'transition-[translate] duration-[90ms] ease-(--ease)'
-          : 'animate-pulse'}"
+          : ''}"
         style:height="{caret.h}px"
-        style:translate="{caret.x - 1.5}px {caret.y}px"
+        style:translate="{caret.x - 2}px {caret.y}px"
       ></span>
-      <span bind:this={good} aria-hidden="true" class="flash bg-good/30 shadow-[0_0_12px_rgb(105_194_126/.5)]"></span>
-      <span bind:this={bad} aria-hidden="true" class="flash bg-bad/30 shadow-[0_0_12px_rgb(242_136_133/.5)]"></span>
     </div>
     {#if shown}<div class="absolute inset-0 bg-paper"><ResultStrip result={shown} /></div>{/if}
   </div>
@@ -465,20 +452,23 @@
     <div class="h-[3px] origin-left rounded-full bg-accent transition-[scale] duration-200" style:scale="{progress} 1"></div>
   </div>
   <!-- on a phone the row wraps, and the live numbers, which a phone cannot move, leave room for the rest -->
-  <div class="relative flex items-center justify-between font-mono text-base text-dim max-md:flex-wrap max-md:gap-y-2 {shown ? 'invisible' : ''}" aria-live="off">
-    <span class="flex items-center gap-5 max-md:flex-wrap max-md:gap-y-2">
-    {@render lead?.()}
-    <span class="flex items-baseline gap-5 tabular-nums transition-opacity max-md:hidden {started ? 'opacity-100' : 'opacity-0'}">
-      <span><b class="text-lg font-semibold text-ink">{live.wpm}</b> {T.live.wpm}</span>
-      <span><b class="text-lg font-semibold text-ink">{live.acc}%</b> {T.live.acc}</span>
+  <div class="flex items-center justify-between gap-5 font-mono text-base text-dim max-md:flex-wrap max-md:gap-y-2 {shown ? 'invisible' : ''}" aria-live="off">
+    <!-- a pause or the save takes the place of what stands still meanwhile, the lead and
+         the live numbers: one cell for both, so they never overlap and nothing moves -->
+    <span class="grid min-w-0 items-center">
+      <span class="flex items-center gap-5 transition-opacity [grid-area:1/1] max-md:flex-wrap max-md:gap-y-2 {saving || pause ? 'opacity-0' : ''}">
+        {@render lead?.()}
+        <span class="flex items-baseline gap-5 tabular-nums transition-opacity max-md:hidden {started ? 'opacity-100' : 'opacity-0'}">
+          <span><b class="text-lg font-semibold text-ink">{live.wpm}</b> {T.live.wpm}</span>
+          <span><b class="text-lg font-semibold text-ink">{live.acc}%</b> {T.live.acc}</span>
+        </span>
+      </span>
+      <span class="pointer-events-none min-w-0 font-ui text-sub [grid-area:1/1]" aria-live="polite">
+        {#if saving}<span class="tick block truncate">{T.save.saving}</span
+          >{:else}{#key pause}{#if pause}<span class="tick block truncate">{T.pause[pause]}</span>{/if}{/key}{/if}
+      </span>
     </span>
-    </span>
-    <!-- the pause stands between the numbers, over the row: nothing moves for it -->
-    <span class="pointer-events-none absolute inset-x-0 text-center font-ui text-sub" aria-live="polite">
-      {#if saving}<span class="tick inline-block">{T.save.saving}</span
-        >{:else}{#key pause}{#if pause}<span class="tick inline-block">{T.pause[pause]}</span>{/if}{/key}{/if}
-    </span>
-    <span class="tabular-nums">
+    <span class="shrink-0 tabular-nums">
       {#if length.kind === "time"}{started ? left : length.n} s{:else}{typed} / {length.n}{/if}
     </span>
   </div>
@@ -490,18 +480,25 @@
   </div>{/if}
 
 <style>
-  /* the letter in focus, wherever it comes: a line in its finger's colour */
+  /* the letter in focus, wherever it comes, in its finger's colour until it is typed;
+     on paper a deeper shade of it, so it reads as text */
   .focus {
-    box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--focus) 60%, transparent);
+    color: var(--focus);
   }
-  /* the box that flashes over a letter just typed */
-  .flash {
-    position: absolute;
-    top: 0;
-    left: 0;
-    border-radius: 5px;
-    opacity: 0;
-    pointer-events: none;
-    will-change: translate, opacity;
+  :global([data-theme="light"]) .focus {
+    color: color-mix(in srgb, var(--focus) 65%, #000);
+  }
+  /* the caret blinks softly: lit, a slow fade almost out, back; opacity only, on the compositor */
+  .caret {
+    animation: blink 1.1s ease-in-out infinite;
+  }
+  @keyframes blink {
+    0%,
+    45% {
+      opacity: 1;
+    }
+    75% {
+      opacity: 0.12;
+    }
   }
 </style>

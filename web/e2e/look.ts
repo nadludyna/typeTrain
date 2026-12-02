@@ -55,7 +55,20 @@ interface State {
 const seen = { introSeen: true, guideSeen: true };
 const STATES: State[] = [
   { name: "basics", kept: { ...seen } },
-  { name: "basics-line-typed", kept: { ...seen }, act: (p) => typeSome(p, 2) },
+  {
+    name: "basics-line-typed",
+    kept: { ...seen },
+    act: async (p) => {
+      for (const k of "fjf") await p.keyboard.press(k); // a line done, and one key of the next
+    },
+  },
+  {
+    name: "basics-done",
+    kept: { ...seen },
+    act: async (p) => {
+      for (let i = 0; i < 5; i++) await p.keyboard.press("ArrowRight");
+    },
+  },
   { name: "guide", kept: { introSeen: true } },
   { name: "learn-checkin", kept: { ...seen, screen: "learn" } },
   { name: "learn", kept: { ...seen, screen: "learn", checkedIn: true } },

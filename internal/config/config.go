@@ -59,6 +59,7 @@ type Limits struct {
 	Imports       Rate          // a backup file read in
 	ImportsAtOnce int           // imports read at the same time, from every guest
 	ImportWait    time.Duration // how long an import waits for its turn before the server says it is busy
+	ExportsAtOnce int           // exports written at the same time, from every guest: each holds a whole history
 }
 
 // Rate lets Burst requests through at once, then one every Every.
@@ -110,6 +111,7 @@ func Default() Config {
 			Imports:       Rate{Every: time.Minute, Burst: 10},
 			ImportsAtOnce: 2,
 			ImportWait:    20 * time.Second,
+			ExportsAtOnce: 2,
 		},
 
 		Alphabet: "abcdefghijklmnopqrstuvwxyz",

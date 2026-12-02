@@ -54,6 +54,7 @@ export const pl: Table = {
   "letter.soon": "Runda zacznie się za chwilę.",
   "letter.held": "Pauza. Naciśnij dowolny klawisz, by zacząć.",
   "letter.start": "Start",
+  "letter.anyKey": "dowolny klawisz",
   "letter.hold": "Zatrzymaj",
   "checkin.title": "Znasz już pisanie bezwzrokowe?",
   "checkin.no": "Jeszcze nie",

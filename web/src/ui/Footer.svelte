@@ -45,7 +45,7 @@
   );
 </script>
 
-<footer class="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-6 px-8 py-3 [@media(max-height:800px)]:py-1.5 text-[13px] text-dim max-md:grid-cols-[1fr_auto] max-md:gap-4 max-md:px-4">
+<footer class="grid grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)] items-center gap-6 px-8 py-3 [@media(max-height:800px)]:py-1.5 text-[13px] text-dim max-md:grid-cols-[1fr_auto] max-md:gap-4 max-md:px-4">
   <div class="flex items-center gap-4 justify-self-start whitespace-nowrap" data-guide="day">
     <span class="calm flex items-center gap-2 {app.calm ? 'dim' : ''}" title={T.footer.todayTip}>
       <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" class="-rotate-90">

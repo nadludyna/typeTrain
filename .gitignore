@@ -15,3 +15,5 @@ AGENTS.local.md
 /demo.json
 # the built page (npm run build in web/)
 /web/dist/page/
+# the photos of e2e/look.ts
+/look/

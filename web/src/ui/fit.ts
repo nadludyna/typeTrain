@@ -5,7 +5,8 @@
 
 const MAX = 1.35;
 
-export function fit(node: HTMLElement) {
+/** fit; scroll: below 768 px let the page scroll it instead of shrinking it to the window's height (the stats). */
+export function fit(node: HTMLElement, scroll = false) {
   const parent = node.parentElement;
   if (!parent) return {};
   let frame = 0;
@@ -18,6 +19,11 @@ export function fit(node: HTMLElement) {
     const width = box.width / zoom;
     const height = box.height / zoom;
     if (!width || !height) return;
+    if (scroll && !wide.matches) {
+      if (zoom !== 1) node.style.zoom = "";
+      zoom = 1;
+      return;
+    }
     // below 768 px the screen takes the full width and reflows instead, so only its height counts there
     const byWidth = wide.matches ? parent.clientWidth / width : 1;
     const z = Math.min(wide.matches ? MAX : 1, byWidth, parent.clientHeight / height);

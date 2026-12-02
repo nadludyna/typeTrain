@@ -6,6 +6,8 @@
 - **Run locally:** `cd web && npm ci && npm run build`, then `go run ./cmd/typetrain` → http://localhost:3000. For the page with hot reload: `npm run dev` in `web/`. With `DATABASE_URL=postgres://…` data is stored in PostgreSQL, otherwise in memory.
 - **Before a PR, run `go run ./tools/check`.** It runs every linter and test; the rules it enforces are not repeated here.
 - **Follow `DESIGN.md` for interface changes** and check the result against it before showing it.
+- **Look at every interface change.** After it, run `node e2e/look.ts --against main` in `web/` and look at every photo in `look/index.html`: the whole page at every size, not the part you changed. Nothing sticks out, overlaps, jumps or leaves an empty hole; fix it and look again. Put the before and after photos of what changed in the PR.
+- **Read the output before you report it.** Never write "clean", "passed" or a number you did not read in the tool's full output (`tail` hides errors printed above it).
 - **Put every tunable number in `internal/config`.**
 - **Comments explain why, not history.** History is in git.
 - **Typing screen changes:** measure performance against `main` before the PR: `node e2e/perf.ts --against main` in `web/`.

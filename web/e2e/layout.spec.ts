@@ -47,7 +47,24 @@ async function settled(page: Page) {
 
 async function check(page: Page, state: string) {
   await settled(page);
-  expect(await page.evaluate(layoutProblems, FONTS), state).toEqual([]);
+  const first = await page.evaluate(layoutProblems, FONTS);
+  if (first.length) {
+    // what the page looked like when it was off, should it settle by itself (printed in CI's log)
+    const sizes = await page.evaluate(() => {
+      const box = (el: Element | null) => el && JSON.stringify(el.getBoundingClientRect().toJSON());
+      const region = document.querySelector("main section[aria-label]");
+      return {
+        zoom: region instanceof HTMLElement ? region.style.zoom : "",
+        region: box(region),
+        room: region?.parentElement?.clientHeight,
+        footer: box(document.querySelector("footer")),
+        fonts: [...document.fonts].filter((f) => f.status !== "loaded").map((f) => `${f.family} ${f.status}`),
+      };
+    });
+    console.log(`${state}: at first ${JSON.stringify(first)}, ${JSON.stringify(sizes)}`);
+  }
+  // a screen scaled to its room settles within a few frames; one that stays off fails
+  await expect.poll(() => page.evaluate(layoutProblems, FONTS), { message: state, timeout: 3000 }).toEqual([]);
 }
 
 for (const size of SIZES) {

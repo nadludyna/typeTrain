@@ -28,7 +28,7 @@
     href={import.meta.env.BASE_URL}
     data-logo
     class="flex items-center gap-3 justify-self-start {app.intro === 'logo' ? 'invisible' : ''}"
-    aria-label={NAME}
+    aria-label="{NAME} {T.idea}"
     onclick={(e) => {
       e.preventDefault();
       app.go("welcome");

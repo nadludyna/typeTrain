@@ -6,11 +6,11 @@
 
 <p align="center">
   <b>A touch-typing trainer that builds the next words from your weak spots.</b><br><br>
-  <a href="https://nadludyna.github.io/typeTrain/"><b>Start typing →</b></a>
+  <a href="https://nadludyna.github.io/typetrain/"><b>Start typing →</b></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/nadludyna/typeTrain/actions/workflows/tests.yml"><img src="https://img.shields.io/github/actions/workflow/status/nadludyna/typeTrain/tests.yml?style=flat-square&label=tests&labelColor=101510" alt="Tests"></a>
+  <a href="https://github.com/nadludyna/typetrain/actions/workflows/tests.yml"><img src="https://img.shields.io/github/actions/workflow/status/nadludyna/typetrain/tests.yml?style=flat-square&label=tests&labelColor=101510" alt="Tests"></a>
   <img src="https://img.shields.io/badge/GO_%C2%B7_SVELTE_%C2%B7_POSTGRESQL-101510?style=flat-square" alt="Go, Svelte, PostgreSQL">
   <img src="https://img.shields.io/badge/EN_%C2%B7_PL_%C2%B7_RU-101510?style=flat-square" alt="English, Polish, Russian">
   <a href="LICENSE"><img src="https://img.shields.io/badge/GPL--3.0-101510?style=flat-square" alt="License: GPL-3.0"></a>
@@ -28,7 +28,7 @@ An adaptive touch-typing trainer that uses real words. It tracks which letters s
 
 ### // Get started
 
-1. Open [the site](https://nadludyna.github.io/typeTrain/): no installation, no sign-up.
+1. Open [the site](https://nadludyna.github.io/typetrain/): no installation, no sign-up.
 2. Start with **Basics**, the first lesson: home row, rhythm, reaching to other rows, first words.
 3. Then pick a training mode. Your progress is saved in this browser.
 

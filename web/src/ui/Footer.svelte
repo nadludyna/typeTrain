@@ -88,7 +88,7 @@
   <div class="calm flex items-center gap-0.5 justify-self-end {away}">
     <span class="max-md:hidden"><PageControls /></span>
     <a
-      href="https://github.com/nadludyna/typeTrain"
+      href="https://github.com/nadludyna/typetrain"
       target="_blank"
       rel="noreferrer"
       aria-label={T.footer.github}

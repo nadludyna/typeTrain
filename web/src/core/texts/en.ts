@@ -54,6 +54,7 @@ export const en = {
   "letter.soon": "starting in a moment",
   "letter.held": "paused — press any key when ready",
   "letter.start": "Start",
+  "letter.anyKey": "any key",
   "letter.hold": "Hold",
   "checkin.title": "Tried touch typing before?",
   "checkin.no": "Not yet",

@@ -54,6 +54,7 @@ export const ru: Table = {
   "letter.soon": "начинаем через секунду",
   "letter.held": "на паузе — жми любую клавишу, чтобы начать",
   "letter.start": "Старт",
+  "letter.anyKey": "любая клавиша",
   "letter.hold": "Пауза",
   "checkin.title": "Уже знакома слепая печать?",
   "checkin.no": "Пока нет",

@@ -136,6 +136,7 @@ function build(lang: Lang) {
       newTitle: s("letter.newTitle"),
       hold: s("letter.hold"),
       held: s("letter.held"),
+      anyKey: s("letter.anyKey"),
       soon: s("letter.soon"),
       start: s("letter.start"),
       openOf: (n: number, all: number) => s("letter.openOf", { n, all }),

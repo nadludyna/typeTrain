@@ -1,8 +1,9 @@
-// Look at every screen: node e2e/look.ts [--against main] [--out ../look] [--port 3300]
+// Look at every screen: node e2e/look.ts [--against main] [--out <dir>] [--port 3300]
 // [--only learn], from web/. Builds this code (and, with --against, that git
 // ref beside it), serves each on --port, and photographs every state below at
 // three window sizes in both themes. Each photo is checked with the layout
-// check (layout.ts) and what it finds is printed. --out gets one folder per
+// check (layout.ts) and what it finds is printed. --out (look/ at the top of
+// the repository by default, which git ignores) gets one folder per
 // side and an index.html that puts each photo of the ref beside this code's,
 // so looking at a change costs seconds. --only keeps the states whose name
 // contains it. TT_CHROMIUM names a Chromium to run where Playwright's own is

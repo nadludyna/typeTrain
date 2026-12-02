@@ -41,11 +41,30 @@ async function settled(page: Page) {
       ),
     )
     .toBe(0);
+  // and two frames more: what changed size meanwhile is scaled to the room in the frame after (ui/fit.ts)
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 }
 
 async function check(page: Page, state: string) {
   await settled(page);
-  expect(await page.evaluate(layoutProblems, FONTS), state).toEqual([]);
+  const first = await page.evaluate(layoutProblems, FONTS);
+  if (first.length) {
+    // what the page looked like when it was off, should it settle by itself (printed in CI's log)
+    const sizes = await page.evaluate(() => {
+      const box = (el: Element | null) => el && JSON.stringify(el.getBoundingClientRect().toJSON());
+      const region = document.querySelector("main section[aria-label]");
+      return {
+        zoom: region instanceof HTMLElement ? region.style.zoom : "",
+        region: box(region),
+        room: region?.parentElement?.clientHeight,
+        footer: box(document.querySelector("footer")),
+        fonts: [...document.fonts].filter((f) => f.status !== "loaded").map((f) => `${f.family} ${f.status}`),
+      };
+    });
+    console.log(`${state}: at first ${JSON.stringify(first)}, ${JSON.stringify(sizes)}`);
+  }
+  // a screen scaled to its room settles within a few frames; one that stays off fails
+  await expect.poll(() => page.evaluate(layoutProblems, FONTS), { message: state, timeout: 3000 }).toEqual([]);
 }
 
 for (const size of SIZES) {
@@ -87,10 +106,12 @@ for (const size of SIZES) {
             await check(page, `${screen}: stats`);
             if (size.width >= LAPTOP.width && size.height >= LAPTOP.height) {
               // on a laptop the stats are one screen: nothing hides below, "esc back" included
-              const hidden = await stats.evaluate((el) =>
-                el.parentElement ? el.parentElement.scrollHeight - el.parentElement.clientHeight : 0,
-              );
-              expect(hidden, `${screen}: stats scroll by`).toBeLessThanOrEqual(1);
+              // read until the stats are scaled to the room (ui/fit.ts follows their height a frame later)
+              const hidden = () =>
+                stats.evaluate((el) =>
+                  el.parentElement ? el.parentElement.scrollHeight - el.parentElement.clientHeight : 0,
+                );
+              await expect.poll(hidden, { message: `${screen}: stats scroll by` }).toBeLessThanOrEqual(1);
             }
             await page.keyboard.press("Escape");
           }

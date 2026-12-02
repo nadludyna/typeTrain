@@ -19,5 +19,6 @@
   <h2 class="text-[28px] leading-tight font-bold">{T.goalDone.title}</h2>
   <p class="text-lg font-medium text-sub">{T.goalDone.text}</p>
   <button type="button" class="primary mt-2" onclick={done}>{T.goalDone.keep}</button>
-  <span class="text-sm font-medium text-sub">press <b class="font-mono text-ink">enter</b></span>
+  <!-- the key for the button, as a chip like every key on the page: no word around it to translate -->
+  <kbd class="kbd" aria-hidden="true">enter</kbd>
 </section>

@@ -4,8 +4,8 @@
   // space bar. Key positions are read from the board itself, so the hand
   // follows any size. The drawing never changes shape: a key moves it whole,
   // one transform, so a press costs the browser next to nothing. The hand
-  // stays inside the board, and the key's letter is drawn over the fingertip
-  // that covers it.
+  // stays inside the board and is see-through, so the key under a fingertip
+  // and its letter show through it.
   import { app } from "../core/state.svelte";
 
   let { board, target = "" }: { board: HTMLElement | undefined; target?: string } = $props();
@@ -26,7 +26,6 @@
     "M14.5 50C14.5 43 20 39.5 28 38.8C34 38.2 39.5 37.8 44.5 37.8C49.5 37.8 55 38.2 61 38.8C69 39.5 74.5 43 74.5 50C74.5 60 71 68 66 74L64 84H25L23 74C18 68 14.5 60 14.5 50Z";
   const TOP = -12; // the drawing's viewBox starts here
   const SIZE = 0.7; // the hand smaller than the home row would give it: it points, and is seen, without covering the row
-  const LABEL = 24; // the box of the key's letter over the fingertip, in px
 
   const f1 = (n: number) => n.toFixed(1);
   const p = (x: number, y: number) => `${f1(x)} ${f1(y)}`;
@@ -40,10 +39,15 @@
 
   const dark = $derived(app.theme === "dark");
   // the palm and thumb darker than the keys in either theme, so the hand stands off the board;
-  // a light edge on the dark board, a dark one on the light board
+  // a light edge round every part, so the hand's outline reads even where it is see-through
   const palm = $derived(dark ? "#141417" : "#4a4a52");
   const thumb = $derived(dark ? "#1c1c21" : "#5a5a63");
-  const edge = $derived(dark ? "rgb(216 216 222/.55)" : "rgb(255 255 255/.75)");
+  const edge = $derived(dark ? "rgb(216 216 222/.55)" : "rgb(255 255 255/.5)");
+  // how much each part covers: all see-through, so the keys and their letters show under the hand;
+  // the finger in use the most solid, so it stands out. The light board's palm is the faintest,
+  // as a dark palm on light keys reads as a blot.
+  const see = $derived(dark ? { palm: 0.55, finger: 0.5, lit: 0.7 } : { palm: 0.35, finger: 0.45, lit: 0.65 });
+  const id = $props.id();
   const fingerOf = $derived(new Map(app.layout?.rows.flat().map((k) => [k.char, FINGERS.indexOf(k.finger)]) ?? []));
 
   // key centres in the board's own pixels (the screen round it may be scaled)
@@ -90,9 +94,6 @@
       right,
       finger,
       move: `translate(${f1(x)}px, ${f1(y)}px)${right ? " scale(-1, 1)" : ""}`,
-      // the letter on the key's centre, where the tip covers it; the thumb's space has none
-      letter: target === " " ? "" : target,
-      label: `translate(${f1(key[0] - LABEL / 2)}px, ${f1(key[1] - LABEL / 2)}px)`,
     };
   });
 </script>
@@ -107,33 +108,33 @@
       style:height="{96 * scale}px"
       style:transform={hand?.move}
     >
-      <svg
-        viewBox="0 {TOP} 100 96"
-        class="size-full overflow-visible [mask-image:linear-gradient(to_bottom,#000_78%,transparent)]"
-        style:filter="drop-shadow(0 6px 8px rgb(0 0 0/.55)) drop-shadow(0 1px 1px rgb(0 0 0/.4))"
-      >
-        {#each PATHS as d, i (i)}
-          <!-- an edge, so a finger never melts into a key of its colour -->
-          <!-- only the finger in use in its full colour; the rest muted toward the palm -->
+      <!-- no drop shadow: under a see-through hand it would show through and muddy the keys -->
+      <svg viewBox="0 {TOP} 100 96" class="size-full overflow-visible [mask-image:linear-gradient(to_bottom,#000_78%,transparent)]">
+        <!-- the fingers and the thumb cut where the palm lies, so their bases never show through it -->
+        <mask id="{id}-palm"><rect x="0" y={TOP} width="100" height="96" fill="#fff" /><path transform="translate(0 6)" d={PALM} /></mask>
+        <g mask="url(#{id}-palm)">
+          {#each PATHS as d, i (i)}
+            <!-- an edge, so a finger never melts into a key of its colour -->
+            <!-- only the finger in use in its full colour; the rest muted toward the palm -->
+            <path
+              {d}
+              fill={hand?.finger === i ? COLOR[hand?.right ? 7 - i : i] : `color-mix(in srgb, ${COLOR[hand?.right ? 7 - i : i]} 45%, ${palm})`}
+              fill-opacity={hand?.finger === i ? see.lit : see.finger}
+              stroke={edge}
+              stroke-width="1.4"
+            />
+          {/each}
           <path
-            {d}
-            fill={hand?.finger === i ? COLOR[hand?.right ? 7 - i : i] : `color-mix(in srgb, ${COLOR[hand?.right ? 7 - i : i]} 45%, ${palm})`}
+            transform="translate(0 6) rotate(48 71 66)"
+            d={THUMB}
+            fill={hand?.finger === 4 ? "#e9e9ee" : thumb}
+            fill-opacity={hand?.finger === 4 ? see.lit : see.palm}
             stroke={edge}
             stroke-width="1.4"
           />
-        {/each}
-        <path transform="translate(0 6) rotate(48 71 66)" d={THUMB} fill={hand?.finger === 4 ? "#e9e9ee" : thumb} stroke={edge} stroke-width="1.4" />
-        <path transform="translate(0 6)" d={PALM} fill={palm} stroke={edge} stroke-width="1.4" />
+        </g>
+        <path transform="translate(0 6)" d={PALM} fill={palm} fill-opacity={see.palm} stroke={edge} stroke-width="1.4" />
       </svg>
     </div>
-    <!-- the key's letter over the finger: dark, as the fingers' colours are light -->
-    <span
-      class="absolute top-0 left-0 grid place-items-center font-mono text-[17px] leading-none font-bold text-[#16161a] uppercase will-change-transform [contain:strict] {hand?.letter
-        ? ''
-        : 'invisible'}"
-      style:width="{LABEL}px"
-      style:height="{LABEL}px"
-      style:transform={hand?.label}>{hand?.letter}</span
-    >
   {/if}
 </div>

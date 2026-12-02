@@ -142,6 +142,18 @@ test("Basics: the hand stays on the board during the tick after a line", async (
   expect(await tick.getAttribute("class")).toMatch(/opacity-100/); // and it was looked at within the tick
 });
 
+test("Basics: the dots of a step stay in place whatever the line's length", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Find home" })).toBeVisible();
+  const shown = page.locator("main p[aria-label]");
+  const dots = page.getByRole("img", { name: /^\d \/ 5$/ });
+  const x = async () => (await dots.boundingBox())?.x; // the page's entrance moves it only up and down
+  const first = await x();
+  for (const ch of "fj") await page.keyboard.press(ch);
+  await expect(shown).not.toHaveAttribute("aria-label", "fj"); // the next line, longer than fj
+  expect(await x()).toBe(first);
+});
+
 test("a Learn round is typed and saved, its result stands where the text was, and Enter goes on", async ({ page }) => {
   test.slow(); // a whole round at a human pace, beside the other tests
   await toLearn(page);

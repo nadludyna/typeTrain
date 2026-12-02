@@ -176,9 +176,9 @@
         {/each}
         <span class="ml-4 font-ui text-2xl text-good transition-opacity duration-160 {ticked ? 'opacity-100' : 'opacity-0'}">✓</span>
       </p>{/key}
-      <!-- how many times this line is typed: beside it, so it reads as "this line ×5", not as a second row of steps;
-           a phone does not type, and its line leaves no room -->
-      <span class="ml-4 flex h-[1.55em] items-center gap-1.5 max-md:hidden" role="img" aria-label="{reps} / {REPS}">
+      <!-- how many times this line is typed: in its row, so it reads as "this line ×5", not as a second row of steps;
+           at the row's end, so it stays put whatever the line's length; a phone does not type, and its line leaves no room -->
+      <span class="ml-auto flex h-[1.55em] flex-none items-center gap-1.5 pl-4 max-md:hidden" role="img" aria-label="{reps} / {REPS}">
         {#each { length: REPS } as _, i (i)}
           <span class="size-2.5 rounded-full transition-[background-color,scale] duration-160 {i < reps ? 'scale-110 bg-good' : 'bg-track'}"></span>
         {/each}

@@ -5,9 +5,10 @@
 /** layoutProblems: text cut by its box, boxes sticking out of the window,
  * controls overlapping, text drawn over text, empty holes around the text, a
  * button's label off its centre, and text in a font other than the two of the
- * theme. */
+ * theme, or a letter the theme's font cannot draw. */
 export function layoutProblems(fonts: string[]): string[] {
   const out: string[] = [];
+  const letters = new Map<string, Set<string>>(); // the letters each font is asked to draw
   // seen: not hidden by itself or by a see-through parent (a parent at opacity 0 hides its text too)
   const clear = (el: Element) => {
     for (let at: Element | null = el; at; at = at.parentElement)
@@ -48,6 +49,11 @@ export function layoutProblems(fonts: string[]): string[] {
     const ownText = [...el.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && (n.textContent ?? "").trim());
     const font = s.fontFamily.split(",")[0]?.replaceAll('"', "").trim() ?? "";
     if (ownText && !fonts.includes(font)) out.push(`font ${font}: ${name(el)}`);
+    if (ownText) {
+      const set = letters.get(font) ?? new Set();
+      for (const n of el.childNodes) if (n.nodeType === Node.TEXT_NODE) for (const c of n.textContent ?? "") set.add(c);
+      letters.set(font, set);
+    }
   }
   const controls = all.filter((el) =>
     el.matches("button, a[href], input, select, textarea, [role=spinbutton], [role=radio], [role=tab]"),
@@ -143,6 +149,19 @@ export function layoutProblems(fonts: string[]): string[] {
     const dy = (t.top + t.bottom - r.top - r.bottom) / 2;
     if (Math.abs(dx) > 1.5 || Math.abs(dy) > 1.5)
       out.push(`off centre by ${dx.toFixed(1)}, ${dy.toFixed(1)}: ${name(b)}`);
+  }
+  // a letter the font has not is drawn by whatever font the system has instead: a word in two fonts, and
+  // sizes that differ from one machine to the next. Such a letter is as wide as each fallback it is given.
+  const ctx = document.createElement("canvas").getContext("2d");
+  for (const font of fonts) {
+    const set = letters.get(font);
+    if (!ctx || !set) continue;
+    const width = (c: string, fallback: string) => {
+      ctx.font = `20px "${font}", ${fallback}`;
+      return ctx.measureText(c).width;
+    };
+    const missing = [...set].filter((c) => c.trim() && width(c, "monospace") !== width(c, "serif"));
+    if (missing.length) out.push(`font ${font} has no ${missing.join(" ")}`);
   }
   return [...new Set(out)];
 }

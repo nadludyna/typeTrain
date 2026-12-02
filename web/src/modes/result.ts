@@ -20,7 +20,8 @@ export interface Measure {
 export type Change =
   | { kind: "letter"; letter: string }
   | { kind: "level"; up: boolean; words: number } // Reinforce's word level
-  | { kind: "goal"; from: number; to: number };
+  | { kind: "goal"; from: number; to: number }
+  | { kind: "struck" }; // a clean round that its last strike ended
 
 export interface RoundResult {
   measures: Measure[]; // the mode's own first

@@ -380,12 +380,18 @@ test("Reinforce: a word level is picked and a clean round ends at the third mist
   await page.getByRole("button", { name: "Clean" }).click();
   const first: string = (await (await clean).json()).portions[0].words.join(" ");
   await expect.poll(async () => (await untyped(page)).join("")).toMatch(new RegExp(`^${first}`));
+  // its rule is read before the first key, not only on hover, and its strikes count while you type
+  await expect(page.getByText("Three strikes and the round is over.", { exact: true })).toBeVisible();
+  const strikes = page.getByRole("img", { name: /strikes$/ });
+  await expect(strikes).toHaveAccessibleName("0 of 3 strikes");
   for (let i = 0; i < 3; i++) {
     const c = (await untyped(page))[0] ?? "";
     await page.keyboard.press(c === "x" ? "q" : "x");
     await page.waitForTimeout(DELAY);
+    if (i < 2) await expect(strikes).toHaveAccessibleName(`${i + 1} of 3 strikes`);
   }
-  // the third mistake ends the round and saves it
+  // the third mistake ends the round, says so, and saves it
+  await expect(page.getByRole("region", { name: "Result" }).getByText("Out on the third strike")).toBeVisible();
   await expect
     .poll(async () => (await page.request.get("/api/reinforce/stats").then((r) => r.json())).history.rounds[0])
     .toMatchObject({ kind: "clean", level: 2 });
@@ -418,6 +424,14 @@ test("Reinforce: a sprint ends when its time is up", async ({ page }) => {
     await page.waitForTimeout(250);
   }
   await expect(result).toBeVisible();
+});
+
+test("Reinforce: a sprint's seconds are written in the page's language", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("tt.lang", JSON.stringify("ru")));
+  await page.goto("/");
+  await page.getByRole("button", { name: "Отработка" }).click();
+  await page.getByRole("button", { name: "Спринт" }).click();
+  await expect.poll(() => counter(page)).toBe("15 с");
 });
 
 test("a quiet pause: the clock stops soon after the last key, and any key goes on", async ({ page }) => {

@@ -53,5 +53,7 @@ export function changeChip(c: Change): Chip {
       return { text: c.up ? T.result.levelUp(c.words) : T.result.levelDown(c.words), tone: c.up ? TONE.up : TONE.flat };
     case "goal":
       return { text: T.result.goalUp(c.from, c.to), tone: TONE.gold };
+    case "struck":
+      return { text: T.result.struck, tone: TONE.down };
   }
 }

@@ -81,6 +81,15 @@ const STATES: State[] = [
     demo: true,
   },
   {
+    name: "reinforce-clean-typing",
+    kept: { ...seen, screen: "reinforce", checkedIn: true, kind: { reinforce: "clean" } },
+    demo: true,
+    act: async (p) => {
+      await typeSome(p, 5);
+      await p.keyboard.press("q"); // one strike
+    },
+  },
+  {
     name: "reinforce-sprint",
     kept: { ...seen, screen: "reinforce", checkedIn: true, kind: { reinforce: "sprint" } },
     demo: true,

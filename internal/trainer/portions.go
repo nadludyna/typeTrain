@@ -80,7 +80,8 @@ func (t *Trainer) LetterPortions(user string, req PortionRequest, reinforce bool
 			p.OwnedBoost = t.Cfg.WeakBoost
 		}
 	} else if open == all {
-		if typed, err = t.lettersTyped(user, all); err != nil {
+		// how far the ramp to rarer words has come
+		if typed, err = t.Store.LearnChars(user, all); err != nil {
 			return Portions{}, err
 		}
 	}
@@ -144,19 +145,6 @@ func (t *Trainer) WeakSpots(rounds []storage.Round) int {
 		n++
 	}
 	return n
-}
-
-// lettersTyped is the letters of the Learn rounds typed with every letter
-// open: how far the ramp to rarer words has come.
-func (t *Trainer) lettersTyped(user string, all int) (int, error) {
-	rounds, err := t.Store.Rounds(user, storage.ModeLearn, 0)
-	n := 0
-	for _, r := range rounds {
-		if r.Unlocked >= all {
-			n += r.Chars
-		}
-	}
-	return n, err
 }
 
 // ---------- a portion answer kept for a request sent twice ----------

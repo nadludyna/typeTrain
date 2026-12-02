@@ -81,6 +81,18 @@ func (m *MemoryStore) Rounds(user, prefix string, limit int) ([]Round, error) {
 	return out, nil
 }
 
+func (m *MemoryStore) LearnChars(user string, unlocked int) (int, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	n := 0
+	for _, r := range m.of(user).rounds {
+		if r.Mode == ModeLearn && r.Unlocked >= unlocked {
+			n += r.Chars
+		}
+	}
+	return n, nil
+}
+
 func (m *MemoryStore) Reset(user string) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()

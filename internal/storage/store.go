@@ -138,6 +138,9 @@ type Store interface {
 	// Rounds is the typist's rounds whose mode starts with prefix ("": every
 	// mode), newest first, at most limit (0: all of them).
 	Rounds(user, prefix string, limit int) ([]Round, error)
+	// LearnChars is the chars of the typist's Learn rounds that ended with
+	// at least unlocked letters open, summed without reading the rounds.
+	LearnChars(user string, unlocked int) (int, error)
 	// Reset deletes everything of the typist; ResetLearn deletes Learn's and
 	// Reinforce's progress and rounds (those an import marked deleted too),
 	// keeps Freetype's and keeps Learn's counts (Finished, Restarts), one

@@ -19,6 +19,7 @@ type MemoryStore struct {
 type typist struct {
 	progress Progress
 	rounds   []Round // oldest first
+	deleted  []Round // the rounds an import replaced: kept, never read
 }
 
 func NewMemoryStore() *MemoryStore { return &MemoryStore{users: map[string]*typist{}} }
@@ -92,14 +93,17 @@ func (m *MemoryStore) ResetLearn(user string) error {
 	defer m.mu.Unlock()
 	t := m.of(user)
 	t.progress = Progress{Letters: map[string]engine.KeyStat{}, Finished: t.progress.Finished, Restarts: t.progress.Restarts + 1}
-	t.rounds = slices.DeleteFunc(t.rounds, func(r Round) bool { return r.Mode == ModeLearn || r.Mode == ModeReinforce })
+	learn := func(r Round) bool { return r.Mode == ModeLearn || r.Mode == ModeReinforce }
+	t.rounds = slices.DeleteFunc(t.rounds, learn)
+	t.deleted = slices.DeleteFunc(t.deleted, learn)
 	return nil
 }
 
 func (m *MemoryStore) Import(user string, p Progress, rounds []Round) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	t := &typist{progress: p}
+	old := m.of(user)
+	t := &typist{progress: p, deleted: append(old.deleted, old.rounds...)}
 	t.progress.Letters = maps.Clone(p.Letters)
 	if t.progress.Letters == nil {
 		t.progress.Letters = map[string]engine.KeyStat{}

@@ -19,6 +19,7 @@ var storeTests = map[string]func(*testing.T, Store){
 	"Reset":          testReset,
 	"ResetLearn":     testResetLearn,
 	"Import":         testImport,
+	"ImportKeepsOld": testImportKeepsOld,
 	"TypistsApart":   testTypistsApart,
 	"RoundKeepsKeys": testRoundKeepsKeys,
 }
@@ -31,6 +32,12 @@ func runStoreTests(t *testing.T, fresh func(*testing.T) Store) {
 
 func TestMemoryStore(t *testing.T) {
 	runStoreTests(t, func(*testing.T) Store { return NewMemoryStore() })
+}
+
+func (m *MemoryStore) deletedRounds(_ *testing.T, user string) int {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return len(m.of(user).deleted)
 }
 
 const u = "g1"
@@ -162,6 +169,53 @@ func testImport(t *testing.T, s Store) {
 	rs, _ := s.Rounds(u, "", 0)
 	if p.Unlocked != 12 || p.Letters["e"].Count != 5 || wpms(rs) != "10 " {
 		t.Fatalf("import replaces all: %+v, %v", p, wpms(rs))
+	}
+}
+
+// keepsDeleted is a Store that can count the rounds an import marked deleted;
+// each store's test file gives it the method.
+type keepsDeleted interface {
+	deletedRounds(t *testing.T, user string) int
+}
+
+// An import by mistake must not lose the history for good: the rounds it
+// replaces stay in the store, marked deleted, and no read returns them.
+func testImportKeepsOld(t *testing.T, s Store) {
+	old, gone := round(ModeLearn, 1), round(ModeLearn, 2)
+	old.ID, gone.ID = "a", "gone"
+	s.Save(u, nil, &old)
+	s.Save(u, nil, &gone)
+	file := []Round{round(ModeLearn, 10), round(ModeReinforce, 20)}
+	file[0].ID = "a" // the id of a round the import replaces
+	// The same file twice: each import marks the live rounds deleted.
+	for i, deleted := range []int{2, 4} {
+		if err := s.Import(u, Progress{Unlocked: 12}, file); err != nil {
+			t.Fatalf("import %d: %v", i+1, err)
+		}
+		if rs, _ := s.Rounds(u, "", 0); wpms(rs) != "20 10 " {
+			t.Fatalf("import %d: rounds %v", i+1, wpms(rs))
+		}
+		if ok, _ := s.HasRound(u, "a"); !ok {
+			t.Fatalf("import %d: the imported round a is missing", i+1)
+		}
+		if ok, _ := s.HasRound(u, "gone"); ok {
+			t.Fatalf("import %d: a deleted round still counts as kept", i+1)
+		}
+		if n := s.(keepsDeleted).deletedRounds(t, u); n != deleted {
+			t.Fatalf("import %d: %d rounds kept as deleted, want %d", i+1, n, deleted)
+		}
+	}
+	again := round(ModeLearn, 30)
+	again.ID = "gone"
+	s.Save(u, nil, &again)
+	if rs, _ := s.Rounds(u, "", 0); wpms(rs) != "30 20 10 " {
+		t.Fatalf("a round with a deleted round's id is not saved: %v", wpms(rs))
+	}
+	if err := s.Reset(u); err != nil {
+		t.Fatal(err)
+	}
+	if n := s.(keepsDeleted).deletedRounds(t, u); n != 0 {
+		t.Fatalf("a reset the typist asked for keeps %d deleted rounds", n)
 	}
 }
 

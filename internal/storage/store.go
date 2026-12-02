@@ -139,11 +139,13 @@ type Store interface {
 	// mode), newest first, at most limit (0: all of them).
 	Rounds(user, prefix string, limit int) ([]Round, error)
 	// Reset deletes everything of the typist; ResetLearn deletes Learn's and
-	// Reinforce's progress and rounds, keeps Freetype's and keeps Learn's
-	// counts (Finished, Restarts), one restart more.
+	// Reinforce's progress and rounds (those an import marked deleted too),
+	// keeps Freetype's and keeps Learn's counts (Finished, Restarts), one
+	// restart more.
 	Reset(user string) error
 	ResetLearn(user string) error
 	// Import replaces everything of the typist, all or nothing. rounds are
-	// oldest first.
+	// oldest first. The rounds it replaces stay in the store marked deleted,
+	// so an import by mistake loses nothing for good; no read returns them.
 	Import(user string, p Progress, rounds []Round) error
 }

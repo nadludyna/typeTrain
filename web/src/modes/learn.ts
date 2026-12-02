@@ -1,7 +1,7 @@
 // Learn: accuracy. Letters open one at a time; a round is 30 words.
 
 import { get, post } from "../core/api";
-import type { LearnResult, LearnStats } from "../core/api-types";
+import type { LearnResult, LearnStats, Letter } from "../core/api-types";
 import { app } from "../core/state.svelte";
 import { T } from "../core/texts.svelte";
 import { toast } from "../ui/messages.svelte";
@@ -32,6 +32,20 @@ export function learnFocus(
   const open = s.letters.slice(0, s.unlocked);
   if (open.some((l) => l.char === pick)) return pick;
   return open.at(-1)?.char ?? "";
+}
+
+/** learnTarget is what holds the next letter back: the letter this round leans on and the line it must reach,
+ * the mastery mark for the newest letter, the slip line for an older one that slipped (as the server unlocks). */
+export function learnTarget(
+  s: Pick<LearnStats, "letters" | "unlocked" | "mastery" | "slip"> | null = app.learn,
+  pick = app.learnFocus,
+): { letter: Letter; line: number; next: Letter | undefined; holding: boolean } | null {
+  const newest = s?.letters[s.unlocked - 1];
+  if (!s || !newest) return null;
+  const c = learnFocus(s, pick);
+  const letter = s.letters.find((l) => l.char === c) ?? newest;
+  const holding = letter !== newest;
+  return { letter, line: holding ? s.slip : s.mastery, next: s.letters[s.unlocked], holding };
 }
 
 export function learnSource(): Source {

@@ -2,24 +2,19 @@
   // Learn's progress under the text, with the live numbers: the letter this
   // round leans on in a ring of its accuracy filling toward the mark it must
   // reach, and the letter that opens then, read as a sentence: O 87% of 90% to
-  // unlock C. Usually it is the newest letter, which must reach the mark (chosen
-  // in Settings); when an older letter slipped under the slip line, it holds the
+  // unlock C. Usually it is the newest letter, which must reach the mark (picked
+  // on Learn's line); when an older letter slipped under the slip line, it holds the
   // next one back and is the one shown.
   import { fingerColor } from "../core/keys";
   import { app } from "../core/state.svelte";
   import { T } from "../core/texts.svelte";
-  import { learnFocus } from "./learn";
+  import { learnTarget } from "./learn";
 
-  const stats = $derived(app.learn);
-  const newest = $derived(stats ? stats.letters[stats.unlocked - 1] : undefined);
-  const next = $derived(stats ? stats.letters[stats.unlocked] : undefined);
-  const focused = $derived.by(() => {
-    const c = learnFocus();
-    return stats?.letters.find((l) => l.char === c) ?? newest;
-  });
   // an older letter in focus slipped: it holds the next one back until it is over the slip line again
-  const holding = $derived(focused !== newest);
-  const line = $derived(stats ? (holding ? stats.slip : stats.mastery) : 0);
+  const target = $derived(learnTarget());
+  const focused = $derived(target?.letter);
+  const next = $derived(target?.next);
+  const line = $derived(target?.line ?? 0);
   // While you type, the bar moves with this round: its own accuracy on the letter weighs in more the
   // more you press it. The saved level replaces it when the round is in. Whole percents: the bar is
   // drawn again only when the number on it changes.
@@ -37,7 +32,7 @@
   const tick = (r: number) => ({ x: 20 + r * Math.cos((line / 100) * 2 * Math.PI), y: 20 + r * Math.sin((line / 100) * 2 * Math.PI) });
 </script>
 
-{#if stats && focused}
+{#if focused}
   <span class="flex items-center gap-3" title={next ? T.stats.bring(focused.char, line, next.char) : undefined}>
     <!-- the letter in a ring of its accuracy, in its finger's colour, green once it is over the mark (the tick) -->
     <span class="relative grid size-10 flex-none place-items-center" role="img" aria-label={T.letter.accuracy(level)}>

@@ -10,6 +10,7 @@
   import { fingerColor } from "../core/keys";
   import { app, type Mode } from "../core/state.svelte";
   import { type Part, T } from "../core/texts.svelte";
+  import { learnTarget } from "../modes/learn";
   import LetterTile from "../modes/LetterTile.svelte";
   import Keyboard from "../typing/Keyboard.svelte";
   import Gauge from "../ui/Gauge.svelte";
@@ -23,13 +24,15 @@
 
   // Learn's road: the letters in the order they open
   const learn = $derived(app.learn);
-  const newest = $derived(learn ? learn.letters[learn.unlocked - 1] : undefined);
-  const waiting = $derived(learn ? learn.letters[learn.unlocked] : undefined);
+  // the letter that holds the next one back and the line it must reach, as on the line under the text
+  const target = $derived(mode === "learn" ? learnTarget() : null);
+  const focused = $derived(target?.letter);
+  const waiting = $derived(target?.next);
 
   // the board: open letters by how right they are; the marked key and the keys hit instead of it
   const letters = $derived(mode === "learn" ? (learn?.letters ?? []) : (app.reinforce?.letters ?? []));
   const heat = $derived(Object.fromEntries(letters.filter((l) => l.open && l.count > 0).map((l) => [l.char, Math.round(l.level)])));
-  const mark = $derived(mode === "learn" ? (newest?.char ?? "") : "");
+  const mark = $derived(focused?.char ?? "");
   const slips = $derived(
     Object.fromEntries((mode === "learn" ? (learn?.confusions ?? []) : []).filter((c) => c.want === mark).map((c) => [c.typed, c.n])),
   );
@@ -93,13 +96,13 @@
   const plain = (text: string): Part[] => [{ text, letter: false }];
   const step = $derived.by(() => {
     if (mode === "learn") {
-      if (!newest || !waiting)
+      if (!target || !focused || !waiting)
         return { title: plain(T.stats.allOpen), sub: plain(T.stats.toReinforce), button: plain(T.nav.reinforce), go: "reinforce" as const };
-      const close = (learn?.mastery ?? 90) - newest.level <= 10;
+      const close = target.line - focused.level <= 10;
       return {
         title: close ? T.stats.tiled.oneStep(waiting.char) : T.stats.tiled.isNext(waiting.char),
-        sub: T.stats.tiled.bring(newest.char, learn?.mastery ?? 90, waiting.char),
-        button: T.stats.tiled.train(newest.char),
+        sub: T.stats.tiled.bring(focused.char, target.line, waiting.char),
+        button: T.stats.tiled.train(focused.char),
         go: null,
       };
     }
@@ -133,7 +136,7 @@
 {#snippet text(parts: Part[])}
   {#each parts as p, i (i)}{#if p.letter}{@const char = p.text.toLowerCase()}<LetterTile
         {char}
-        state={char === newest?.char ? "open" : "next"}
+        state={char === focused?.char ? "open" : "next"}
         class="mx-[0.1em] inline-grid h-[1.2em] min-w-[1.2em] rounded-[0.28em] align-[-0.1em] text-[0.85em] leading-none"
       />{:else}{p.text}{/if}{/each}
 {/snippet}
@@ -160,8 +163,8 @@
     <!-- 1. Where I am and what I do next: one goal, one button. -->
     <div class="card col-span-full flex flex-col gap-4 px-7 pt-6 pb-5 max-md:px-4">
       <div class="flex items-center gap-6 max-md:flex-wrap max-md:gap-4">
-        {#if mode === "learn" && newest}
-          <Gauge letter={newest.char} value={newest.level} mark={learn?.mastery ?? 90} color={fingerColor(newest.char)} size={96} />
+        {#if target && focused}
+          <Gauge letter={focused.char} value={focused.level} mark={target.line} color={fingerColor(focused.char)} size={96} />
         {/if}
         <div class="flex flex-col gap-1.5">
           <span class="caption text-accent-text">{T.stats.next[mode]}</span>

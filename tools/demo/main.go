@@ -71,6 +71,7 @@ func build(now time.Time, seed int64) (app.File, error) {
 	for _, r := range f.Rounds {
 		f.Progress.Letters = engine.Apply(f.Progress.Letters, r.Keys, cfg.Engine)
 	}
+	// Freetype rounds, typed before Freetype was merged into Reinforce: a typist's file may still hold them
 	for i := range freetypeRounds {
 		r := round(rng, words[:freetypeList], 0.95+rng.Float64()*0.03, 52+rng.Float64()*10, at(i, freetypeRounds), storage.FreetypeMode(freetypeList))
 		cons := 66 + 14*float64(i)/freetypeRounds + (rng.Float64()-0.5)*8

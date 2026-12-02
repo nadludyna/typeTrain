@@ -24,40 +24,6 @@ export interface Finger {
   weak: boolean;
 }
 
-export interface FreetypePortion {
-  words: string[];
-  why?: string[];
-}
-
-export interface FreetypePortionRequest {
-  recent: string[];
-  start: boolean;
-  words: number;
-  list: number;
-  kind: string;
-}
-
-export interface FreetypePortions {
-  portions: FreetypePortion[];
-}
-
-export interface FreetypeResult {
-  consistency: number | null;
-}
-
-export interface FreetypeStats {
-  lists: number[];
-  counts: number[];
-  list: number;
-  history: History;
-  rhythm: Rhythm;
-  weakSpots: number;
-  standing: Standing;
-  pass: number;
-  owned: number[];
-  tired: boolean;
-}
-
 export interface History {
   rounds: Round[];
   count: number;
@@ -228,15 +194,6 @@ export interface Result {
   list: number;
 }
 
-export interface Rhythm {
-  median: number;
-  spread: number;
-  threshold: number;
-  rate: number;
-  presses: number;
-  pairs: Stumble[];
-}
-
 export interface Round {
   id?: string;
   mode: string;
@@ -272,11 +229,4 @@ export interface Standing {
 export interface Step {
   step: number;
   goal: number;
-}
-
-export interface Stumble {
-  pair: string;
-  rate: number;
-  count: number;
-  stumbles: number;
 }

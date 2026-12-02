@@ -15,7 +15,7 @@ import (
 var routes = []string{
 	"/api/learn/portion", "/api/learn/results", "/api/learn/checkin", "/api/learn/mastery", "/api/learn/reset",
 	"/api/reinforce/portion", "/api/reinforce/results", "/api/reinforce/step",
-	"/api/freetype/portion", "/api/freetype/results",
+	"/api/freetype/results",
 	"/api/import", "/api/reset",
 }
 

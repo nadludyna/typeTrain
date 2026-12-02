@@ -36,10 +36,6 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-	if err := rhythm(cfg, p); err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		os.Exit(1)
-	}
 	if err := levels(cfg, p); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
@@ -138,55 +134,6 @@ func speed(cfg config.Config, p sim.Params) error {
 		}
 		n := float64(len(res))
 		fmt.Printf("| %s | %.0f ms | %.0f ms | %.0f ms |\n", from, seen/n, hidden/n, others/n)
-	}
-	return nil
-}
-
-func rhythm(cfg config.Config, p sim.Params) error {
-	lists := cfg.Freetype.Lists
-	fmt.Printf("\n### Freetype: consistency, the word list and the stumble pairs\n\n")
-	fmt.Printf("%d typists of each kind type %d rounds; each stumbles on %d of the %d most common pairs of letters of\n"+
-		"the first word list, +%.0f ms on the pair's second letter at the start. Medians: consistency of the first and\n"+
-		"the last %d rounds; rounds to reach the last word list (%d words); after %d rounds, the pairs Freetype names\n"+
-		"(how many of them the typist stumbles on) and the extra time left on the typist's pairs.\n\n",
-		p.Runs, p.FreetypeRounds, p.StumblePairs, p.CommonPairs, p.StumbleMs, p.Window, lists[len(lists)-1], p.ControlRounds)
-	fmt.Printf("| typist | words | consistency at the start | at the end | last list | pairs named (right) | pair delay left |\n" +
-		"|---|---|--:|--:|--:|--:|--:|\n")
-	for _, k := range append(sim.Kinds(p), sim.SlowPairs(p)) {
-		for _, from := range sources {
-			res, err := each(k.P.Runs, func(seed int64) (sim.Rhythm, error) { return sim.RunRhythm(cfg, k.P, seed, from, false) })
-			if err != nil {
-				return err
-			}
-			var start, end, delay []int
-			var top []int
-			named, right := 0, 0
-			for _, r := range res {
-				start, end = append(start, int(r.Start+0.5)), append(end, int(r.End+0.5))
-				top = append(top, orMax(r.Top, p.FreetypeRounds+1))
-				delay = append(delay, int(r.Seen+0.5))
-				named, right = named+r.Named, right+r.Right
-			}
-			fmt.Printf("| %s | %s | %d | %d | %s | %.1f (%.1f) | %d ms |\n", k.Name, from, mid(start), mid(end),
-				median(top, p.FreetypeRounds+1), float64(named)/float64(len(res)), float64(right)/float64(len(res)), mid(delay))
-		}
-	}
-
-	fmt.Printf("\n### Freetype: the control group\n\n")
-	fmt.Printf("The same %d beginners; of each two stumble pairs next to each other in frequency, the trainer gets one\n"+
-		"at the round's mean time. Mean extra time left on each group after %d rounds.\n\n", p.Runs, p.ControlRounds)
-	fmt.Printf("| words | seen | hidden |\n|---|--:|--:|\n")
-	for _, from := range sources {
-		res, err := each(p.Runs, func(seed int64) (sim.Rhythm, error) { return sim.RunRhythm(cfg, p, seed, from, true) })
-		if err != nil {
-			return err
-		}
-		var seen, hidden float64
-		for _, r := range res {
-			seen, hidden = seen+r.Seen, hidden+r.Hidden
-		}
-		n := float64(len(res))
-		fmt.Printf("| %s | %.0f ms | %.0f ms |\n", from, seen/n, hidden/n)
 	}
 	return nil
 }

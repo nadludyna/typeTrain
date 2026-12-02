@@ -95,7 +95,7 @@ func ailing(cfg config.Config, p Params, seed int64) (*App, *Typist, *rand.Rand,
 	if err != nil {
 		return nil, nil, nil, finger{}, nil, err
 	}
-	pairs := commonPairs(app.Corpus()[:cfg.Freetype.Lists[0]], p.CommonPairs)
+	pairs := commonPairs(app.Corpus()[:cfg.WordLevels[0]], p.CommonPairs)
 	rng.Shuffle(len(pairs), func(i, j int) { pairs[i], pairs[j] = pairs[j], pairs[i] })
 	pairs = pairs[:min(p.StumblePairs, len(pairs))]
 	for _, pr := range pairs {

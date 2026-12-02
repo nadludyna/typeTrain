@@ -125,42 +125,6 @@ func TestReinforce_ControlLettersStaySlower(t *testing.T) {
 	}
 }
 
-func TestFreetype_NamesTheStumblePairs(t *testing.T) {
-	t.Parallel()
-	cfg, p := config.Default(), sim.Default()
-	p.FreetypeRounds = p.ControlRounds
-	middle := sim.Kinds(p)[1].P
-	named, right := 0, 0
-	for seed := int64(1); seed <= typists; seed++ {
-		r, err := sim.RunRhythm(cfg, middle, seed, sim.AppWords, false)
-		if err != nil {
-			t.Fatal(err)
-		}
-		named, right = named+r.Named, right+r.Right
-	}
-	if named == 0 || right < named*9/10 {
-		t.Errorf("Freetype named %d pairs, %d of them the typist's stumble pairs", named, right)
-	}
-}
-
-func TestFreetype_ControlPairsStaySlower(t *testing.T) {
-	t.Parallel()
-	cfg, p := config.Default(), sim.Default()
-	p.FreetypeRounds = p.ControlRounds
-	seen, hidden := 0.0, 0.0
-	for seed := int64(1); seed <= typists; seed++ {
-		r, err := sim.RunRhythm(cfg, p, seed, sim.AppWords, true)
-		if err != nil {
-			t.Fatal(err)
-		}
-		t.Logf("typist %d: seen %.0f ms, hidden %.0f ms left", seed, r.Seen, r.Hidden)
-		seen, hidden = seen+r.Seen, hidden+r.Hidden
-	}
-	if hidden <= seen {
-		t.Errorf("the pairs the trainer never saw (%.0f ms) are no slower than those it saw (%.0f ms)", hidden/typists, seen/typists)
-	}
-}
-
 func TestLevels_LettersAndPairsEachGiveSomething(t *testing.T) {
 	t.Parallel()
 	cfg, p := config.Default(), sim.Default()

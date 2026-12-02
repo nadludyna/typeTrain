@@ -14,7 +14,6 @@ import (
 
 	"typetrain/internal/app"
 	"typetrain/internal/layout"
-	"typetrain/internal/modes/freetype"
 	"typetrain/internal/modes/learn"
 	"typetrain/internal/modes/reinforce"
 	"typetrain/internal/trainer"
@@ -37,11 +36,6 @@ var types = []struct {
 	{"ReinforceResult", reinforce.Result{}},
 	{"ReinforceStats", reinforce.Stats{}},
 	{"Step", reinforce.Step{}},
-	{"FreetypePortionRequest", freetype.PortionRequest{}},
-	{"FreetypePortion", freetype.Portion{}},
-	{"FreetypePortions", freetype.Portions{}},
-	{"FreetypeResult", freetype.Result{}},
-	{"FreetypeStats", freetype.Stats{}},
 	{"File", app.File{}},
 	{"Imported", app.Imported{}},
 	{"Layout", layout.Layout{}},

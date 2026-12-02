@@ -148,38 +148,9 @@ func TestTypist_SeenHidesAHiddenPair(t *testing.T) {
 	}
 }
 
-func TestPerSecond_CountsFullSecondsOnly(t *testing.T) {
-	keys := []engine.Sample{{Ms: 0}, {Ms: 400}, {Ms: 400}, {Ms: 400}, {Ms: 900}}
-	// at 0, 400, 800, 1200, 2100 ms: two full seconds
-	if got := perSecond(keys); !slices.Equal(got, []int{3, 1}) {
-		t.Errorf("got %v", got)
-	}
-	if got := perSecond([]engine.Sample{{Ms: 0}}); len(got) != 0 {
-		t.Errorf("no full second, got %v", got)
-	}
-}
-
 func TestCommonPairs_MostCommonFirst(t *testing.T) {
 	if got := commonPairs([]string{"the", "then", "a", "he"}, 2); !slices.Equal(got, []string{"he", "th"}) {
 		t.Errorf("got %v", got)
-	}
-}
-
-func TestApp_FreetypeRoundsGiveAConsistency(t *testing.T) {
-	for _, from := range []Words{AppWords, RandomWords} {
-		t.Run(from.String(), func(t *testing.T) {
-			app, ty, rng, err := start(config.Default(), Default(), 1)
-			if err != nil {
-				t.Fatal(err)
-			}
-			c, err := app.FreetypeRound(ty, from, rng)
-			if err != nil {
-				t.Fatal(err)
-			}
-			if c == nil || *c <= 0 || *c > 100 {
-				t.Errorf("a 30-word round has a consistency, got %v", c)
-			}
-		})
 	}
 }
 

@@ -63,6 +63,18 @@ func result(keys string, extra string) string {
 	return `{"keys":` + keys + `,"wpm":30,"accuracy":100,"length":"words-30","perSecond":[5,5,5,5,5,5]` + extra + `}`
 }
 
+// oldFreetype is a file with one Freetype round and nothing else: Freetype
+// makes no new rounds, so the old ones come in by an import.
+var oldFreetype = `{"progress":{"letters":{},"unlocked":6},"rounds":[{"id":"ft-1","mode":"freetype-1000","length":"time-30",` +
+	`"wpm":60,"accuracy":99,"chars":3,"consistency":85,"finishedAt":"2026-01-02T03:04:05Z","keys":` + presses("the", 1) + `}]}`
+
+func importOldFreetype(t *testing.T, h http.Handler) {
+	t.Helper()
+	if code, out := call(t, h, "POST", "/api/import", oldFreetype); code != 200 || out["rounds"] != 1.0 {
+		t.Fatalf("a file with only Freetype rounds imports: %d %v", code, out)
+	}
+}
+
 func TestLearnRound(t *testing.T) {
 	h := newApp(t)
 	code, out := call(t, h, "POST", "/api/learn/portion", `{"round":"r1","start":true}`)
@@ -224,69 +236,14 @@ func TestReinforceGoalWaitsForTheRounds(t *testing.T) {
 	}
 }
 
-func TestFreetypeRhythm(t *testing.T) {
-	h := newApp(t)
-	stats := func(list int) map[string]any {
-		t.Helper()
-		_, st := call(t, h, "GET", fmt.Sprintf("/api/freetype/stats?list=%d", list), "")
-		return st
-	}
-	if st := stats(200); get(st, "standing", "level") != 1.0 || get(st, "rhythm", "presses") != 0.0 {
-		t.Fatalf("a new typist: list 1, no rhythm: %v", st)
-	}
-	if st := stats(200); st["pass"] != 80.0 {
-		t.Fatalf("the steadiness a round passes at: %v", st["pass"])
-	}
-	// "the quick " ten times: every press 150 ms, and "qu" 700 ms in half of them.
-	var keys []string
-	for i := range 10 {
-		for _, c := range "the quick " {
-			ms := 150
-			if c == 'u' && i%2 == 0 {
-				ms = 700
-			}
-			keys = append(keys, fmt.Sprintf(`{"char":%q,"errors":0,"ms":%d}`, string(c), ms))
-		}
-	}
-	round := func(list int, perSecond string) {
-		t.Helper()
-		body := fmt.Sprintf(`{"wpm":60,"accuracy":99,"chars":100,"length":"time-30","perSecond":[%s],"list":%d,"keys":[%s]}`, perSecond, list, strings.Join(keys, ","))
-		if code, out := call(t, h, "POST", "/api/freetype/results", body); code != 200 {
-			t.Fatalf("results: %d %v", code, out)
-		}
-	}
-	even, uneven := "5,5,5,5,5,5", "1,9,1,9,1,9"
-	round(200, even)
-	round(200, even)
-	round(200, even)
-	st := stats(200)
-	if get(st, "standing", "level") != 2.0 || get(st, "history", "count") != 3.0 {
-		t.Fatalf("three even rounds move the list up: %v", st["standing"])
-	}
-	if pairs := get(st, "rhythm", "pairs").([]any); len(pairs) != 1 || pairs[0].(map[string]any)["pair"] != "qu" {
-		t.Fatalf("the stumble pair: %v", st["rhythm"])
-	}
-	round(1000, uneven)
-	round(1000, uneven)
-	if get(stats(1000), "standing", "moved") != -1.0 {
-		t.Fatal("two uneven rounds move the list down")
-	}
-	code, out := call(t, h, "POST", "/api/freetype/portion", `{"start":true,"list":200,"words":50}`)
-	if code != 200 || len(out["portions"].([]any)) != 9 {
-		t.Fatalf("enough portions for 50 words: %d %v", code, out)
-	}
-	if code, _ := call(t, h, "POST", "/api/freetype/portion", `{"list":300}`); code != 400 {
-		t.Fatal("a list not offered")
-	}
-}
-
 func TestExportImport(t *testing.T) {
 	h := newApp(t)
+	importOldFreetype(t, h)
 	call(t, h, "POST", "/api/learn/results", result(presses("saldfe", 30), `,"id":"a"`))
-	call(t, h, "POST", "/api/freetype/results", `{"wpm":60,"accuracy":99,"chars":3,"length":"time-30","list":1000,"keys":`+presses("the", 1)+`}`)
 	_, file := call(t, h, "GET", "/api/export", "")
 	body, _ := json.Marshal(file)
-	if rounds := file["rounds"].([]any); len(rounds) != 2 || rounds[0].(map[string]any)["mode"] != "learn" {
+	if rounds := file["rounds"].([]any); len(rounds) != 2 || rounds[0].(map[string]any)["mode"] != "freetype-1000" ||
+		rounds[1].(map[string]any)["mode"] != "learn" {
 		t.Fatalf("export, oldest first: %v", rounds)
 	}
 	other := newApp(t)
@@ -298,6 +255,7 @@ func TestExportImport(t *testing.T) {
 	}
 	for _, bad := range []string{
 		strings.Replace(string(body), `"mode":"learn"`, `"mode":"climb"`, 1),
+		strings.Replace(string(body), `"mode":"freetype-1000"`, `"mode":"freetype-x"`, 1),
 		strings.Replace(string(body), `"unlocked":7`, `"unlocked":70`, 1),
 		strings.Replace(string(body), `"length":"words-30"`, `"length":"words-7"`, 1),
 	} {
@@ -314,11 +272,7 @@ func TestExportImport(t *testing.T) {
 // data: they must survive an import, an export and starting Learn over.
 func TestOldFreetypeRoundsKept(t *testing.T) {
 	h := newApp(t)
-	file := `{"progress":{"letters":{},"unlocked":6},"rounds":[{"id":"ft-1","mode":"freetype-1000","length":"time-30",` +
-		`"wpm":60,"accuracy":99,"chars":3,"consistency":85,"finishedAt":"2026-01-02T03:04:05Z","keys":` + presses("the", 1) + `}]}`
-	if code, out := call(t, h, "POST", "/api/import", file); code != 200 || out["rounds"] != 1.0 {
-		t.Fatalf("a file with only Freetype rounds imports: %d %v", code, out)
-	}
+	importOldFreetype(t, h)
 	freetype := func() []map[string]any {
 		t.Helper()
 		_, f := call(t, h, "GET", "/api/export", "")
@@ -346,17 +300,43 @@ func TestOldFreetypeRoundsKept(t *testing.T) {
 
 func TestResets(t *testing.T) {
 	h := newApp(t)
+	importOldFreetype(t, h)
 	call(t, h, "POST", "/api/learn/results", result(presses("saldfe", 30), ""))
-	call(t, h, "POST", "/api/freetype/results", `{"wpm":60,"accuracy":99,"chars":3,"length":"time-30","list":1000,"keys":`+presses("the", 1)+`}`)
+	rounds := func() []any {
+		_, f := call(t, h, "GET", "/api/export", "")
+		return f["rounds"].([]any)
+	}
 	call(t, h, "POST", "/api/learn/reset", "")
 	_, learn := call(t, h, "GET", "/api/learn/stats", "")
-	_, free := call(t, h, "GET", "/api/freetype/stats?list=1000", "")
-	if learn["unlocked"] != 6.0 || get(learn, "history", "count") != 0.0 || get(free, "history", "count") != 1.0 {
-		t.Fatalf("Learn starts over, Freetype stays: %v %v", learn["unlocked"], free["history"])
+	if rs := rounds(); learn["unlocked"] != 6.0 || get(learn, "history", "count") != 0.0 || len(rs) != 1 {
+		t.Fatalf("Learn starts over, Freetype stays: %v %v", learn["unlocked"], rs)
 	}
 	call(t, h, "POST", "/api/reset", "")
-	if _, free := call(t, h, "GET", "/api/freetype/stats?list=1000", ""); get(free, "history", "count") != 0.0 {
-		t.Fatal("a reset deletes everything")
+	if rs := rounds(); len(rs) != 0 {
+		t.Fatalf("a reset deletes everything: %v", rs)
+	}
+}
+
+// The page makes no Freetype rounds, but a browser may hold one it could not
+// save before Freetype was merged into Reinforce: its route still saves it.
+func TestFreetypeResultsStillSaved(t *testing.T) {
+	h := newApp(t)
+	body := `{"id":"ft-2","wpm":60,"accuracy":99,"chars":3,"length":"time-30","list":1000,"perSecond":[5,5,5,5,5,5],"keys":` +
+		presses("the", 1) + `}`
+	if code, out := call(t, h, "POST", "/api/freetype/results", body); code != 200 || out["consistency"] == nil {
+		t.Fatalf("results: %d %v", code, out)
+	}
+	_, f := call(t, h, "GET", "/api/export", "")
+	if rs := f["rounds"].([]any); len(rs) != 1 || rs[0].(map[string]any)["mode"] != "freetype-1000" {
+		t.Fatalf("the round is kept as a Freetype round: %v", rs)
+	}
+	if code, _ := call(t, h, "POST", "/api/freetype/results", strings.Replace(body, `"list":1000`, `"list":300`, 1)); code != 400 {
+		t.Fatal("a list Freetype never offered")
+	}
+	for _, req := range [][2]string{{"POST", "/api/freetype/portion"}, {"GET", "/api/freetype/stats"}} {
+		if code, _ := call(t, h, req[0], req[1], `{"start":true,"list":200}`); code == 200 {
+			t.Errorf("%s %s still answers", req[0], req[1])
+		}
 	}
 }
 
@@ -406,7 +386,7 @@ func TestPageNotBuilt(t *testing.T) {
 // a new typist's, and after a round of each mode. Only a consistency may be null.
 func TestNoNulls(t *testing.T) {
 	h := newApp(t)
-	paths := []string{"/api/learn/stats", "/api/reinforce/stats", "/api/freetype/stats", "/api/export"}
+	paths := []string{"/api/learn/stats", "/api/reinforce/stats", "/api/export"}
 	check := func(when string) {
 		for _, p := range paths {
 			code, out := call(t, h, "GET", p, "")
@@ -420,7 +400,6 @@ func TestNoNulls(t *testing.T) {
 		for _, req := range [][2]string{
 			{"/api/learn/portion", `{"start":true}`},
 			{"/api/reinforce/portion", `{"start":true,"level":1}`},
-			{"/api/freetype/portion", `{"start":true,"list":200,"words":10}`},
 		} {
 			_, out := call(t, h, "POST", req[0], req[1])
 			if where := nullIn(out, ""); where != "" {
@@ -429,9 +408,9 @@ func TestNoNulls(t *testing.T) {
 		}
 	}
 	check("new")
+	importOldFreetype(t, h)
 	call(t, h, "POST", "/api/learn/results", result(presses("saldfe", 3), ""))
 	call(t, h, "POST", "/api/reinforce/results", result(presses("the", 3), `,"level":1`))
-	call(t, h, "POST", "/api/freetype/results", `{"wpm":60,"accuracy":99,"chars":3,"length":"time-30","list":200,"keys":`+presses("the", 1)+`}`)
 	check("after rounds")
 }
 
@@ -489,28 +468,6 @@ func TestLearnCountsFinishesAndRestarts(t *testing.T) {
 	call(t, h, "POST", "/api/reset", "")
 	if st := stats(); st["finished"] != 0.0 || st["restarts"] != 0.0 {
 		t.Fatalf("a reset deletes the counts too: %v %v", st["finished"], st["restarts"])
-	}
-}
-
-func TestFreetypeCountsRoundsPerList(t *testing.T) {
-	h := newApp(t)
-	for range 2 {
-		call(t, h, "POST", "/api/freetype/results", `{"wpm":60,"accuracy":99,"chars":3,"length":"time-30","list":1000,"keys":`+presses("the", 1)+`}`)
-	}
-	_, st := call(t, h, "GET", "/api/freetype/stats?list=200", "")
-	lists, _ := st["lists"].([]any)
-	counts, _ := st["counts"].([]any)
-	if len(counts) != len(lists) {
-		t.Fatalf("a count for every list offered: %v for %v", counts, lists)
-	}
-	for i, n := range lists {
-		want := 0.0
-		if n == 1000.0 {
-			want = 2
-		}
-		if counts[i] != want {
-			t.Errorf("list %v: %v rounds, want %v", n, counts[i], want)
-		}
 	}
 }
 

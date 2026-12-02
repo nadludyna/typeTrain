@@ -29,6 +29,14 @@ func empty(t *testing.T, p *PostgresStore) {
 	}
 }
 
+func (p *PostgresStore) deletedRounds(t *testing.T, user string) int {
+	var n int
+	if err := p.db.QueryRow(`SELECT count(*) FROM rounds WHERE user_id = $1 AND deleted_at IS NOT NULL`, user).Scan(&n); err != nil {
+		t.Fatal(err)
+	}
+	return n
+}
+
 func TestPostgresStore(t *testing.T) {
 	p := openTestDB(t)
 	runStoreTests(t, func(t *testing.T) Store {

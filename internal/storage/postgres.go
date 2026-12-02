@@ -159,7 +159,7 @@ func addRound(tx *sql.Tx, user string, r Round) error {
 	_, err := tx.Exec(`INSERT INTO rounds
 		(user_id, round_id, mode, kind, level, lap, length, wpm, accuracy, chars, consistency, unlocked, finished_at, keys)
 		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
-		ON CONFLICT (user_id, round_id) DO NOTHING`,
+		ON CONFLICT (user_id, round_id) WHERE deleted_at IS NULL DO NOTHING`,
 		user, id, r.Mode, r.Kind, r.Level, r.Lap, r.Length, r.WPM, r.Accuracy, r.Chars, r.Consistency, r.Unlocked, r.FinishedAt, keys)
 	return err
 }
@@ -169,13 +169,13 @@ func (p *PostgresStore) HasRound(user, id string) (bool, error) {
 		return false, nil
 	}
 	var found bool
-	err := p.db.QueryRow(`SELECT EXISTS (SELECT 1 FROM rounds WHERE user_id = $1 AND round_id = $2)`, user, id).Scan(&found)
+	err := p.db.QueryRow(`SELECT EXISTS (SELECT 1 FROM rounds WHERE user_id = $1 AND round_id = $2 AND deleted_at IS NULL)`, user, id).Scan(&found)
 	return found, err
 }
 
 func (p *PostgresStore) Rounds(user, prefix string, limit int) ([]Round, error) {
 	query := `SELECT COALESCE(round_id, ''), mode, kind, level, lap, length, wpm, accuracy, chars, consistency, unlocked, finished_at, keys
-		FROM rounds WHERE user_id = $1 AND starts_with(mode, $2) ORDER BY id DESC`
+		FROM rounds WHERE user_id = $1 AND deleted_at IS NULL AND starts_with(mode, $2) ORDER BY id DESC`
 	args := []any{user, prefix}
 	if limit > 0 {
 		query += ` LIMIT $3`
@@ -228,7 +228,7 @@ func (p *PostgresStore) ResetLearn(user string) error {
 
 func (p *PostgresStore) Import(user string, pr Progress, rounds []Round) error {
 	return inTx(p.db, func(tx *sql.Tx) error {
-		if _, err := tx.Exec(`DELETE FROM rounds WHERE user_id = $1`, user); err != nil {
+		if _, err := tx.Exec(`UPDATE rounds SET deleted_at = now() WHERE user_id = $1 AND deleted_at IS NULL`, user); err != nil {
 			return err
 		}
 		if err := saveProgress(tx, user, pr); err != nil {

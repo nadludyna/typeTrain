@@ -21,3 +21,6 @@ export function homeKey(rows: Key[][], ch: string): string {
   const mine = rows[1]?.filter((k) => k.finger === finger) ?? [];
   return (mine.find((k) => k.home) ?? mine[0])?.char ?? "";
 }
+
+/** otherLayout tells a letter that is not a-z: the keyboard is set to another language (Caps Lock gives A-Z). */
+export const otherLayout = (key: string) => /\p{L}/u.test(key) && !/^[a-z]$/i.test(key);

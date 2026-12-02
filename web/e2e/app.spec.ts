@@ -242,14 +242,12 @@ test("Settings dims the page and closes with a tap outside it, as a phone needs"
   await expect(dialog).toBeHidden();
 });
 
-test("Learn's line reads as a sentence, and Settings picks where a letter opens", async ({ page }) => {
+test("Learn's line reads as a sentence, and its own line picks where a letter opens", async ({ page }) => {
   await toLearn(page);
   const text = page.getByRole("region", { name: "Text to type" });
   // a new typist's first letter is under the slip line, 5 under the mark (90 by default), so it holds the next one back
   await expect(text.getByText("of 85% to unlock")).toBeVisible();
-  await page.keyboard.press("Escape");
-  await page.getByRole("group", { name: "Learn opens a new letter at" }).getByRole("button", { name: "95%" }).click();
-  await page.keyboard.press("Escape");
+  await spinTo(page, "Learn opens a new letter at", "95%");
   await expect(text.getByText("of 90% to unlock")).toBeVisible(); // the slip line moves with the mark
 });
 
@@ -273,6 +271,26 @@ test("another keyboard layout is named once, in Basics and in a mode, however ma
   await toLearn(page);
   await otherLayout(page, 3);
   await expect(warning).toHaveCount(1);
+});
+
+test("the text stands at the same height in Learn and Reinforce, keyboard or not", async ({ page }) => {
+  await toLearn(page);
+  const top = () => page.locator("[data-text]").evaluate((el) => Math.round(el.getBoundingClientRect().top));
+  const learn = await top();
+  await page.keyboard.press("Alt+3");
+  await expect(page.getByRole("button", { name: "Sprint" })).toBeVisible();
+  await expect.poll(top).toBe(learn);
+});
+
+test("each typed word brings one more word into view", async ({ page }) => {
+  await toLearn(page);
+  const words = async () =>
+    (await page.locator("[data-text] > span[data-m]:not(.invisible)").allTextContents()).join("").trim().split(/\s+/)
+      .length;
+  const before = await words();
+  const first = (await untyped(page)).join("").split(" ")[0] ?? "";
+  for (const ch of `${first} `) await page.keyboard.press(ch === " " ? "Space" : ch);
+  await expect.poll(words).toBe(before + 1);
 });
 
 test("Tab starts the round again", async ({ page }) => {

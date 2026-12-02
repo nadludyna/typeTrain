@@ -42,6 +42,7 @@ export const ru: Table = {
   "letter.later": "пока закрыта",
   "letter.accuracy": "{p}% точности",
   "letter.mastery": "Обучение открывает новую букву при",
+  "letter.unlockAt": "Открыть при",
   "letter.toUnlock": "из {p}%, чтобы открыть",
   "letter.newTitle": "Новая буква",
   "letter.openOf": "открыто {n} из {all}",

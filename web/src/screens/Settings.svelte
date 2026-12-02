@@ -1,15 +1,16 @@
 <script lang="ts">
-  // The few things that concern the whole site: where Learn opens a letter, the
-  // progress data (export, import, start Learn over, reset).
+  // The few things that concern the whole site: the progress data (export,
+  // import, start Learn over, reset) and the first visit. A mode's own
+  // settings are on its screen.
   import { get, post } from "../core/api";
+  import type { Snippet } from "svelte";
   import type { File, Imported } from "../core/api-types";
   import { layer, Rank } from "../core/route.svelte";
   import { app } from "../core/state.svelte";
   import { T } from "../core/texts.svelte";
-  import { refreshLearn, setMastery } from "../modes/learn";
+  import { refreshLearn } from "../modes/learn";
   import { refreshReinforce } from "../modes/reinforce";
   import { toast } from "../ui/messages.svelte";
-  import Segments from "../ui/Segments.svelte";
 
   let { close }: { close: () => void } = $props();
   let dialog = $state<HTMLDialogElement>();
@@ -113,53 +114,42 @@
 <dialog
   bind:this={dialog}
   tabindex="-1"
-  class="pop m-auto w-96 rounded-2xl outline-none backdrop:animate-[fade_160ms_var(--ease)_backwards] border border-line bg-surface p-6 text-ink shadow-[var(--rim-glow)] backdrop:bg-[rgb(0_0_0/.6)]"
+  class="pop m-auto w-[440px] max-w-[calc(100vw-2rem)] rounded-2xl outline-none backdrop:animate-[fade_160ms_var(--ease)_backwards] border border-line bg-surface p-6 text-ink shadow-[var(--rim-glow)] backdrop:bg-[rgb(0_0_0/.6)]"
   onclose={close}
   onclick={outside}
   aria-label={T.settings.title}
 >
-  <div class="flex flex-col gap-5">
-    <h2 class="text-xl font-semibold">{T.settings.title}</h2>
-    {#if app.learn}
-      <div class="flex flex-col gap-2">
-        <span class="text-sm text-sub">{T.letter.mastery}</span>
-        <Segments
-          label={T.letter.mastery}
-          mono
-          value={app.learn.mastery}
-          pick={setMastery}
-          options={app.learn.masteries.map((m) => ({ value: m, label: `${m}%` }))}
-        />
-      </div>
-    {/if}
-    <div class="flex flex-col gap-2">
-      <span class="text-sm text-sub">{T.settings.data}</span>
-      <div class="flex gap-2">
-        <button type="button" class="btn" onclick={exportFile}>{T.settings.export}</button>
-        <label class="cursor-pointer btn"
-          >{T.settings.import}<input type="file" accept="application/json" class="hidden" onchange={importFile} /></label
+  <div class="flex flex-col">
+    <div class="flex items-center justify-between pb-4">
+      <h2 class="text-xl font-semibold">{T.settings.title}</h2>
+      <button type="button" class="-mr-2 grid size-9 place-items-center rounded-lg text-dim hover:text-ink" aria-label={T.stats.back} onclick={() => dialog?.close()}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"
+          ><path d="M6 6l12 12M18 6 6 18" /></svg
         >
+      </button>
+    </div>
+    <!-- one row a group: its name on the left, what it does on the right -->
+    {#snippet row(label: string, body: Snippet)}
+      <div class="flex items-center justify-between gap-4 border-t border-line py-3.5 max-md:flex-col max-md:items-start max-md:gap-2.5">
+        <span class="text-sm font-medium text-sub">{label}</span>
+        <div class="flex gap-2">{@render body()}</div>
       </div>
-      {#if asking === "import"}{@render ask()}{/if}
-    </div>
-    <div class="flex flex-col gap-2">
-      <span class="text-sm text-sub">{T.settings.first}</span>
-      <div class="flex gap-2">
-        <button type="button" class="btn" onclick={() => app.replay("logo")}>{T.settings.replayIntro}</button>
-        <button type="button" class="btn" onclick={() => app.replay("guide")}>{T.settings.replayGuide}</button>
-      </div>
-    </div>
-    <div class="flex flex-col gap-2">
-      <span class="text-sm text-sub">{T.settings.over}</span>
-      {#if asking === "learn" || asking === "all"}
-        {@render ask()}
-      {:else}
-        <div class="flex gap-2">
-          <button type="button" class="btn" onclick={() => (asking = "learn")}>{T.settings.restartLearn}</button>
-          <button type="button" class="btn text-bad" onclick={() => (asking = "all")}>{T.settings.reset}</button>
-        </div>
-      {/if}
-    </div>
-    <span class="flex items-center justify-center gap-1.5 text-sm font-medium text-sub"><kbd class="kbd">esc</kbd>{T.stats.back}</span>
+    {/snippet}
+    {#snippet data()}
+      <button type="button" class="btn" onclick={exportFile}>{T.settings.export}</button>
+      <label class="cursor-pointer btn">{T.settings.import}<input type="file" accept="application/json" class="hidden" onchange={importFile} /></label>
+    {/snippet}
+    {#snippet first()}
+      <button type="button" class="btn" onclick={() => app.replay("logo")}>{T.settings.replayIntro}</button>
+      <button type="button" class="btn" onclick={() => app.replay("guide")}>{T.settings.replayGuide}</button>
+    {/snippet}
+    {#snippet over()}
+      <button type="button" class="btn" onclick={() => (asking = "learn")}>{T.settings.restartLearn}</button>
+      <button type="button" class="btn text-bad" onclick={() => (asking = "all")}>{T.settings.reset}</button>
+    {/snippet}
+    {@render row(T.settings.data, data)}
+    {#if asking === "import"}{@render ask()}{/if}
+    {@render row(T.settings.first, first)}
+    {#if asking === "learn" || asking === "all"}{@render ask()}{:else}{@render row(T.settings.over, over)}{/if}
   </div>
 </dialog>

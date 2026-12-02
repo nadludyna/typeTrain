@@ -42,6 +42,7 @@ export const pl: Table = {
   "letter.later": "jeszcze zablokowana",
   "letter.accuracy": "{p}% celności",
   "letter.mastery": "Nauka otwiera nową literę przy",
+  "letter.unlockAt": "Odblokuj przy",
   "letter.toUnlock": "z {p}%, by odblokować",
   "letter.newTitle": "Nowa litera",
   "letter.openOf": "{n} z {all} odblokowanych",

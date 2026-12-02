@@ -41,6 +41,7 @@ export const en = {
   "letter.later": "locked for now",
   "letter.accuracy": "{p}% accurate",
   "letter.mastery": "Learn opens a new letter at",
+  "letter.unlockAt": "Unlock at",
   "letter.toUnlock": "of {p}% to unlock",
   "letter.newTitle": "New letter",
   "letter.openOf": "{n} of {all} unlocked",

@@ -1,14 +1,15 @@
 <script lang="ts">
   // Basics: one lesson in steps, ending in Learn's first letters. The
-  // keyboard and the hand stay put; only the instruction and the line to type
-  // change, and each step stands on the one before: find home (F and J), rest
-  // every finger, keep a rhythm on the home row, reach up and come back, type
-  // the first words. A step is five lines: each finished line shows a tick
-  // and fills a dot, and after the fifth the next step opens by itself. The
-  // arrow keys (or the buttons under the line) go a step back or on, and the
-  // numbered bar opens any step again, so you can stay on one as long as you
-  // like. The keys typed so far keep their finger's colour, so the board
-  // fills up as you go. Nothing here goes into the stats.
+  // keyboard and the hand stay put; only the step and its line change, and
+  // each step stands on the one before: find home (F and J), rest every
+  // finger, keep a rhythm on the home row, reach up and come back, type the
+  // first words. The lesson is one bar on top, a segment a step: each line
+  // typed shows a tick and fills a fifth of its segment, and after the fifth
+  // line the next step opens by itself. The arrow keys (named in the footer)
+  // go a step back or on, and a click on a segment opens that step again, so
+  // you can stay on one as long as you like. The keys typed in a step keep
+  // their finger's colour, so the board fills up as you go. Nothing here goes
+  // into the stats.
   import { FIRST, line as freshLine, STEPS } from "../core/basics";
   import { deep, fingerColor, otherLayout } from "../core/keys";
   import { app, keep } from "../core/state.svelte";
@@ -113,50 +114,46 @@
 </script>
 
 
-<!-- the same places as a mode's screen: the steps on top, then the step and its line, the line of the round, the keyboard -->
-<div class="flex h-[60px] w-full flex-none flex-col justify-center gap-1.5 max-md:h-auto">
-  <!-- it reads as a lesson of steps, and which one this is; here, in the steps' own slot, so the screen below stays where a mode's is -->
-  <span class="caption text-accent-text {finished ? 'invisible' : ''}">{T.welcome.step(Math.min(stage + 1, FIRST.length), FIRST.length)}</span>
-  <!-- how far through the lesson: a tab a step with its number and name (only the number on a phone), a done one ticked; each opens its step again -->
-  <div class="flex items-center gap-4">
-    <div class="flex flex-1 gap-1.5">
-      {#each FIRST as _, i (i)}
-        <button
-          type="button"
-          aria-current={i === stage ? "step" : undefined}
-          title={T.welcome.title[i]}
-          class="flex h-8 min-w-0 flex-[1_1_auto] items-center gap-2 rounded-md px-2.5 text-xs font-semibold transition-colors max-md:justify-center {i === stage
-            ? 'bg-accent text-on-accent'
-            : done.has(i)
-              ? 'bg-good/25 text-good-text hover:bg-good/35'
-              : 'bg-track text-dim hover:bg-raised hover:text-ink'}"
-          onclick={() => go(i)}
-          ><span class="font-mono">{done.has(i) && i !== stage ? "✓" : i + 1}</span>
-          <!-- the name is the button's name on a phone too, only not shown there -->
-          <span class="truncate max-md:sr-only">{T.welcome.title[i]}</span></button
-        >
-      {/each}
-    </div>
-    <button
-      type="button"
-      class="text-sm font-semibold whitespace-nowrap text-sub hover:text-ink {finished ? 'invisible' : ''}"
-      onclick={start}>{T.welcome.skip} →</button
-    >
+<!-- the same places as a mode's screen: the lesson's road in the mode's line, the step and its line where a mode's text
+     stands, the keyboard below -->
+<div class="flex h-[60px] w-full flex-none items-center gap-5 max-md:h-auto">
+  <!-- the lesson as one bar: a segment a step, filling a fifth with each line typed; a done one green; each opens its step -->
+  <div class="flex flex-1 gap-1.5">
+    {#each FIRST as _, i (i)}
+      {@const shown = done.has(i) && i !== stage}
+      <button
+        type="button"
+        class="group flex h-6 flex-1 items-center"
+        aria-current={i === stage ? "step" : undefined}
+        aria-label="{T.welcome.title[i]}: {T.welcome.lines(i === stage ? reps : done.has(i) ? REPS : 0, REPS)}"
+        title={T.welcome.title[i]}
+        onclick={() => go(i)}
+      >
+        <span class="relative h-1.5 w-full overflow-hidden rounded-full bg-track transition-colors group-hover:bg-raised">
+          <span
+            class="absolute inset-0 origin-left rounded-full transition-[scale] duration-200 {shown ? 'bg-good' : 'bg-accent'}"
+            style:scale="{finished || shown || i < stage ? 1 : i === stage ? reps / REPS : 0} 1"
+          ></span>
+        </span>
+        {#if done.has(i)}<span class="sr-only">✓</span>{/if}
+      </button>
+    {/each}
   </div>
+  <button type="button" class="text-sm font-semibold whitespace-nowrap text-sub hover:text-ink {finished ? 'invisible' : ''}" onclick={start}
+    >{T.welcome.skip}</button
+  >
 </div>
 
-<section class="flex w-full flex-none flex-col gap-2.5" aria-label="Line to type">
-  <!-- the step: what it is and what to do, right over the line it asks for -->
-  {#key stage}<div class="enter mb-1 flex flex-col gap-1.5">
-    <h1 class="text-2xl leading-tight font-bold">{finished ? T.welcome.doneTitle : T.welcome.title[stage]}</h1>
-    <p class="text-base leading-snug font-medium text-sub">
-      {finished ? T.welcome.doneText(firstLetters.length) : T.welcome.text[stage]}
-    </p>
+<!-- the step in the middle, big: what it is, what to do, and the line it asks for -->
+<section class="flex w-full flex-none flex-col items-center gap-3 text-center" aria-label="Line to type">
+  {#key stage}<div class="enter flex flex-col items-center gap-1.5">
+    <h1 class="text-[28px] leading-tight font-bold max-md:text-[22px]">{finished ? T.welcome.doneTitle : T.welcome.title[stage]}</h1>
+    <p class="max-w-[540px] text-base font-medium text-sub">{finished ? T.welcome.doneText(firstLetters.length) : T.welcome.text[stage]}</p>
   </div>{/key}
-  <div class="flex h-[1.8em] items-start font-mono text-[30px] leading-[1.55]">
+  <div class="flex h-16 items-center font-mono text-[46px] leading-none tracking-[0.06em] max-md:h-auto max-md:min-h-16 max-md:text-[32px]">
     {#if finished}
       <!-- the way into Learn, or round again -->
-      <div class="flex items-center gap-6 font-ui">
+      <div class="flex items-center gap-6 font-ui tracking-normal max-md:flex-wrap max-md:justify-center max-md:gap-3">
         <div class="flex gap-2">
           {#each firstLetters as c (c)}
             <span
@@ -166,52 +163,27 @@
             >
           {/each}
         </div>
-        <button type="button" class="primary" onclick={start}>{T.welcome.start}</button>
+        <span class="flex items-center gap-2.5"
+          ><button type="button" class="primary" onclick={start}>{T.welcome.start}</button><kbd class="kbd" aria-hidden="true">enter</kbd></span
+        >
         <button type="button" class="text-sm font-semibold text-sub hover:text-ink" onclick={() => go(0)}>{T.welcome.again}</button>
       </div>
     {:else}
-      {#key line}<p class="tick flex items-center" aria-label={line}>
+      {#key line}<p class="tick relative flex items-center" aria-label={line}>
         {#each line as ch, i (i)}
           {@const now = i === at && !ticked}
           <span
             class="rounded whitespace-pre {i < at || ticked ? 'text-ink' : now ? '' : 'text-muted'} {now && miss ? 'bg-bad-soft' : ''}"
             style:color={now ? (miss ? "var(--bad)" : marker(ch)) : undefined}
-            style:box-shadow={now ? `inset 0 -3px 0 ${miss ? "var(--bad)" : marker(ch)}` : undefined}
+            style:box-shadow={now ? `inset 0 -5px 0 ${miss ? "var(--bad)" : marker(ch)}` : undefined}
             >{ch === " " && now ? "␣" : ch}</span
           >
         {/each}
-        <span class="ml-4 font-ui text-2xl text-good transition-opacity duration-160 {ticked ? 'opacity-100' : 'opacity-0'}">✓</span>
+        <!-- beside the line, out of its width: the line stays centred with the tick or without it -->
+        <span class="absolute left-full ml-5 font-ui text-3xl tracking-normal text-good transition-opacity duration-160 {ticked ? 'opacity-100' : 'opacity-0'}"
+          >✓</span
+        >
       </p>{/key}
-      <!-- how many times this line is typed: in its row, so it reads as "this line ×5", not as a second row of steps;
-           at the row's end, so it stays put whatever the line's length; a phone does not type, and its line leaves no room -->
-      <span class="ml-auto flex h-[1.55em] flex-none items-center gap-1.5 pl-4 max-md:hidden" role="img" aria-label="{reps} / {REPS}">
-        {#each { length: REPS } as _, i (i)}
-          <span class="size-2.5 rounded-full transition-[background-color,scale] duration-160 {i < reps ? 'scale-110 bg-good' : 'bg-track'}"></span>
-        {/each}
-      </span>
-    {/if}
-  </div>
-  <div class="h-[3px] rounded-full bg-track">
-    <div
-      class="h-[3px] origin-left rounded-full bg-accent transition-[scale] duration-200"
-      style:scale="{finished ? 1 : ticked ? 1 : at / Math.max(1, line.length)} 1"
-    ></div>
-  </div>
-  <div class="flex h-7 items-center justify-between text-[13px] text-dim">
-    {#if finished}
-      <span></span>
-      <span class="flex items-center gap-1.5"><kbd class="kbd">enter</kbd>{T.welcome.start}</span>
-    {:else}
-      <button
-        type="button"
-        class="ghost {stage > 0 ? '' : 'invisible'}"
-        onclick={() => go(stage - 1)}><kbd class="kbd">←</kbd>{T.welcome.back}</button
-      >
-      <button
-        type="button"
-        class="ghost"
-        onclick={() => go(stage + 1)}>{stage + 1 < STEPS ? T.welcome.next : T.welcome.finish}<kbd class="kbd">→</kbd></button
-      >
     {/if}
   </div>
 </section>

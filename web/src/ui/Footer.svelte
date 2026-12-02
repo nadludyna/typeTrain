@@ -39,6 +39,7 @@
           { chip: `alt+1–${SCREENS.length}`, label: T.footer.modes },
         ]
       : [
+          { chip: "← →", label: T.footer.steps },
           { chip: "esc", label: T.nav.settings },
           { chip: `alt+1–${SCREENS.length}`, label: T.footer.modes },
         ],

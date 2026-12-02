@@ -15,6 +15,7 @@
   import ReinforceBar from "../modes/ReinforceBar.svelte";
   import RoundKind from "../modes/RoundKind.svelte";
   import { reinforceSource } from "../modes/reinforce";
+  import { sourceOf } from "../modes/kept";
   import type { Card, Source } from "../modes/source";
   import Typing from "../typing/Typing.svelte";
 
@@ -24,11 +25,10 @@
     learn: learnSource,
     reinforce: reinforceSource,
   };
-  const source = $derived.by(() => {
-    // the choices each source reads, and the data under them, so a change makes a new one
-    void [app.kind[mode], app.level, app.replaced];
-    return make[mode]();
-  });
+  // the choices each source reads, and the data under them: a change makes a new one, the same ones give back the
+  // source a kept round reads from (modes/kept.ts)
+  const choices = $derived(mode === "reinforce" ? [app.kind.reinforce, app.level, app.replaced] : [app.replaced]);
+  const source = $derived(sourceOf(mode, JSON.stringify(choices), make[mode]));
 
   // a card, or Learn's finish after its last letter's card
   let card = $state<Card | { show: "finish" } | null>(null);

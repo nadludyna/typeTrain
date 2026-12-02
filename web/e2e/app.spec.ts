@@ -290,7 +290,9 @@ test("a quiet pause: the clock stops soon after the last key, and any key goes o
   const left = await counter(page);
   await page.waitForTimeout(3000);
   expect(await counter(page)).toBe(left);
-  await expect(page.getByText("Paused. Your round is kept — press any key to go on.", { exact: true })).toBeVisible({ timeout: 8000 });
+  await expect(page.getByText("Paused. Your round is kept — press any key to go on.", { exact: true })).toBeVisible({
+    timeout: 8000,
+  });
   expect(await counter(page)).toBe(left);
   await page.keyboard.press((await untyped(page))[0] ?? "a");
   await expect(page.getByText(/^Paused\./)).toHaveCount(0);

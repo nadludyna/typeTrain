@@ -84,7 +84,8 @@ export const en = {
   "goal.speed": "Speed goal",
   "goal.wpm": "{n} wpm",
   standing: "{up} of {of} rounds to next level",
-  toNext: "{left} more round at your goal opens the top {words} words | {left} more rounds at your goal open the top {words} words",
+  toNext:
+    "{left} more round at your goal opens the top {words} words | {left} more rounds at your goal open the top {words} words",
   "lenKind.label": "Length",
   "len.time": "{n} s",
   "len.words": "{n} word | {n} words",

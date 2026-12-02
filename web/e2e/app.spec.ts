@@ -275,6 +275,15 @@ test("another keyboard layout is named once, in Basics and in a mode, however ma
   await expect(warning).toHaveCount(1);
 });
 
+test("the text stands at the same height in Learn and Reinforce, keyboard or not", async ({ page }) => {
+  await toLearn(page);
+  const top = () => page.locator("[data-text]").evaluate((el) => Math.round(el.getBoundingClientRect().top));
+  const learn = await top();
+  await page.keyboard.press("Alt+3");
+  await expect(page.getByRole("button", { name: "Sprint" })).toBeVisible();
+  await expect.poll(top).toBe(learn);
+});
+
 test("Tab starts the round again", async ({ page }) => {
   await toLearn(page);
   const before = (await untyped(page)).join("");

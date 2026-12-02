@@ -35,8 +35,9 @@
     lead?: Snippet;
   } = $props();
 
-  // lines shown: two over the keyboard, three when the text has the room to itself
-  const lines = $derived(app.keyboard[source.mode] ? 2 : 3);
+  // lines shown: two, with or without the keyboard, so the text and its bar stand in the same place in every
+  // mode and the box is never taller than its words
+  const lines = 2;
   const SAVING_MS = 400; // a round's save that takes longer says "saving": on a fast connection nothing flickers
   const AHEAD = 6; // words shown past the one being typed, one at a time, for each line shown
 
@@ -151,7 +152,7 @@
     const line = Math.round(s.offsetTop / lineH);
     // a letter's box runs from the font's ascent to its descent; the caret
     // stands on the letters instead: from just over the capitals to just under the baseline
-    caret = { x: s.offsetLeft + (end ? s.offsetWidth : 0), y: s.offsetTop + fs * 0.24, h: fs * 0.87, scroll: Math.max(0, line - (lines - 2)) * lineH };
+    caret = { x: s.offsetLeft + (end ? s.offsetWidth : 0), y: s.offsetTop + fs * 0.24, h: fs * 0.87, scroll: line * lineH };
   }
 
   // each key starts the caret's blink over from its lit part: it holds still
@@ -340,8 +341,8 @@
   });
 
 
-  // The keyboard comes and goes (alt+k): it slides and fades, and the text glides to its new
-  // place (under the mode's line with the keyboard, in the middle of the room without it).
+  // The keyboard comes and goes (alt+k): it slides and fades under the text, which stays where it
+  // stands, under the mode's line, with or without it.
   // Both move on the compositor: the text by a transform from where it stood, the keyboard by
   // opacity and a transform. A leaving keyboard is out of the flow at once, so the text moves
   // with it, and stays on the page until it has faded.
@@ -366,7 +367,7 @@
       if (!el || stoodAt < 0) return; // the first drawing: nothing moves
       const dy = stoodAt - el.offsetTop;
       if (Math.abs(dy) > 1) el.animate([{ translate: `0 ${dy}px` }, { translate: "0 0" }], { duration: MOVE_MS, easing: EASE });
-      place(); // the text shows more lines without the keyboard: the caret's line scrolls again
+      place(); // the text moved with the keyboard: the caret goes with it
       const k = kbEl;
       if (!k) return;
       kbAnim?.cancel();
@@ -416,7 +417,6 @@
 <!-- The text on the page, no box round it, in the keyboard's column: the
      words are what the eye is for. Under it a thin line for the round and
      the live numbers. -->
-{#if !kbShown}<div class="flex-[2]"></div>{/if}
 <section bind:this={section} class="flex w-full flex-col gap-2.5" aria-label="Text to type" aria-busy={busy}>
   <div
     bind:this={box}
@@ -471,7 +471,6 @@
   </div>
 </section>
 
-{#if !kbShown}<div class="flex-[3]"></div>{/if}
 {#if kbMounted}<div bind:this={kbEl} class={kbShown ? "mt-auto" : "pointer-events-none absolute inset-x-0 bottom-0"}>
     <Board {next} {open} {waiting} />
   </div>{/if}

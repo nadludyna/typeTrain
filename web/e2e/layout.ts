@@ -3,8 +3,9 @@
 // screen. Everything it needs is inside the function: it runs in the browser.
 
 /** layoutProblems: text cut by its box, boxes sticking out of the window,
- * controls overlapping, text drawn over text, a button's label off its
- * centre, and text in a font other than the two of the theme. */
+ * controls overlapping, text drawn over text, empty holes around the text, a
+ * button's label off its centre, and text in a font other than the two of the
+ * theme. */
 export function layoutProblems(fonts: string[]): string[] {
   const out: string[] = [];
   // seen: not hidden by itself or by a see-through parent (a parent at opacity 0 hides its text too)
@@ -51,6 +52,23 @@ export function layoutProblems(fonts: string[]): string[] {
   const controls = all.filter((el) =>
     el.matches("button, a[href], input, select, textarea, [role=spinbutton], [role=radio], [role=tab]"),
   );
+  // empty holes: the text window shows lines it has no words for, or the mode's controls stand far above the text
+  const text = document.querySelector("[data-text]");
+  const pane = text?.parentElement;
+  if (text && pane && shown(pane)) {
+    const letters = [...text.children].filter((el) => getComputedStyle(el).visibility !== "hidden");
+    const last = Math.max(...letters.map((el) => el.getBoundingClientRect().bottom));
+    const w = pane.getBoundingClientRect();
+    const line = parseFloat(getComputedStyle(pane).lineHeight);
+    const words = letters.length > 1; // a round still loading has no words yet
+    if (words && w.bottom - Math.min(last, w.bottom) > line * 0.6)
+      out.push(`hole: ${Math.round(w.bottom - last)} px of empty lines under the text`);
+    const controls = document.querySelector("[data-mode-line]");
+    if (controls && shown(controls)) {
+      const gap = w.top - controls.getBoundingClientRect().bottom;
+      if (gap > 48) out.push(`hole: ${Math.round(gap)} px between the mode's controls and the text`);
+    }
+  }
   // a layer over the page (the guide, a dialog) stands over it on purpose
   const layer = (el: Element) => el.closest("dialog, [role=dialog]");
   for (const [i, a] of controls.entries()) {

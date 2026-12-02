@@ -181,6 +181,11 @@ export class Round {
   }
 
   /** pause stops the clock at since; the next press takes the time away out. */
+  /** redraw sends the marks to another screen: a round kept while its mode was away is shown again. */
+  redraw(draw: Draw) {
+    this.draw = draw;
+  }
+
   pause(since: number) {
     if (this.pausedAt === null && this.startTime !== null) this.pausedAt = since;
   }

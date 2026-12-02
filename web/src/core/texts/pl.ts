@@ -203,7 +203,7 @@ export const pl: Table = {
   "guide.day.title": "Dzisiaj",
   "guide.day.text": "Dzisiejszy czas, cel i rundy. Przewiń kółkiem na celu, żeby go zmienić.",
   "guide.keys.title": "Skróty",
-  "guide.keys.text": "Steruj wszystkim z klawiatury albo kliknij w skrót, jeśli wolisz.",
+  "guide.keys.text": "Każda czynność ma swój klawisz, a stopka je podpisuje.",
   "guide.step": "Przewodnik · krok {n} z {of}",
   "guide.next": "Dalej",
   "guide.back": "Wstecz",

@@ -201,7 +201,7 @@ export const en = {
   "guide.day.title": "Today",
   "guide.day.text": "Active time, daily goal, and rounds. Scroll on the goal to adjust it.",
   "guide.keys.title": "Shortcuts",
-  "guide.keys.text": "Control everything from the keyboard — or click the chips if you prefer.",
+  "guide.keys.text": "Every action has a key, and the footer names them.",
   "guide.step": "Guide · step {n} of {of}",
   "guide.next": "Next",
   "guide.back": "Back",

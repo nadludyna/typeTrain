@@ -178,23 +178,11 @@ test("Tab starts the round again", async ({ page }) => {
   await expect(page.locator("[data-text] > span[data-m='1']")).toHaveCount(0);
 });
 
-test("the footer's keys are buttons that do what the keys do", async ({ page }) => {
+test("the footer names the keys of the page, as hints, not buttons", async ({ page }) => {
   await toLearn(page);
   const footer = page.getByRole("contentinfo");
-  const typed = page.locator("[data-text] > span[data-m='1']");
-  await page.keyboard.press((await untyped(page)).join("")[0] ?? "a");
-  await expect(typed).toHaveCount(1);
-  await footer.getByRole("button", { name: /New round/ }).click();
-  await expect(typed).toHaveCount(0);
-  // the button gave the focus back, so the next key types
-  await page.keyboard.press((await untyped(page)).join("")[0] ?? "a");
-  await expect(typed).toHaveCount(1);
-  await footer.getByRole("button", { name: /Stats/ }).click();
-  await expect(page.getByRole("region", { name: "Learn Stats" })).toBeVisible();
-  await footer.getByRole("button", { name: /Stats/ }).click();
-  await expect(page.getByRole("region", { name: "Learn Stats" })).toBeHidden();
-  await footer.getByRole("button", { name: /Settings/ }).click();
-  await expect(page.getByRole("dialog")).toBeVisible();
+  for (const name of ["New round", "Settings", "Stats", "Keyboard", "Modes"]) await expect(footer.getByText(name)).toBeVisible();
+  await expect(footer.getByRole("button", { name: /New round|Settings|Stats|Keyboard|Modes/ })).toHaveCount(0);
 });
 
 test("the text shows two lines and the caret one line tall", async ({ page }) => {
@@ -298,10 +286,9 @@ test("a quiet pause: the clock stops soon after the last key, and any key goes o
 
 test("the footer shows and hides the keyboard, and the wheel steps a picker", async ({ page }) => {
   await toLearn(page);
-  const keyboard = page.getByRole("button", { name: /Keyboard/ });
-  await keyboard.click();
+  await page.keyboard.press("Alt+k");
   await expect(page.getByLabel("Keyboard", { exact: true })).toBeHidden();
-  await keyboard.click();
+  await page.keyboard.press("Alt+k");
   await expect(page.getByLabel("Keyboard", { exact: true })).toBeVisible();
   const goal = page.getByRole("spinbutton", { name: "Daily goal" });
   await expect(goal).toHaveAttribute("aria-valuetext", "15 min");
@@ -453,7 +440,7 @@ test("a slow connection: a round's end says it is saving until its result comes"
   await expect(saving).toBeHidden();
 });
 
-test("a phone reaches the stats and Settings, though its footer hides their keys", async ({ page }) => {
+test("the stats and Settings open from the header, on a phone too", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await page.getByRole("button", { name: "Settings", exact: true }).click();
@@ -503,10 +490,7 @@ test("keys go to the layer on top: the guide over the stats takes Escape", async
   await page.keyboard.press("Backquote");
   const stats = page.getByRole("region", { name: "Learn Stats" });
   await expect(stats).toBeVisible();
-  await page
-    .getByRole("contentinfo")
-    .getByRole("button", { name: /Settings/ })
-    .click();
+  await page.getByRole("banner").getByRole("button", { name: "Settings" }).click();
   await page.getByRole("button", { name: "Replay guide" }).click();
   await expect(page.getByRole("dialog", { name: "Modes" })).toBeVisible();
   await page.keyboard.press("Escape");

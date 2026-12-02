@@ -1,15 +1,16 @@
 <script lang="ts">
-  // The few things that concern the whole site: the progress data (export,
-  // import, start Learn over, reset).
+  // The few things that concern the whole site: where Learn opens a letter, the
+  // progress data (export, import, start Learn over, reset).
   import { get, post } from "../core/api";
   import type { File, Imported } from "../core/api-types";
   import { layer, Rank } from "../core/route.svelte";
   import { app } from "../core/state.svelte";
   import { T } from "../core/texts.svelte";
   import { refreshFreetype } from "../modes/freetype";
-  import { refreshLearn } from "../modes/learn";
+  import { refreshLearn, setMastery } from "../modes/learn";
   import { refreshReinforce } from "../modes/reinforce";
   import { toast } from "../ui/messages.svelte";
+  import Segments from "../ui/Segments.svelte";
 
   let { close }: { close: () => void } = $props();
   let dialog = $state<HTMLDialogElement>();
@@ -26,6 +27,11 @@
   });
   // the page under the dialog takes no keys; Escape closes it (the dialog's own)
   layer(Rank.settings);
+  // a click or tap on the dimmed page closes it too: a phone has no Escape
+  function outside(e: MouseEvent) {
+    const r = dialog?.getBoundingClientRect();
+    if (r && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) dialog?.close();
+  }
 
   // the data changed under the page: every mode's stats again, and a new round from them
   async function refresh() {
@@ -108,12 +114,25 @@
 <dialog
   bind:this={dialog}
   tabindex="-1"
-  class="pop m-auto w-96 rounded-2xl outline-none backdrop:animate-[fade_160ms_var(--ease)_backwards] border border-line bg-surface p-6 text-ink shadow-[var(--rim-glow)] backdrop:bg-black/60"
+  class="pop m-auto w-96 rounded-2xl outline-none backdrop:animate-[fade_160ms_var(--ease)_backwards] border border-line bg-surface p-6 text-ink shadow-[var(--rim-glow)] backdrop:bg-[rgb(0_0_0/.6)]"
   onclose={close}
+  onclick={outside}
   aria-label={T.settings.title}
 >
   <div class="flex flex-col gap-5">
     <h2 class="text-xl font-semibold">{T.settings.title}</h2>
+    {#if app.learn}
+      <div class="flex flex-col gap-2">
+        <span class="text-sm text-sub">{T.letter.mastery}</span>
+        <Segments
+          label={T.letter.mastery}
+          mono
+          value={app.learn.mastery}
+          pick={setMastery}
+          options={app.learn.masteries.map((m) => ({ value: m, label: `${m}%` }))}
+        />
+      </div>
+    {/if}
     <div class="flex flex-col gap-2">
       <span class="text-sm text-sub">{T.settings.data}</span>
       <div class="flex gap-2">

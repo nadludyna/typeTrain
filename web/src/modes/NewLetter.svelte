@@ -3,7 +3,7 @@
   // goes for it, and the keyboard with the key ringed. A line runs out in a few
   // seconds before the next round; any key starts at once, Esc holds it.
   import { layer, Rank } from "../core/route.svelte";
-  import { deep, fingerColor } from "../core/keys";
+  import { deep, fingerColor, homeKey } from "../core/keys";
   import { app } from "../core/state.svelte";
   import { T } from "../core/texts.svelte";
   import Board from "../typing/Board.svelte";
@@ -14,7 +14,7 @@
   const rows = $derived(app.layout?.rows ?? []);
   const key = $derived(rows.flat().find((k) => k.char === letter));
   const row = $derived(rows.findIndex((r) => r.some((k) => k.char === letter)));
-  const home = $derived(rows[1]?.find((k) => k.finger === key?.finger && k.home)?.char ?? "");
+  const home = $derived(homeKey(rows, letter));
   const color = $derived(fingerColor(letter));
   const open = $derived(new Set(app.learn?.letters.filter((l) => l.open).map((l) => l.char) ?? []));
   const where = $derived(
@@ -49,7 +49,7 @@
       class="pop relative grid size-[92px] flex-none place-items-center rounded-[18px] text-[46px] font-semibold text-[#f5f5f7] uppercase [text-shadow:0_2px_2px_rgb(0_0_0/.35)]"
       style:background="linear-gradient(180deg, color-mix(in srgb, {deep(color)} 92%, #fff), {deep(color)} 45%, color-mix(in srgb, {deep(color)} 90%, #000))"
       style:box-shadow="0 0 0 1px rgb(0 0 0/.5), 0 6px 0 color-mix(in srgb, {color} 35%, #000), 0 12px 24px rgb(0 0 0/.4)"
-      >{letter}{#if letter === "f" || letter === "j"}<span class="absolute bottom-4 h-1 w-5 rounded-full bg-white/60"></span>{/if}</span
+      >{letter}{#if letter === "f" || letter === "j"}<span class="absolute bottom-4 h-1 w-5 rounded-full bg-[rgb(255_255_255/.6)]"></span>{/if}</span
     >
     <div class="flex flex-col gap-1.5">
       <span class="flex items-center gap-2.5">
@@ -71,7 +71,7 @@
       {held ? T.letter.held : T.letter.soon}
     </span>
     <span class="ml-auto"></span>
-    <span class="flex items-center gap-1.5"><kbd class="kbd">any key</kbd>{T.letter.start}</span>
+    <span class="flex items-center gap-1.5"><kbd class="kbd">{T.letter.anyKey}</kbd>{T.letter.start}</span>
     {#if !held}<span class="flex items-center gap-1.5"><kbd class="kbd">esc</kbd>{T.letter.hold}</span>{/if}
   </div>
 

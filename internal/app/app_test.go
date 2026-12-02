@@ -310,6 +310,40 @@ func TestExportImport(t *testing.T) {
 	}
 }
 
+// Freetype makes no new rounds, but the ones typed in it are the typist's
+// data: they must survive an import, an export and starting Learn over.
+func TestOldFreetypeRoundsKept(t *testing.T) {
+	h := newApp(t)
+	file := `{"progress":{"letters":{},"unlocked":6},"rounds":[{"id":"ft-1","mode":"freetype-1000","length":"time-30",` +
+		`"wpm":60,"accuracy":99,"chars":3,"consistency":85,"finishedAt":"2026-01-02T03:04:05Z","keys":` + presses("the", 1) + `}]}`
+	if code, out := call(t, h, "POST", "/api/import", file); code != 200 || out["rounds"] != 1.0 {
+		t.Fatalf("a file with only Freetype rounds imports: %d %v", code, out)
+	}
+	freetype := func() []map[string]any {
+		t.Helper()
+		_, f := call(t, h, "GET", "/api/export", "")
+		var out []map[string]any
+		for _, r := range f["rounds"].([]any) {
+			if r := r.(map[string]any); strings.HasPrefix(r["mode"].(string), storage.FreetypePrefix) {
+				out = append(out, r)
+			}
+		}
+		return out
+	}
+	if rs := freetype(); len(rs) != 1 || rs[0]["mode"] != "freetype-1000" || rs[0]["consistency"] != 85.0 || rs[0]["id"] != "ft-1" {
+		t.Fatalf("the export holds the Freetype round as imported: %v", rs)
+	}
+	call(t, h, "POST", "/api/learn/results", result(presses("saldfe", 30), ""))
+	call(t, h, "POST", "/api/learn/reset", "")
+	if rs := freetype(); len(rs) != 1 {
+		t.Fatalf("starting Learn over keeps the Freetype round: %v", rs)
+	}
+	call(t, h, "POST", "/api/reset", "")
+	if rs := freetype(); len(rs) != 0 {
+		t.Fatalf("a reset deletes it: %v", rs)
+	}
+}
+
 func TestResets(t *testing.T) {
 	h := newApp(t)
 	call(t, h, "POST", "/api/learn/results", result(presses("saldfe", 30), ""))

@@ -439,7 +439,7 @@
       <span
         bind:this={caretEl}
         aria-hidden="true"
-        class="caret absolute top-0 left-0 w-1 rounded-sm bg-accent will-change-transform {started
+        class="caret absolute top-0 left-0 w-1 rounded-sm bg-accent-text will-change-transform {started
           ? 'transition-[translate] duration-100 ease-linear'
           : ''}"
         style:height="{caret.h}px"

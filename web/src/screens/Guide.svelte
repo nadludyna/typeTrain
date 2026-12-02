@@ -25,8 +25,9 @@
 
   function measure() {
     parts = PARTS.flatMap((p) => {
-      const r = document.querySelector(p.at)?.getBoundingClientRect();
-      if (!r || !r.width || !r.height) return [];
+      // the first one shown: a part can stand in two places, one for a phone and one for a wide window
+      const r = [...document.querySelectorAll(p.at)].map((e) => e.getBoundingClientRect()).find((b) => b.width && b.height);
+      if (!r) return [];
       return [{ key: p.key, box: { left: r.left - PAD, top: r.top - PAD, width: r.width + 2 * PAD, height: r.height + 2 * PAD } }];
     });
     // a narrower window may hide parts: stay on one that is there, or end when none is

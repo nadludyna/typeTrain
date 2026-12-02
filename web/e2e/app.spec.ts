@@ -109,6 +109,26 @@ test("Basics: a key during the tick after a line goes on at once, and is not los
   expect(typed).toBe(line.startsWith("f") ? 1 : 0);
 });
 
+test("Basics: a step's tab is ticked only when its five lines are typed through", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Find home" })).toBeVisible();
+  const shown = page.locator("main p[aria-label]");
+  const tab = page.getByRole("button", { name: "Find home" });
+  const typeLine = async () => {
+    const line = (await shown.getAttribute("aria-label")) ?? "";
+    for (const ch of line) await page.keyboard.press(ch === " " ? "Space" : ch);
+    await expect(shown).not.toHaveAttribute("aria-label", line); // past the tick: the next line is up
+  };
+  await typeLine(); // one line of five, then on to the next step by hand
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("heading", { name: "Place your hands" })).toBeVisible();
+  await expect(tab).not.toContainText("✓");
+  await page.keyboard.press("ArrowLeft");
+  for (let n = 0; n < 5; n++) await typeLine();
+  await expect(page.getByRole("heading", { name: "Place your hands" })).toBeVisible();
+  await expect(tab).toContainText("✓");
+});
+
 test("a Learn round is typed and saved, its result stands where the text was, and Enter goes on", async ({ page }) => {
   test.slow(); // a whole round at a human pace, beside the other tests
   await toLearn(page);

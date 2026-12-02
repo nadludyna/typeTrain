@@ -26,7 +26,7 @@
   let ticked = $state(false);
   let reps = $state(0); // lines typed through in this visit of the step
   let typed = $state(new Set<string>());
-  let done = $state(new Set<number>()); // the steps with a line typed through
+  let done = $state(new Set<number>()); // the steps whose five lines were typed through in one visit
   const opened = new Set<number>([0]); // the steps whose first line was shown
   let pending: ReturnType<typeof setTimeout> | undefined;
 
@@ -89,7 +89,7 @@
     // the line is done: a tick, then a fresh line of the same step, or after the fifth the next step
     ticked = true;
     reps++;
-    done = new Set([...done, stage]);
+    if (reps >= REPS) done = new Set([...done, stage]);
     pending = setTimeout(onward, PAUSE);
   }
 

@@ -87,10 +87,12 @@ for (const size of SIZES) {
             await check(page, `${screen}: stats`);
             if (size.width >= LAPTOP.width && size.height >= LAPTOP.height) {
               // on a laptop the stats are one screen: nothing hides below, "esc back" included
-              const hidden = await stats.evaluate((el) =>
-                el.parentElement ? el.parentElement.scrollHeight - el.parentElement.clientHeight : 0,
-              );
-              expect(hidden, `${screen}: stats scroll by`).toBeLessThanOrEqual(1);
+              // read until the stats are scaled to the room (ui/fit.ts follows their height a frame later)
+              const hidden = () =>
+                stats.evaluate((el) =>
+                  el.parentElement ? el.parentElement.scrollHeight - el.parentElement.clientHeight : 0,
+                );
+              await expect.poll(hidden, { message: `${screen}: stats scroll by` }).toBeLessThanOrEqual(1);
             }
             await page.keyboard.press("Escape");
           }

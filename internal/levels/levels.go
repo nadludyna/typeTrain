@@ -1,7 +1,6 @@
 // Package levels moves a mode's level by its rounds: Reinforce's word level
-// judged by speed (Judge), Freetype's word list by consistency (JudgeRhythm),
-// both over the last run at one level (Standing); and the weak letter pairs
-// Reinforce brings more often (WeakPairs).
+// judged by speed (Judge) over the last run at one level (Standing); and the
+// weak letter pairs Reinforce brings more often (WeakPairs).
 package levels
 
 type Params struct {
@@ -9,8 +8,6 @@ type Params struct {
 	PassAccuracy float64
 	FailAccuracy float64
 	FailSpeed    float64 // a round slower than this share of its goal fails
-	ConsPass     float64 // consistency, %, a Freetype round passes at
-	ConsFail     float64 // consistency, %, a Freetype round fails under
 	PassesUp     int
 	FailsDown    int
 	History      int
@@ -45,12 +42,11 @@ func Judge(r Round, p Params) Verdict {
 }
 
 type Round struct {
-	Level       int
-	Accuracy    float64
-	WPM         float64
-	Goal        float64  // the speed goal the round was typed at, wpm
-	Consistency *float64 // Freetype's; none in a round under ConsistencyMinSeconds
-	Cold        bool     // a warm-up round: it can pass, but a fail only holds
+	Level    int
+	Accuracy float64
+	WPM      float64
+	Goal     float64 // the speed goal the round was typed at, wpm
+	Cold     bool    // a warm-up round: it can pass, but a fail only holds
 }
 
 type Place struct {
@@ -61,7 +57,7 @@ type Place struct {
 }
 
 // Standing is where the last run of rounds at one level of 1..top leaves it,
-// each round judged by judge (Judge for Reinforce, JudgeRhythm for Freetype).
+// each round judged by judge (Judge for Reinforce).
 func Standing(rounds []Round, judge func(Round, Params) Verdict, top int, p Params) Place {
 	top = max(top, 1)
 	if len(rounds) == 0 {
@@ -105,20 +101,3 @@ func Standing(rounds []Round, judge func(Round, Params) Verdict, top int, p Para
 }
 
 func clampLevel(level, top int) int { return max(1, min(top, level)) }
-
-// JudgeRhythm judges a Freetype round for its word list, as Judge does a
-// Reinforce round for its word level, by consistency instead of speed: it
-// passes at ConsPass or more with PassAccuracy or more, fails under ConsFail
-// or under FailAccuracy, and holds in between. A round too short to have a
-// consistency holds.
-func JudgeRhythm(r Round, p Params) Verdict {
-	switch {
-	case r.Consistency == nil:
-		return Hold
-	case *r.Consistency >= p.ConsPass && r.Accuracy >= p.PassAccuracy:
-		return Pass
-	case *r.Consistency < p.ConsFail || r.Accuracy < p.FailAccuracy:
-		return Fail
-	}
-	return Hold
-}

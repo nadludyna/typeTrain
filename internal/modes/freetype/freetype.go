@@ -22,8 +22,8 @@ func Register(mux *http.ServeMux, t *trainer.Trainer) {
 // lists is the word lists Freetype offered: those the word list is long enough for.
 func (m mode) lists() []int {
 	out := []int{}
-	for _, n := range m.t.Cfg.Freetype.Lists {
-		if n <= m.t.Words.Picker.Size() {
+	for _, n := range m.t.Cfg.FreetypeLists {
+		if n <= len(m.t.Words.Common) {
 			out = append(out, n)
 		}
 	}

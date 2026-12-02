@@ -13,7 +13,6 @@ import (
 	"typetrain/data"
 	"typetrain/internal/config"
 	"typetrain/internal/engine"
-	"typetrain/internal/freetype"
 	"typetrain/internal/layout"
 	"typetrain/internal/profile"
 	"typetrain/internal/storage"
@@ -23,7 +22,7 @@ import (
 type Words struct {
 	Gen     *engine.Generator   // Learn's words, the most common first
 	Levels  []*engine.Generator // Reinforce's word levels
-	Picker  *freetype.Picker    // Freetype's words
+	Common  []string            // every word, the most common first
 	Layout  []byte              // the keyboard layout, as the page gets it
 	Places  map[string]profile.Place
 	Fingers []string // left little to right little
@@ -72,6 +71,9 @@ func Corpus(cfg config.Config) (words, home []string, err error) {
 }
 
 // LoadWords builds the words and the keyboard from the data built in.
+// Top is the n most common words.
+func (w *Words) Top(n int) []string { return w.Common[:min(max(n, 0), len(w.Common))] }
+
 func LoadWords(cfg config.Config, seed int64) (*Words, error) {
 	words, home, err := Corpus(cfg)
 	if err != nil {
@@ -85,7 +87,7 @@ func LoadWords(cfg config.Config, seed int64) (*Words, error) {
 	gen.SetHome(home, cfg.Engine)
 	gen.SetWordParams(cfg.Words)
 	w := &Words{Gen: gen, Layout: data.Layout, Fingers: lay.FingerOrder(), Places: map[string]profile.Place{},
-		Picker: freetype.NewPicker(words, rand.New(rand.NewSource(seed+1)))}
+		Common: words}
 	for c, at := range lay.Places() {
 		w.Places[c] = profile.Place{Finger: at.Finger, Row: at.Row, X: at.X}
 	}

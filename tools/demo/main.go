@@ -46,7 +46,7 @@ func build(now time.Time, seed int64) (app.File, error) {
 	if err != nil {
 		return app.File{}, err
 	}
-	order, words := w.Gen.Order(), w.Picker.Top(25000)
+	order, words := w.Gen.Order(), w.Top(25000)
 	rng := rand.New(rand.NewSource(seed))
 	f := app.File{Progress: storage.Progress{Unlocked: lastLetters, Letters: map[string]engine.KeyStat{}}}
 	at := func(i, n int) time.Time { // spread over the last `days` days, the last an hour ago

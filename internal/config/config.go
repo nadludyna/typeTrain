@@ -5,7 +5,6 @@ import (
 	"time"
 
 	"typetrain/internal/engine"
-	"typetrain/internal/freetype"
 	"typetrain/internal/levels"
 	"typetrain/internal/profile"
 )
@@ -40,7 +39,7 @@ type Config struct {
 	Engine                engine.Params
 	Laps                  engine.LapParams
 	Words                 engine.WordParams
-	Freetype              freetype.Params
+	FreetypeLists         []int // Freetype's word lists: a Freetype round saved now must be on one of them
 	WordLevels            []int // Reinforce's word levels: each takes the n most common words
 	Levels                levels.Params
 	WeakBoost             float64 // in a weak-spots round a word with a weak spot, in a sprint an owned word, weighs 1 + this
@@ -172,27 +171,7 @@ func Default() Config {
 			FloorWords:  10,
 			RampLetters: 10000,
 		},
-		Freetype: freetype.Params{
-			PortionWords:  6,
-			MaxStartWords: 100,
-			RecentWords:   20,
-			RepeatPenalty: 0.3,
-			OwnedPenalty:  0.3,
-
-			Lists: []int{200, 1000, 5000, 10000, 25000},
-
-			RhythmRounds:      20,
-			RhythmMaxMs:       2000,
-			RhythmMinPresses:  50,
-			StumbleSpreads:    3,
-			StumbleLeast:      1.5,
-			StumblePrior:      3,
-			StumbleMinPresses: 8,
-			StumbleMinCount:   2,
-			StumbleRatio:      2,
-			StumblePairs:      3,
-			StumbleBoost:      2,
-		},
+		FreetypeLists: []int{200, 1000, 5000, 10000, 25000},
 		Profile: profile.Params{
 			Rounds: 20, MinPresses: 50, WeakRatio: 1.5, WeakMargin: 0.02, Prior: 3,
 			MinMistakes: 10, NeighbourDist: 1.1,
@@ -210,8 +189,6 @@ func Default() Config {
 			PassAccuracy: 96,
 			FailAccuracy: 92,
 			FailSpeed:    0.9,
-			ConsPass:     80,
-			ConsFail:     70,
 			PassesUp:     3,
 			FailsDown:    2,
 			History:      50,

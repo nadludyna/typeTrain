@@ -45,7 +45,6 @@
   let marks = $state<Mark[]>([]);
   let extras = $state<Record<number, string[]>>({});
   let wordOf: number[] = [];
-  let why: string[] = [];
   let pos = $state(0);
   let endAt = $state(-1); // the position after the round's last letter, -1 until it is loaded
   let typed = $state(0);
@@ -84,7 +83,6 @@
       wordOf.push(word);
       if (round.text[i] === " ") word++;
     }
-    for (const p of pieces) why.push(...p.words.map((_, i) => p.why?.[i] ?? ""));
     chars.push(...round.text.slice(from));
     marks.push(...round.marks.slice(from));
     endAt = round.endAt;
@@ -106,7 +104,6 @@
       l.kind === "words" ? l.n : 0,
     );
     wordOf = [];
-    why = [];
     try {
       const first = await source.start();
       if (id !== generation) return;
@@ -218,11 +215,11 @@
         return;
       }
       const slow = setTimeout(() => (saving = true), SAVING_MS);
-      const a = await source.finish(round, why).finally(() => {
+      const a = await source.finish(round).finally(() => {
         clearTimeout(slow);
         saving = false;
       });
-      // saved, the round is in today's history: its running time stops counting, else a card shown before the next round (Freetype's result) counts it twice
+      // saved, the round is in today's history: its running time stops counting, else it counts twice while its result shows
       app.roundSeconds = 0;
       if (a.show === "strip") {
         shown = a.result;

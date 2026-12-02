@@ -46,7 +46,7 @@ function words(lang: Lang) {
 
 function build(lang: Lang) {
   const s = words(lang);
-  // a finger's name by its code (lp … rp, th), for the stats and a round's reasons
+  // a finger's name by its code (lp … rp, th), for the stats
   const fingers: Record<string, string> = {
     lp: s("fingers.lp"),
     lr: s("fingers.lr"),
@@ -63,7 +63,6 @@ function build(lang: Lang) {
       welcome: s("nav.welcome"),
       learn: s("nav.learn"),
       reinforce: s("nav.reinforce"),
-      freetype: s("nav.freetype"),
       stats: s("nav.stats"),
       settings: s("nav.settings"),
       theme: s("nav.theme"),
@@ -82,13 +81,8 @@ function build(lang: Lang) {
       modes: s("footer.modes"),
       github: s("footer.github"),
     },
-    what: { learn: s("what.learn"), reinforce: s("what.reinforce"), freetype: s("what.freetype") },
+    what: { learn: s("what.learn"), reinforce: s("what.reinforce") },
     live: { wpm: s("live.wpm"), acc: s("live.acc") },
-    len: (id: string) => {
-      const [kind, n = "0"] = id.split("-");
-      return kind === "time" ? s("len.time", { n }) : s("len.words", { n }, Number(n));
-    },
-    lenKind: { label: s("lenKind.label") },
     kind: {
       label: s("kind.label"),
       "": s("kind.usual"),
@@ -171,36 +165,20 @@ function build(lang: Lang) {
       same: s("result.same"),
       against: (n: number) => s("result.against", { n }, n),
       lastRounds: s("result.lastRounds"),
-      words: s("result.words"),
-      slow: s("result.slow"),
-      fast: s("result.fast"),
-      best: (n: number) => s("result.best", { n }),
       unlockAt: (p: number) => s("result.unlockAt", { p }),
       goal: (n: number) => s("result.goal", { n }),
-      listAt: (p: number) => s("result.listAt", { p }),
-      time: s("result.time"),
       goalUp: (from: number, to: number) => s("result.goalUp", { from, to }),
       letter: (l: string) => s("result.letter", { L: up(l) }),
       levelUp: (n: number) => s("result.levelUp", { n }),
       levelDown: (n: number) => s("result.levelDown", { n }),
-      built: s("result.built"),
       correct: s("result.correct"),
       wrong: s("result.wrong"),
       extra: s("result.extra"),
       missed: s("result.missed"),
-      why: {
-        pair: (x: string) => s("result.why.pair", { x }),
-        stumble: (x: string) => s("result.why.stumble", { x }),
-        finger: (x: string) => s("result.why.finger", { x: fingers[x] ?? x }),
-        back: (x: string) => s("result.why.back", { x: up(x) }),
-        focus: (x: string) => s("result.why.focus", { x: up(x) }),
-        owned: () => s("result.why.owned"),
-      } as Record<string, (x: string) => string>,
     },
     stats: {
       none: s("stats.none"),
-      noneOnList: (words: string) => s("stats.noneOnList", { words }),
-      next: { learn: s("stats.next.learn"), reinforce: s("stats.next.reinforce"), freetype: s("stats.next.freetype") },
+      next: { learn: s("stats.next.learn"), reinforce: s("stats.next.reinforce") },
       letters: s("stats.letters"),
       finished: (n: number) => s("stats.finished", { n }, n),
       restarts: (n: number) => s("stats.restarts", { n }, n),
@@ -217,10 +195,6 @@ function build(lang: Lang) {
       topLevel: s("stats.topLevel"),
       hold: (goal: number) => s("stats.hold", { goal }),
       keepGoing: s("stats.keepGoing"),
-      stumble: (pair: string) => s("stats.stumble", { pair }),
-      even: s("stats.even"),
-      weakSpots: s("stats.weakSpots"),
-      keepEven: s("stats.keepEven"),
       slips: (l: string, n: number) => s("stats.slips", { L: up(l) }, n),
       up: (d: number) => s("stats.up", { d }),
       down: (d: number) => s("stats.down", { d }),
@@ -229,9 +203,7 @@ function build(lang: Lang) {
       record: s("stats.record"),
       notYet: s("stats.notYet"),
       best: (n: number) => s("stats.best", { n }),
-      bestTitle: s("stats.bestTitle"),
       last20: s("stats.last20"),
-      stumbles: s("stats.stumbles"),
       slowPairs: s("stats.slowPairs"),
       back: s("stats.back"),
     },

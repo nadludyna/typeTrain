@@ -58,7 +58,6 @@ export function learnSource(): Source {
           measures: measures(["accuracy", "speed", "steadiness"], values, s?.history.rounds ?? [], s?.mastery),
           changes: res.newLetter ? [{ kind: "letter", letter: res.newLetter }] : [],
           tired: s?.tired ?? false,
-          words: [],
         },
         next: res.newLetter
           ? { show: "letter", letter: res.newLetter, finish: s?.letters.every((l) => l.open) ?? false }

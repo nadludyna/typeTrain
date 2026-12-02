@@ -20,7 +20,7 @@ const SIZES = [
 const THEMES = ["dark", "light"];
 const LANGS = { en, pl, ru };
 const FONTS = ["Geist Mono", "Space Grotesk"];
-const SCREENS: ("welcome" | "learn" | "reinforce" | "freetype")[] = ["welcome", "learn", "reinforce", "freetype"];
+const SCREENS: ("welcome" | "learn" | "reinforce")[] = ["welcome", "learn", "reinforce"];
 
 let demo = "";
 test.beforeAll(() => {

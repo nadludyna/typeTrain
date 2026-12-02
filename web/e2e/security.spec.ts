@@ -33,7 +33,7 @@ test("the first visit, every mode, its stats and the settings run under the poli
 
   const demo = execFileSync("go", ["-C", "..", "run", "./tools/demo"], { encoding: "utf8" });
   expect((await page.request.post("/api/import", { data: demo })).ok()).toBe(true);
-  for (const mode of ["Learn", "Reinforce", "Freetype"]) {
+  for (const mode of ["Learn", "Reinforce"]) {
     await page.getByRole("button", { name: mode, exact: true }).click();
     await page.keyboard.press("1"); // Learn's first question, if it is asked
     await page.keyboard.press("Backquote");

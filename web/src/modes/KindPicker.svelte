@@ -1,12 +1,12 @@
 <script lang="ts">
-  // The kind of round in Reinforce and Freetype: usual, weak spots, clean, sprint.
+  // The kind of round in Reinforce: usual, weak spots, clean, sprint.
   // Weak spots shows only once there are some to build a round from; with none
   // left, a weak-spots choice goes back to the usual round.
   import { app, keep, type Kind } from "../core/state.svelte";
   import { T } from "../core/texts.svelte";
   import Segments from "../ui/Segments.svelte";
 
-  let { mode, spots }: { mode: "reinforce" | "freetype"; spots: number } = $props();
+  let { mode, spots }: { mode: "reinforce"; spots: number } = $props();
 
   const kinds = $derived<Kind[]>(spots ? ["", "weak", "clean", "sprint"] : ["", "clean", "sprint"]);
 

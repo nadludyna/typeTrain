@@ -4,7 +4,7 @@
   // In a narrow window only the first key stays. While you type the footer
   // steps back, but today's clock only dims: it is the one thing in it you
   // want to glance at mid-round.
-  import { app, keep, type Mode } from "../core/state.svelte";
+  import { app, keep, type Mode, SCREENS } from "../core/state.svelte";
   import { clock, saved } from "../core/today";
   import Picker from "./Picker.svelte";
   import { T } from "../core/texts.svelte";
@@ -35,11 +35,11 @@
           { chip: "esc", label: T.nav.settings },
           { chip: "~", label: T.nav.stats },
           { chip: "alt+k", label: T.footer.keyboard },
-          { chip: "alt+1–4", label: T.footer.modes },
+          { chip: `alt+1–${SCREENS.length}`, label: T.footer.modes },
         ]
       : [
           { chip: "esc", label: T.nav.settings },
-          { chip: "alt+1–4", label: T.footer.modes },
+          { chip: `alt+1–${SCREENS.length}`, label: T.footer.modes },
         ],
   );
 </script>

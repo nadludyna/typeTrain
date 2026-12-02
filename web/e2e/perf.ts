@@ -1,5 +1,6 @@
-// Typing latency: node e2e/perf.ts [--mode freetype] [--runs 3] [--slow 6]
-// [--bare] [--against main] [--goal 15], from web/. Three numbers: style
+// Typing latency: node e2e/perf.ts [--mode reinforce] [--kind sprint] [--runs 3]
+// [--slow 6] [--bare] [--against main] [--goal 15], from web/. --kind sprint
+// types a Reinforce sprint, which shows its whole text. Three numbers: style
 // recalc per key at full speed, key → caret start and the share of slow
 // frames with the CPU slowed down. Without --against it measures the server
 // on :3000, and with --goal it fails when the slow frames are over that many
@@ -29,6 +30,7 @@ const args: Record<string, string> = Object.fromEntries(
 const opt = {
   url: "http://localhost:3000",
   mode: args.mode ?? "learn",
+  kind: args.kind ?? "",
   slow: Number(args.slow ?? 6),
   delay: Number(args.delay ?? 80),
   keys: Number(args.keys ?? 50),
@@ -68,14 +70,16 @@ const median = (a: number[]) => {
 
 async function oneRun(browser: Browser, cpu: number) {
   const ctx = await browser.newContext({ baseURL: opt.url, viewport: { width: 1920, height: 1080 } });
-  const keyboard = { learn: !opt.bare, reinforce: false, freetype: false };
+  const keyboard = { learn: !opt.bare, reinforce: false };
+  const kind = { learn: "", reinforce: opt.kind };
   await ctx.addInitScript(
-    ([mode, kb]) => {
+    ([mode, kb, k]) => {
       localStorage.setItem("tt.screen", JSON.stringify(mode));
       localStorage.setItem("tt.checkedIn", "true");
       localStorage.setItem("tt.keyboard", JSON.stringify(kb));
+      localStorage.setItem("tt.kind", JSON.stringify(k));
     },
-    [opt.mode, keyboard] as const,
+    [opt.mode, keyboard, kind] as const,
   );
   await returning(ctx);
   const page = await ctx.newPage();
@@ -130,7 +134,7 @@ const numbers = ({ fast, slow }: Runs) => ({
   slow: median(slow.map((r) => r.slow)) * 100,
 });
 const fmt = (x: number, d = 1) => x.toFixed(d);
-const title = `mode ${opt.mode}${opt.bare ? " (bare: no keyboard)" : ""}, ${opt.keys} keys every ${opt.delay} ms`;
+const title = `mode ${opt.mode}${opt.kind ? ` ${opt.kind}` : ""}${opt.bare ? " (bare: no keyboard)" : ""}, ${opt.keys} keys every ${opt.delay} ms`;
 
 async function serving() {
   try {

@@ -1,7 +1,7 @@
 <script lang="ts">
   // The page: the header with the modes, and the screen of the one you are in.
   // ~ opens that mode's stats, alt+k shows or hides its keyboard, Esc the
-  // settings, alt+1 to alt+4 open the modes.
+  // settings, alt+1 to alt+3 open the modes.
   import { onMount } from "svelte";
   import { get, onNewGuest, sendUnsaved } from "./core/api";
   import type { Layout } from "./core/api-types";
@@ -9,7 +9,6 @@
   import { keys } from "./core/route.svelte";
   import { T } from "./core/texts.svelte";
   import { saved, todayKey } from "./core/today";
-  import { refreshFreetype } from "./modes/freetype";
   import { refreshLearn } from "./modes/learn";
   import { refreshReinforce } from "./modes/reinforce";
   import ModeScreen from "./screens/ModeScreen.svelte";
@@ -27,7 +26,7 @@
 
   const mode = $derived<Mode | null>(app.screen === "welcome" ? null : app.screen);
 
-  const refreshAll = () => Promise.all([refreshLearn(), refreshReinforce(), refreshFreetype()]);
+  const refreshAll = () => Promise.all([refreshLearn(), refreshReinforce()]);
 
   // rounds that did not get through to the server go when the page opens and
   // whenever the browser is online again; the stats follow them

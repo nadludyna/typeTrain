@@ -6,7 +6,6 @@
   import { layer, Rank } from "../core/route.svelte";
   import { app } from "../core/state.svelte";
   import { T } from "../core/texts.svelte";
-  import { refreshFreetype } from "../modes/freetype";
   import { refreshLearn, setMastery } from "../modes/learn";
   import { refreshReinforce } from "../modes/reinforce";
   import { toast } from "../ui/messages.svelte";
@@ -35,7 +34,7 @@
 
   // the data changed under the page: every mode's stats again, and a new round from them
   async function refresh() {
-    await Promise.all([refreshLearn(), refreshReinforce(), refreshFreetype()]);
+    await Promise.all([refreshLearn(), refreshReinforce()]);
     app.replaced++;
   }
 

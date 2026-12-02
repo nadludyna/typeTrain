@@ -94,6 +94,21 @@ test("Basics: five lines a step, then the next opens by itself; arrows go back a
   expect(stats.unlocked).toBe(10);
 });
 
+test("Basics: a step lights only the keys typed in it, not those of the step before", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Find home" })).toBeVisible();
+  const lit = page.locator("[data-lit]");
+  for (const ch of "fj") await page.keyboard.press(ch);
+  await expect(lit).toHaveCount(2);
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("heading", { name: "Place your hands" })).toBeVisible();
+  await expect(lit).toHaveCount(0);
+  await page.keyboard.press("a");
+  await expect(lit).toHaveCount(1);
+  await page.keyboard.press("ArrowLeft");
+  await expect(lit).toHaveCount(0);
+});
+
 test("Basics: a key during the tick after a line goes on at once, and is not lost", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Find home" })).toBeVisible();
@@ -170,6 +185,28 @@ test("a wrong letter is marked, the caret moves on and Backspace takes it back",
   await expect(marked).toHaveCount(0);
 });
 
+/** otherLayout sends keys as a Russian layout does: the letters on the keys asked for are Cyrillic. */
+async function otherLayout(page: Page, n: number) {
+  for (let i = 0; i < n; i++) {
+    await page.evaluate(() => {
+      const key = { key: "ы", code: "KeyS", bubbles: true, cancelable: true };
+      document.body.dispatchEvent(new KeyboardEvent("keydown", key));
+      document.body.dispatchEvent(new KeyboardEvent("keyup", key));
+    });
+  }
+}
+
+test("another keyboard layout is named once, in Basics and in a mode, however many keys come", async ({ page }) => {
+  const warning = page.getByText("Your keyboard is set to another language. Switch it to English (US).");
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Find home" })).toBeVisible();
+  await otherLayout(page, 3);
+  await expect(warning).toHaveCount(1);
+  await toLearn(page);
+  await otherLayout(page, 3);
+  await expect(warning).toHaveCount(1);
+});
+
 test("Tab starts the round again", async ({ page }) => {
   await toLearn(page);
   const before = (await untyped(page)).join("");
@@ -178,23 +215,12 @@ test("Tab starts the round again", async ({ page }) => {
   await expect(page.locator("[data-text] > span[data-m='1']")).toHaveCount(0);
 });
 
-test("the footer's keys are buttons that do what the keys do", async ({ page }) => {
+test("the footer names the keys of the page, as hints, not buttons", async ({ page }) => {
   await toLearn(page);
   const footer = page.getByRole("contentinfo");
-  const typed = page.locator("[data-text] > span[data-m='1']");
-  await page.keyboard.press((await untyped(page)).join("")[0] ?? "a");
-  await expect(typed).toHaveCount(1);
-  await footer.getByRole("button", { name: /New round/ }).click();
-  await expect(typed).toHaveCount(0);
-  // the button gave the focus back, so the next key types
-  await page.keyboard.press((await untyped(page)).join("")[0] ?? "a");
-  await expect(typed).toHaveCount(1);
-  await footer.getByRole("button", { name: /Stats/ }).click();
-  await expect(page.getByRole("region", { name: "Learn Stats" })).toBeVisible();
-  await footer.getByRole("button", { name: /Stats/ }).click();
-  await expect(page.getByRole("region", { name: "Learn Stats" })).toBeHidden();
-  await footer.getByRole("button", { name: /Settings/ }).click();
-  await expect(page.getByRole("dialog")).toBeVisible();
+  for (const name of ["New round", "Settings", "Stats", "Keyboard", "Modes"])
+    await expect(footer.getByText(name)).toBeVisible();
+  await expect(footer.getByRole("button", { name: /New round|Settings|Stats|Keyboard|Modes/ })).toHaveCount(0);
 });
 
 test("the text shows two lines and the caret one line tall", async ({ page }) => {
@@ -208,6 +234,28 @@ test("the text shows two lines and the caret one line tall", async ({ page }) =>
   });
   expect(Math.round(lines)).toBe(2);
   expect(caret).toBeLessThanOrEqual(line);
+});
+
+test("the caret holds still while you type and blinks once you stop", async ({ page }) => {
+  await toLearn(page);
+  const caret = page.locator("[data-text] .caret");
+  const opacity = async () => Number(await caret.evaluate((e) => getComputedStyle(e).opacity));
+  const lowest = async (ms: number) => {
+    let low = 1;
+    for (let t = 0; t < ms; t += 50) {
+      low = Math.min(low, await opacity());
+      await page.waitForTimeout(50);
+    }
+    return low;
+  };
+  // a key every 150 ms for longer than a blink's cycle: it never dims
+  let low = 1;
+  for (const c of (await untyped(page)).slice(0, 10)) {
+    await page.keyboard.press(c === " " ? "Space" : c);
+    low = Math.min(low, await lowest(150));
+  }
+  expect(low).toBeGreaterThan(0.95);
+  expect(await lowest(1200)).toBeLessThan(0.3);
 });
 
 test("Reinforce: a word level is picked and a clean round ends at the third mistake", async ({ page }) => {
@@ -283,10 +331,9 @@ test("a quiet pause: the clock stops soon after the last key, and any key goes o
 
 test("the footer shows and hides the keyboard, and the wheel steps a picker", async ({ page }) => {
   await toLearn(page);
-  const keyboard = page.getByRole("button", { name: /Keyboard/ });
-  await keyboard.click();
+  await page.keyboard.press("Alt+k");
   await expect(page.getByLabel("Keyboard", { exact: true })).toBeHidden();
-  await keyboard.click();
+  await page.keyboard.press("Alt+k");
   await expect(page.getByLabel("Keyboard", { exact: true })).toBeVisible();
   const goal = page.getByRole("spinbutton", { name: "Daily goal" });
   await expect(goal).toHaveAttribute("aria-valuetext", "15 min");
@@ -449,7 +496,7 @@ test("a slow connection: a round's end says it is saving until its result comes"
   await expect(saving).toBeHidden();
 });
 
-test("a phone reaches the stats and Settings, though its footer hides their keys", async ({ page }) => {
+test("the stats and Settings open from the header, on a phone too", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await page.getByRole("button", { name: "Settings", exact: true }).click();
@@ -534,10 +581,7 @@ test("keys go to the layer on top: the guide over the stats takes Escape", async
   await page.keyboard.press("Backquote");
   const stats = page.getByRole("region", { name: "Learn Stats" });
   await expect(stats).toBeVisible();
-  await page
-    .getByRole("contentinfo")
-    .getByRole("button", { name: /Settings/ })
-    .click();
+  await page.getByRole("banner").getByRole("button", { name: "Settings" }).click();
   await page.getByRole("button", { name: "Replay guide" }).click();
   await expect(page.getByRole("dialog", { name: "Modes" })).toBeVisible();
   await page.keyboard.press("Escape");

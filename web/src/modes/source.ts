@@ -34,7 +34,7 @@ type After = Card | { show: "strip"; result: RoundResult; next: Card | null };
 export interface Source {
   mode: Mode;
   length(): Length;
-  /** One word more is shown for each word typed; a sprint shows all its words at once. */
+  /** The words ahead come in as words are typed, a line and a half of them; a sprint shows all its words at once. */
   oneAtATime: boolean;
   /** The round ends at this many mistakes (a clean round), else never. */
   maxMistakes: number;

@@ -4,6 +4,7 @@
 
 import { execFileSync } from "node:child_process";
 import { expect, type Page, test } from "@playwright/test";
+import type { Portions } from "../src/core/api-types.ts";
 import { en, type Key } from "../src/core/texts/en.ts";
 import { pl } from "../src/core/texts/pl.ts";
 import { ru } from "../src/core/texts/ru.ts";
@@ -157,6 +158,45 @@ for (const size of SIZES) {
           await check(page, "reinforce: stats of a clean streak at its record");
         });
       }
+    }
+  });
+}
+
+// The words of a round come by chance, short or long: the text window shows both its lines either way (it
+// showed a fixed count of words, and short ones left the second line empty), and every word shown is whole.
+const WORDS = {
+  short: ["a", "is", "to", "on", "we", "at"],
+  long: ["understanding", "international", "circumstances", "responsibility"],
+};
+for (const [kind, words] of Object.entries(WORDS)) {
+  test(`both lines of the text have words when the words are ${kind}`, async ({ page }) => {
+    await page.setViewportSize(LAPTOP);
+    await page.addInitScript(
+      (kept) => {
+        for (const [k, v] of Object.entries(kept)) localStorage.setItem(`tt.${k}`, JSON.stringify(v));
+      },
+      { introSeen: true, guideSeen: true, welcomed: true, checkedIn: true, screen: "reinforce" },
+    );
+    await page.route("**/api/reinforce/portion", async (route) => {
+      const response = await route.fetch();
+      const body: Portions = await response.json();
+      let n = 0;
+      for (const p of body.portions) p.words = p.words.map(() => words[n++ % words.length] ?? "");
+      await route.fulfill({ response, json: body });
+    });
+    await page.goto("/");
+    const text = page.getByRole("region", { name: "Text to type" });
+    await expect(text).toHaveAttribute("aria-busy", "false");
+    const shown = async () =>
+      (await page.locator("[data-text] > span[data-m]:not(.invisible)").allTextContents()).join("").trim().split(" ");
+    const holes = async () => (await page.evaluate(layoutProblems, FONTS)).filter((p) => p.startsWith("hole"));
+    await settled(page);
+    // through the first line of the text, a word at a time
+    for (let typed = 0; typed < 6; typed++) {
+      await expect.poll(holes, { message: `${typed} words typed` }).toEqual([]);
+      const all = await shown();
+      expect(words, "every word shown is whole").toEqual(expect.arrayContaining(all));
+      for (const ch of `${all[typed] ?? ""} `) await page.keyboard.press(ch === " " ? "Space" : ch);
     }
   });
 }

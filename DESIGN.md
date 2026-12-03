@@ -27,7 +27,7 @@ Check every interface change against this list before showing it.
 
 - **Animate only for a reason:** something appears, something leaves, or the one key a screen is waiting for. No decorative blinking.
 - **Animate only `transform` and `opacity`**, never properties that trigger layout. View transitions (theme, language) are rendered by the browser from page snapshots, so they count as the same.
-- **Nothing glides per keystroke.** The caret is a 4 px bar that blinks softly, in `opacity` only; every key starts its blink over, so it holds still while you type. It stands at the next letter in the frame of the key, with no glide, and the text scrolls to a new line the same way: any glide leaves the caret behind the keys. Everything else a key press touches jumps straight to its place: the letter's colour, the hand and the highlighted key. Nothing flashes or glows over a typed letter: it pulls the eye off the next one. Each finished word brings one more word in at the end of the text, fading in (opacity, 160 ms): the text grows as you type. Any new per-key motion is measured with `perf.ts --against main` first.
+- **Nothing glides per keystroke.** The caret is a 4 px bar that blinks softly, in `opacity` only; every key starts its blink over, so it holds still while you type. It stands at the next letter in the frame of the key, with no glide, and the text scrolls to a new line the same way: any glide leaves the caret behind the keys. Everything else a key press touches jumps straight to its place: the letter's colour, the hand and the highlighted key. Nothing flashes or glows over a typed letter: it pulls the eye off the next one. The words ahead of the one being typed take a line and a half, whatever their length, so the second line is never empty; each finished word makes room for the next at the end of the text, fading in (opacity, 160 ms): the text grows as you type. Any new per-key motion is measured with `perf.ts --against main` first.
 - **Fast switching never waits.** When a screen, card or value comes in, the one it replaces leaves immediately. A repeated animation restarts instead of queuing.
 - **One easing curve:** `cubic-bezier(0.2, 0.7, 0.2, 1)`: fast start, soft landing. No bounce, no overshoot.
 - **Durations:** short, so the page answers at once. No wait is added for its own sake: a pause only shows something that just happened (the tick after a Basics line), and any key skips it.
@@ -35,7 +35,7 @@ Check every interface change against this list before showing it.
   | change | duration |
   |---|---|
   | caret blinking once you stop typing (lit, fading almost out, back) | 1.1 s a cycle |
-  | a new word fading in at the end of the text, one a typed word | 160 ms |
+  | a new word fading in at the end of the text, as words are typed | 160 ms |
   | hover, press, selected option's tint | 120 ms |
   | value changing in place (picker choice), toast | 140 ms |
   | screen, card, dialog, Basics step, mode tab | 160 ms |

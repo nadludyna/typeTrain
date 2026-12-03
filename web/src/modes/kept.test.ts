@@ -19,6 +19,7 @@ const kept = (s: Source): Kept => ({
   marks: [],
   extras: {},
   wordOf: [],
+  wordAt: [],
   pos: 0,
   typed: 0,
   endAt: -1,

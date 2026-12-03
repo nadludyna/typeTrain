@@ -144,6 +144,16 @@ test("Basics: a step's tab is ticked only when its five lines are typed through"
   await expect(tab).toHaveAccessibleName(/5 of 5 lines$/);
 });
 
+test("Basics: the finger in use has a rim of its own, the others share the hand's edge", async ({ page }) => {
+  await page.goto("/");
+  const hand = page.locator("main svg[viewBox='0 -12 100 96']");
+  await expect(hand).toBeVisible();
+  const strokes = await hand.locator("path").evaluateAll((paths) => paths.map((p) => p.getAttribute("stroke")));
+  // six shapes: four fingers, the thumb, the palm; one of them, the finger on F, is set off from the rest
+  expect(strokes).toHaveLength(6);
+  expect(new Set(strokes).size).toBe(2);
+});
+
 test("Basics: the hand stays on the board during the tick after a line", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Index fingers on F and J" })).toBeVisible();

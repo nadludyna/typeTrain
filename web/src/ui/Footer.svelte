@@ -30,8 +30,14 @@
     label: string;
   }
   const hints: Hint[] = $derived(
-    mode
-      ? [
+    app.statsOpen
+      ? // the stats take the keys while they are open: esc goes back to the round
+        [
+          { chip: "esc", label: T.stats.back },
+          { chip: `alt+1–${SCREENS.length}`, label: T.footer.modes },
+        ]
+      : mode
+        ? [
           { chip: "tab", label: T.footer.newRound },
           { chip: "esc", label: T.nav.settings },
           { chip: "~", label: T.nav.stats },

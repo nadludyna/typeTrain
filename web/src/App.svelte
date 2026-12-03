@@ -129,7 +129,9 @@
         {/key}
       </div>
     </div>
-    {#if app.statsOpen && mode}<div class="flex min-h-0 w-full flex-1 justify-center overflow-y-auto"><Stats {mode} /></div>{/if}
+    <!-- a margin, not a padding: the stats are scaled to this box, and stand clear of the header and the footer.
+         Scaled, they never scroll, and nothing cuts the glow round their cards; on a phone the box scrolls. -->
+    {#if app.statsOpen && mode}<div class="my-3 flex min-h-0 w-full flex-1 justify-center max-md:overflow-y-auto"><Stats {mode} /></div>{/if}
   </main>
   <!-- the footer steps back part by part: today's clock stays in sight while you type (ui/Footer.svelte) -->
   <div class={app.shown ? "rise" : "opacity-0"}><Footer {mode} /></div>

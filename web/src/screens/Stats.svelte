@@ -248,6 +248,4 @@
     </div>
 
   {/if}
-
-  <span class="order-2 col-span-full flex justify-center gap-1.5 text-sm font-medium text-sub"><kbd class="kbd">esc</kbd>{T.stats.back}</span>
 </section>

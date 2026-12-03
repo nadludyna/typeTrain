@@ -167,6 +167,21 @@ test("Basics: the hand stays on the board during the tick after a line", async (
   expect(await tick.getAttribute("class")).toMatch(/opacity-100/); // and it was looked at within the tick
 });
 
+test("Basics: the hand is gone before the keyboard's lower edge", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("main svg[viewBox='0 -12 100 96']")).toBeVisible();
+  // the layer the hand is drawn in is a little taller than the keyboard's case: where the hand has
+  // fully faded has to lie above the case's edge, or a cut palm shows under the keyboard
+  const { under, faded } = await page.locator("[data-hand-layer]").evaluate((layer) => {
+    const box = layer.getBoundingClientRect();
+    const board = document.querySelector("section[aria-label='Keyboard']")?.getBoundingClientRect();
+    const end = /calc\(100% - (\d+)px\)\)$/.exec(getComputedStyle(layer).maskImage)?.[1];
+    const zoom = layer instanceof HTMLElement && layer.offsetHeight ? box.height / layer.offsetHeight : 1;
+    return { under: box.bottom - (board?.bottom ?? box.bottom), faded: Number(end ?? 0) * zoom };
+  });
+  expect(faded).toBeGreaterThan(under);
+});
+
 test("Basics: a step's segment of the road fills a fifth with each line", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Index fingers on F and J" })).toBeVisible();

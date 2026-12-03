@@ -95,6 +95,39 @@ test("Basics: five lines a step, then the next opens by itself; arrows go back a
   expect(stats.unlocked).toBe(10);
 });
 
+for (const lang of ["en", "ru"]) {
+  test(`Basics: every step's line fits the frame and stands at one height, ${lang}`, async ({ page }) => {
+    await page.addInitScript((l) => localStorage.setItem("tt.lang", JSON.stringify(l)), lang);
+    await page.goto("/");
+    const section = page.locator("section[aria-label='Line to type']");
+    const line = section.locator("p[aria-label]");
+    const tops = new Set<number>();
+    for (let step = 0; step < 5; step++) {
+      await expect(line).toBeVisible();
+      // a step comes in moving up: measured once it has landed
+      await page.evaluate(() =>
+        Promise.all(
+          document
+            .getAnimations()
+            .filter((a) => a.effect?.getComputedTiming().iterations !== Number.POSITIVE_INFINITY)
+            .map((a) => a.finished),
+        ).then(() => undefined),
+      );
+      const [frame, box] = [await section.boundingBox(), await line.boundingBox()];
+      expect(box?.x, `step ${step + 1} starts in the frame`).toBeGreaterThanOrEqual(frame?.x ?? 0);
+      expect((box?.x ?? 0) + (box?.width ?? 0), `step ${step + 1} ends in the frame`).toBeLessThanOrEqual(
+        (frame?.x ?? 0) + (frame?.width ?? 0),
+      );
+      tops.add(Math.round((box?.y ?? 0) + (box?.height ?? 0) / 2));
+      await page.keyboard.press("ArrowRight");
+    }
+    // a smaller line is centred to a fraction of a pixel: one pixel is not a jump
+    expect(Math.max(...tops) - Math.min(...tops), `the line's height in each step: ${[...tops]}`).toBeLessThanOrEqual(
+      1,
+    );
+  });
+}
+
 test("Basics: a step lights only the keys typed in it, not those of the step before", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Index fingers on F and J" })).toBeVisible();

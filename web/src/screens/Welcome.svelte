@@ -10,7 +10,7 @@
   // you can stay on one as long as you like. The keys typed in a step keep
   // their finger's colour, so the board fills up as you go. Nothing here goes
   // into the stats.
-  import { FIRST, line as freshLine, STEPS } from "../core/basics";
+  import { FIRST, line as freshLine, STEPS, WIDEST } from "../core/basics";
   import { deep, fingerColor, otherLayout } from "../core/keys";
   import { app, keep } from "../core/state.svelte";
   import { keys } from "../core/route.svelte";
@@ -144,12 +144,19 @@
 </div>
 
 <!-- the step in the middle, big: what it is, what to do, and the line it asks for -->
-<section class="flex w-full flex-none flex-col items-center gap-3 text-center" aria-label="Line to type">
+<!-- a container: the line's size is counted from this width -->
+<section class="flex w-full flex-none flex-col items-center gap-3 text-center [container-type:inline-size]" aria-label="Line to type">
   {#key stage}<div class="enter flex flex-col items-center gap-1.5">
     <h1 class="text-[28px] leading-tight font-bold max-md:text-[22px]">{finished ? T.welcome.doneTitle : T.welcome.title[stage]}</h1>
-    <p class="max-w-[540px] text-base font-medium text-sub">{finished ? T.welcome.doneText(firstLetters.length) : T.welcome.text[stage]}</p>
+    <!-- room for two lines, taken or not: the line to type stands at one height in every step and language -->
+    <p class="min-h-12 max-w-[540px] text-base font-medium text-sub">{finished ? T.welcome.doneText(firstLetters.length) : T.welcome.text[stage]}</p>
   </div>{/key}
-  <div class="flex h-16 items-center font-mono text-[46px] leading-none tracking-[0.06em] max-md:h-auto max-md:min-h-16 max-md:text-[32px]">
+  <!-- the line is as big as the widest line of its step lets it be in the frame, the tick beside it included: a
+       letter takes 0.67 em with its spacing -->
+  <div
+    class="line flex h-16 w-full items-center justify-center font-mono leading-none tracking-[0.06em] max-md:h-auto max-md:min-h-16"
+    style:--widest={WIDEST[stage] ?? 1}
+  >
     {#if finished}
       <!-- the way into Learn, or round again -->
       <div class="flex items-center gap-6 font-ui tracking-normal max-md:flex-wrap max-md:justify-center max-md:gap-3">
@@ -198,3 +205,15 @@
 
 <!-- the keyboard and the hand, the same through the whole lesson -->
 <Board {next} target={rest} open={typed} lesson />
+
+<style>
+  .line {
+    --most: 46px;
+    font-size: min(var(--most), calc((100cqw - 104px) / var(--widest) / 0.67));
+  }
+  @media (max-width: 767px) {
+    .line {
+      --most: 32px;
+    }
+  }
+</style>

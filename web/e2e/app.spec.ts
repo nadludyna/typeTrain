@@ -3,6 +3,7 @@
 
 import { execFileSync } from "node:child_process";
 import { expect, type Page, test } from "@playwright/test";
+import type { Portions } from "../src/core/api-types.ts";
 import { returning } from "./seed.ts";
 
 // Every test here starts after the intro and the guide (first-visit.spec.ts has those).
@@ -327,7 +328,14 @@ test("the text stands at the same height in Learn and Reinforce, keyboard or not
   await expect.poll(top).toBe(learn);
 });
 
-test("each typed word brings one more word into view", async ({ page }) => {
+test("each typed word brings one more word of its length into view", async ({ page }) => {
+  // the words ahead are counted by their width: with words of one length, one typed is one more shown
+  await page.route("**/api/learn/portion", async (route) => {
+    const response = await route.fetch();
+    const body: Portions = await response.json();
+    for (const p of body.portions) p.words = p.words.map(() => "fjfj");
+    await route.fulfill({ response, json: body });
+  });
   await toLearn(page);
   const words = async () =>
     (await page.locator("[data-text] > span[data-m]:not(.invisible)").allTextContents()).join("").trim().split(/\s+/)

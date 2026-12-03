@@ -43,7 +43,9 @@
   // mode and the box is never taller than its words
   const lines = 2;
   const SAVING_MS = 400; // a round's save that takes longer says "saving": on a fast connection nothing flickers
-  const AHEAD = 6; // words shown past the one being typed, one at a time, for each line shown
+  // the words shown past the one being typed reach this many lines' worth of letters on from it: the second line
+  // always has words, short ones or long, and a typed word makes room for the next at the end
+  const AHEAD_LINES = 1.5;
   const WORD_MS = 160; // a new word fading in (DESIGN.md, Motion)
 
   let round: Round;
@@ -51,6 +53,7 @@
   let marks = $state<Mark[]>([]);
   let extras = $state<Record<number, string[]>>({});
   let wordOf: number[] = [];
+  let wordAt: number[] = []; // where each word starts in the text
   let pos = $state(0);
   let endAt = $state(-1); // the position after the round's last letter, -1 until it is loaded
   let typed = $state(0);
@@ -74,9 +77,19 @@
   let caretEl = $state<HTMLSpanElement>();
   // the text's line height and font size: read once, not on every key
   let metrics: { lineH: number; fs: number } | null = null;
+  let perLine = $state(0); // letters a line of the text holds, 0 until it is measured
 
   const length = $derived(source.length());
-  const shownUpTo = $derived(source.oneAtATime ? typed + AHEAD * lines : Number.POSITIVE_INFINITY);
+  // the first word not shown yet. Counted in letters, not read from the page: it changes with a typed word,
+  // and a key press reads no layout for it
+  const shownUpTo = $derived.by(() => {
+    if (!source.oneAtATime) return Number.POSITIVE_INFINITY;
+    const words = chars.length ? wordAt.length : 0; // more words came: count again
+    const reach = (wordAt[Math.min(typed, words - 1)] ?? 0) + perLine * AHEAD_LINES;
+    let w = Math.min(typed + 1, words);
+    while (w < words && (wordAt[w] ?? 0) < reach) w++;
+    return w;
+  });
   const next = $derived(chars[pos] ?? "");
   const progress = $derived(
     length.kind === "words" ? Math.min(1, typed / length.n) : started ? 1 - left / length.n : 0,
@@ -97,6 +110,7 @@
     round.append(pieces.map((p) => p.words));
     let word = wordOf.length ? (wordOf[wordOf.length - 1] ?? 0) + 1 : 0;
     for (let i = from; i < round.text.length; i++) {
+      if (wordAt.length === word) wordAt.push(i);
       wordOf.push(word);
       if (round.text[i] === " ") word++;
     }
@@ -111,6 +125,7 @@
     const l = source.length();
     round = new Round(draw, l.kind === "words" ? l.n : 0);
     wordOf = [];
+    wordAt = [];
     try {
       const first = await source.start();
       if (id !== generation) return;
@@ -135,6 +150,7 @@
     }
     await tick();
     textEl?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120, easing: EASE }); // a new round fades in
+    fit();
     shownWords = shownUpTo; // the round's first words came in with it
     place();
   }
@@ -146,10 +162,11 @@
   function place() {
     requestAnimationFrame(measure);
   }
-  // the words that came into view since the last key fade in, one at a time as words are typed: the text
-  // grows a word for each word typed. Opacity only, once a word; nothing with reduced motion.
+  // the words that came into view since the last key fade in: the text grows at its end as words are
+  // typed. Opacity only, once a word; nothing with reduced motion.
   let shownWords = 0;
   function reveal() {
+    if (shownWords < 0) shownWords = shownUpTo;
     if (shownUpTo <= shownWords) return;
     const from = shownWords;
     shownWords = shownUpTo;
@@ -157,17 +174,24 @@
     for (const [i, w] of wordOf.entries())
       if (w >= from && w < shownWords) spans[i]?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: WORD_MS, easing: EASE });
   }
+  /** fit reads the text's sizes, once: its line, its font, and how many letters a line holds. */
+  function fit() {
+    const s = spans[0];
+    if (metrics || !s || !box) return metrics;
+    const cs = getComputedStyle(s);
+    const fs = parseFloat(cs.fontSize);
+    metrics = { lineH: parseFloat(cs.lineHeight) || s.offsetHeight, fs };
+    // every letter is as wide as the first: the font is monospace
+    perLine = Math.floor(box.getBoundingClientRect().width / s.getBoundingClientRect().width);
+    return metrics;
+  }
   function measure() {
+    const m = fit();
     reveal();
     const s = spans[Math.min(pos, spans.length - 1)];
-    if (!s) return;
+    if (!s || !m) return;
     const end = pos >= spans.length;
-    if (!metrics) {
-      const cs = getComputedStyle(s);
-      const fs = parseFloat(cs.fontSize);
-      metrics = { lineH: parseFloat(cs.lineHeight) || s.offsetHeight, fs };
-    }
-    const { lineH, fs } = metrics;
+    const { lineH, fs } = m;
     const line = Math.round(s.offsetTop / lineH);
     // a letter's box runs from the font's ascent to its descent; the caret
     // stands on the letters instead: from just over the capitals to just under the baseline
@@ -374,12 +398,12 @@
     generation++;
     round = k.round;
     round.redraw(draw);
-    ({ chars, marks, extras, wordOf, pos, typed, endAt, live, left } = k);
+    ({ chars, marks, extras, wordOf, wordAt, pos, typed, endAt, live, left } = k);
     app.liveLetters = k.letters;
     started = true;
     pause = "away"; // "your round is kept": any key goes on
     queue = Promise.resolve();
-    shownWords = shownUpTo;
+    shownWords = -1; // a round that comes back comes whole: none of its words fades in
     if (round.lastKey !== null) showClock(round.lastKey);
     place();
     return true;
@@ -396,6 +420,7 @@
       marks: [...marks],
       extras: { ...extras },
       wordOf,
+      wordAt,
       pos,
       typed,
       endAt,

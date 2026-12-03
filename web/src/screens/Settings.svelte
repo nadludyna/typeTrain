@@ -104,7 +104,7 @@
           pending = null;
         }}>{T.settings.cancel}</button
       >
-      <button type="button" class="rounded-lg bg-bad px-3 py-2 text-white" onclick={confirm}
+      <button type="button" class="rounded-lg bg-bad px-3 py-2 text-paper" onclick={confirm}
         >{asking === "learn" ? T.settings.restartLearn : asking === "import" ? T.settings.import : T.settings.reset}</button
       >
     </div>

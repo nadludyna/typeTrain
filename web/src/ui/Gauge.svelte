@@ -34,6 +34,6 @@
   </svg>
   <span class="absolute inset-0 flex flex-col items-center justify-center gap-0.5 leading-none">
     <b class="font-bold uppercase" style:font-size="{size * 0.27}px">{letter}</b>
-    <span class="font-mono font-semibold" style:font-size="{Math.max(11, size * 0.145)}px" style:color={color}>{Math.round(value)}%</span>
+    <span class="finger-text font-mono font-semibold [--finger-deep:45%]" style:font-size="{Math.max(11, size * 0.145)}px" style:--finger={color}>{Math.round(value)}%</span>
   </span>
 </div>

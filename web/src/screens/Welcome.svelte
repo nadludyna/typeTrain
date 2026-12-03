@@ -172,8 +172,8 @@
         {#each line as ch, i (i)}
           {@const now = i === at && !ticked}
           <span
-            class="rounded whitespace-pre {i < at || ticked ? 'text-ink' : now ? '' : 'text-muted'} {now && miss ? 'bg-bad-soft' : ''}"
-            style:color={now ? (miss ? "var(--bad)" : marker(ch)) : undefined}
+            class="rounded whitespace-pre {i < at || ticked ? 'text-ink' : now ? 'finger-text' : 'text-muted'} {now && miss ? 'bg-bad-soft' : ''}"
+            style:--finger={now ? (miss ? "var(--bad)" : marker(ch)) : undefined}
             style:box-shadow={now ? `inset 0 -5px 0 ${miss ? "var(--bad)" : marker(ch)}` : undefined}
             >{ch}</span
           >

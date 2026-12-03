@@ -425,13 +425,12 @@ test("Reinforce: a sprint ends when its time is up", async ({ page }) => {
   await page.getByRole("button", { name: "Reinforce" }).click();
   await page.getByRole("button", { name: "Sprint" }).click();
   await expect.poll(() => counter(page)).toMatch(/^15\b/);
-  const result = page.getByRole("region", { name: "Result" });
-  const until = Date.now() + 25_000;
-  while (!(await result.count()) && Date.now() < until) {
+  // typing stops short of the end: a key pressed as the result shows would put it away and start the next round
+  while (Number.parseInt(await counter(page), 10) > 2) {
     await page.keyboard.press((await untyped(page))[0] ?? "a");
     await page.waitForTimeout(250);
   }
-  await expect(result).toBeVisible();
+  await expect(page.getByRole("region", { name: "Result" })).toBeVisible();
 });
 
 test("Reinforce: a sprint's seconds are written in the page's language", async ({ page }) => {

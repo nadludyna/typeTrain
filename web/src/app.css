@@ -8,6 +8,7 @@
 
 @theme inline {
   --default-transition-duration: 120ms; /* a hover or press: DESIGN.md, Motion */
+  --default-transition-timing-function: var(--ease); /* the one easing, also where a class names none */
   --color-*: initial;
   --color-paper: var(--paper);
   --color-surface: var(--surface); /* cards */

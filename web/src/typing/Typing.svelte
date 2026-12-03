@@ -4,7 +4,7 @@
   // rules of a press are in core/round.ts.
   import { type Snippet, tick, untrack } from "svelte";
   import { fingerColor, otherLayout } from "../core/keys";
-  import { EASE } from "../core/motion";
+  import { EASE, ms, reduced } from "../core/motion";
   import { type Pause, pauseAfter } from "../core/pause";
   import { ApiError } from "../core/api";
   import { type Draw, Mark, Round } from "../core/round";
@@ -149,7 +149,7 @@
       if (id === generation) busy = false;
     }
     await tick();
-    textEl?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120, easing: EASE }); // a new round fades in
+    textEl?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms(120), easing: EASE }); // a new round fades in
     fit();
     shownWords = shownUpTo; // the round's first words came in with it
     place();
@@ -170,7 +170,7 @@
     if (shownUpTo <= shownWords) return;
     const from = shownWords;
     shownWords = shownUpTo;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (reduced()) return;
     for (const [i, w] of wordOf.entries())
       if (w >= from && w < shownWords) spans[i]?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: WORD_MS, easing: EASE });
   }
@@ -456,14 +456,14 @@
       const el = section;
       if (!el || stoodAt < 0) return; // the first drawing: nothing moves
       const dy = stoodAt - el.offsetTop;
-      if (Math.abs(dy) > 1) el.animate([{ translate: `0 ${dy}px` }, { translate: "0 0" }], { duration: MOVE_MS, easing: EASE });
+      if (Math.abs(dy) > 1) el.animate([{ translate: `0 ${dy}px` }, { translate: "0 0" }], { duration: ms(MOVE_MS), easing: EASE });
       place(); // the text moved with the keyboard: the caret goes with it
       const k = kbEl;
       if (!k) return;
       kbAnim?.cancel();
       const away = { opacity: 0, translate: "0 16px" };
       const here = { opacity: 1, translate: "0 0" };
-      kbAnim = k.animate(show ? [away, here] : [here, away], { duration: show ? MOVE_MS : MOVE_MS * 0.75, easing: EASE, fill: show ? "none" : "forwards" });
+      kbAnim = k.animate(show ? [away, here] : [here, away], { duration: ms(show ? MOVE_MS : MOVE_MS * 0.75), easing: EASE, fill: show ? "none" : "forwards" });
       if (!show)
         kbAnim.finished.then(
           () => {

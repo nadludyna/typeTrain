@@ -5,7 +5,7 @@
   // only fades in.
   import { browserKey, layer, Rank } from "../core/route.svelte";
   import { onMount } from "svelte";
-  import { EASE } from "../core/motion";
+  import { EASE, reduced } from "../core/motion";
   import { app } from "../core/state.svelte";
   import Logo from "../ui/Logo.svelte";
 
@@ -43,7 +43,7 @@
     const target = document.querySelector<HTMLElement>("[data-logo]");
     const r = target?.getBoundingClientRect();
     place = r ? { left: r.left, top: r.top } : { left: 32, top: 16 };
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (reduced()) {
       finish();
       return;
     }

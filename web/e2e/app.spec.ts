@@ -930,3 +930,17 @@ test("a round in progress waits in its mode while another mode is open", async (
   await page.keyboard.press(before[8] === " " ? "Space" : (before[8] ?? "a"));
   await expect.poll(typedHere).toBe(9);
 });
+
+test("Reinforce's stats name the slowest pairs' time in the page's language", async ({ page }) => {
+  await page.addInitScript(() => {
+    for (const [k, v] of Object.entries({ lang: "ru", screen: "reinforce", checkedIn: true }))
+      localStorage.setItem(`tt.${k}`, JSON.stringify(v));
+  });
+  await page.goto("/");
+  const demo = execFileSync("go", ["-C", "..", "run", "./tools/demo"], { encoding: "utf8" });
+  expect((await page.request.post("/api/import", { data: demo })).ok()).toBe(true);
+  await page.reload();
+  await page.keyboard.press("Backquote");
+  await expect(page.getByText(/^\d+ мс$/).first()).toBeVisible();
+  await expect(page.getByText(/^\d+ ms$/)).toHaveCount(0);
+});

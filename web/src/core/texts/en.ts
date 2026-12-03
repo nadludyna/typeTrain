@@ -27,6 +27,7 @@ export const en = {
   "live.wpm": "wpm",
   "live.acc": "accuracy",
   "live.seconds": "s",
+  "live.ms": "ms",
   "pause.quiet": "Paused. The clock waits for your next key.",
   "pause.away": "Paused. Your round is kept — press any key to go on.",
   tired: "Your accuracy is slipping. A short break will help.",

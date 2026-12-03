@@ -27,3 +27,27 @@ test("first visit: the logo comes in, a key skips it, the guide goes part by par
   await page.getByRole("button", { name: "Replay guide" }).click();
   await expect(guide).toBeVisible();
 });
+
+test("the guide's light stays whole inside the window on every step", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("/");
+  await page.keyboard.press("x"); // skips the logo
+  const light = page.locator("[data-guide='light']");
+  const RING = 2;
+  for (let step = 1; step <= 5; step++) {
+    await expect(page.getByRole("dialog")).toContainText(`step ${step} of 5`);
+    // the light glides to its part: measured once it has landed
+    await page.evaluate(() =>
+      Promise.all(
+        document
+          .getAnimations()
+          .filter((a) => a.effect?.getComputedTiming().iterations !== Number.POSITIVE_INFINITY)
+          .map((a) => a.finished),
+      ).then(() => undefined),
+    );
+    const b = await light.boundingBox();
+    const room = b ? Math.min(b.x, b.y, 1366 - b.x - b.width, 768 - b.y - b.height) : -1;
+    expect(room, `step ${step}: the ring's room to the window's edge`).toBeGreaterThanOrEqual(RING);
+    await page.keyboard.press("ArrowRight");
+  }
+});

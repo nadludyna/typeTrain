@@ -9,6 +9,7 @@
   import { T } from "../core/texts.svelte";
 
   const PAD = 8; // the light reaches this far round its part
+  const EDGE = 4; // and stays this far inside the window, so its ring is whole
   const CARD_W = 360;
   const PARTS = [
     { key: "modes", at: "nav[aria-label='Modes']" },
@@ -28,14 +29,22 @@
       // the first one shown: a part can stand in two places, one for a phone and one for a wide window
       const r = [...document.querySelectorAll(p.at)].map((e) => e.getBoundingClientRect()).find((b) => b.width && b.height);
       if (!r) return [];
-      return [{ key: p.key, box: { left: r.left - PAD, top: r.top - PAD, width: r.width + 2 * PAD, height: r.height + 2 * PAD } }];
+      const left = Math.max(EDGE, r.left - PAD);
+      const top = Math.max(EDGE, r.top - PAD);
+      const width = Math.min(innerWidth - EDGE, r.right + PAD) - left;
+      const height = Math.min(innerHeight - EDGE, r.bottom + PAD) - top;
+      return [{ key: p.key, box: { left, top, width, height } }];
     });
     // a narrower window may hide parts: stay on one that is there, or end when none is
     if (!parts.length) close();
     else at = Math.min(at, parts.length - 1);
   }
 
-  onMount(measure);
+  onMount(() => {
+    measure();
+    // a part's words are wider in the page's own font: measured again once it is in
+    document.fonts.ready.then(measure, () => {});
+  });
 
   const part = $derived(parts[at]);
   const step = $derived(part && T.guide[part.key]);
@@ -72,6 +81,7 @@
   <div class="fixed inset-0 z-40" role="presentation"></div>
   <div
     aria-hidden="true"
+    data-guide="light"
     class="pointer-events-none fixed z-40 rounded-2xl shadow-[0_0_0_9999px_rgb(0_0_0/.62)] ring-2 ring-accent/70 transition-all duration-200 ease-out"
     style:left="{part.box.left}px"
     style:top="{part.box.top}px"

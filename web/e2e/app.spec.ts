@@ -3,7 +3,7 @@
 
 import { execFileSync } from "node:child_process";
 import { expect, type Page, test } from "@playwright/test";
-import type { Portions } from "../src/core/api-types.ts";
+import type { LearnResult, LearnStats, Portions } from "../src/core/api-types.ts";
 import { returning } from "./seed.ts";
 
 // Every test here starts after the intro and the guide (first-visit.spec.ts has those).
@@ -344,6 +344,36 @@ test("each typed word brings one more word of its length into view", async ({ pa
   const first = (await untyped(page)).join("").split(" ")[0] ?? "";
   for (const ch of `${first} `) await page.keyboard.press(ch === " " ? "Space" : ch);
   await expect.poll(words).toBe(before + 1);
+});
+
+test("the keyboard stands at the same height on a new letter's card and at Learn's end", async ({ page }) => {
+  test.slow(); // a whole round at a human pace, beside the other tests
+  // the round opens the last letter: its card comes, then Learn's end
+  await page.route("**/api/learn/results", async (route) => {
+    const response = await route.fetch();
+    const body: LearnResult = await response.json();
+    body.newLetter = "k";
+    await route.fulfill({ response, json: body });
+  });
+  await toLearn(page);
+  const top = () =>
+    page.getByRole("region", { name: "Keyboard" }).evaluate((el) => Math.round(el.getBoundingClientRect().top));
+  const typing = await top();
+  await page.route("**/api/learn/stats", async (route) => {
+    const response = await route.fetch();
+    const body: LearnStats = await response.json();
+    for (const l of body.letters) l.open = true;
+    body.unlocked = body.letters.length;
+    await route.fulfill({ response, json: body });
+  });
+  await typeRound(page);
+  await expect(page.getByRole("region", { name: "Result" })).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("status")).toBeVisible();
+  await expect.poll(top, { message: "a new letter's card" }).toBe(typing);
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { name: "Every letter is yours!" })).toBeVisible();
+  await expect.poll(top, { message: "Learn's end" }).toBe(typing);
 });
 
 test("Tab starts the round again", async ({ page }) => {

@@ -44,6 +44,8 @@
 
 <!-- in the places of the typing screen: the letter where the text stands, the keyboard where it stands -->
 <div class="enter flex w-full flex-1 flex-col gap-7" role="status" aria-label="{T.letter.newTitle}: {letter}">
+  <!-- the card and its keys together are no taller than the text and its line: the keyboard stands where it always does -->
+  <div class="flex flex-none flex-col gap-2.5">
   <div class="flex h-[140px] flex-none items-center gap-7">
     <span
       class="pop relative grid size-[92px] flex-none place-items-center rounded-[18px] text-[46px] font-semibold text-[#f5f5f7] uppercase [text-shadow:0_2px_2px_rgb(0_0_0/.35)]"
@@ -61,7 +63,7 @@
     </div>
   </div>
 
-  <div class="flex items-center gap-6 text-sm font-medium text-sub">
+  <div class="flex items-center gap-6 text-sm font-medium text-sub max-md:flex-wrap max-md:gap-x-4 max-md:gap-y-2">
     <span class="flex items-center gap-3">
       <span class="h-1 w-40 overflow-hidden rounded-full bg-track">
         {#if !held}
@@ -73,6 +75,7 @@
     <span class="ml-auto"></span>
     <span class="flex items-center gap-1.5"><kbd class="kbd">{T.letter.anyKey}</kbd>{T.letter.start}</span>
     {#if !held}<span class="flex items-center gap-1.5"><kbd class="kbd">esc</kbd>{T.letter.hold}</span>{/if}
+  </div>
   </div>
 
   <Board next={letter} {open} />

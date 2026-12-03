@@ -56,7 +56,7 @@
         <span class="rounded-md bg-accent/15 px-2 py-0.5 text-sm font-semibold text-accent-text">{T.letter.newTitle}</span>
         <span class="font-mono text-sm text-sub">{T.letter.openOf(open.size, app.learn?.letters.length ?? 26)}</span>
       </span>
-      <b class="text-[36px] leading-none font-bold" style:color>{key ? T.fingers[key.finger]?.replace(/^./, (c) => c.toUpperCase()) : ""}</b>
+      <b class="finger-text text-[36px] leading-none font-bold" style:--finger={color}>{key ? T.fingers[key.finger]?.replace(/^./, (c) => c.toUpperCase()) : ""}</b>
       <span class="text-[15px] font-medium text-sub">{where}</span>
     </div>
   </div>

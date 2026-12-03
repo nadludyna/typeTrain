@@ -7,7 +7,7 @@ import { type Change, delta, type Measure, type MeasureKind } from "./result";
 
 // bar: the colour of a measure's scale short of its mark (reaching it turns it green)
 export const MEASURE: Record<MeasureKind, { color: string; bar: string; label: () => string; unit: () => string }> = {
-  accuracy: { color: "text-good", bar: "var(--color-accent)", label: () => T.result.accuracy, unit: () => "%" },
+  accuracy: { color: "text-good-text", bar: "var(--color-accent)", label: () => T.result.accuracy, unit: () => "%" },
   speed: { color: "text-accent-text", bar: "var(--color-accent)", label: () => T.result.speed, unit: () => T.live.wpm },
   steadiness: { color: "text-steady", bar: "var(--color-steady)", label: () => T.result.steadiness, unit: () => "%" },
 };
@@ -29,7 +29,7 @@ export interface Chip {
 }
 
 const TONE = {
-  up: "bg-good/15 text-good",
+  up: "bg-good/15 text-good-text",
   down: "bg-bad-soft text-bad",
   flat: "bg-raised text-sub",
   gold: "bg-accent/15 text-accent-text",

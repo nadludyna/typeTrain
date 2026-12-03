@@ -35,7 +35,10 @@
 
 <!-- in the places of the typing screen: the title and the way on where the text stands, the keyboard where it stands -->
 <section class="enter flex w-full flex-1 flex-col gap-7">
-  <div class="flex h-[140px] flex-none flex-col justify-between">
+  <!-- the card and its keys together are no taller than the text and its line: the keyboard stands where it always does -->
+  <div class="flex flex-none flex-col gap-2.5">
+  <!-- on a phone the card is as tall as its two rows -->
+  <div class="flex h-[140px] flex-none flex-col justify-between max-md:h-auto max-md:gap-4">
     <div class="flex items-baseline gap-4">
       <h2 class="text-[28px] leading-tight font-bold">{T.finish.title}</h2>
       <p class="font-mono text-sm text-sub">{T.finish.took(letters.length, days, app.learn?.history.count ?? 0)}</p>
@@ -61,6 +64,7 @@
     <span class="flex items-center gap-1.5"><kbd class="kbd">enter</kbd>{T.finish.start}</span>
     <span class="flex items-center gap-1.5"><kbd class="kbd">esc</kbd>{T.finish.stay}</span>
   </span>
+  </div>
 
   <Board open={all} />
 </section>

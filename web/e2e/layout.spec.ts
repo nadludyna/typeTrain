@@ -131,7 +131,7 @@ for (const size of SIZES) {
               await expect(stats).toBeVisible();
               await check(page, `${screen}: stats`);
               if (size.width >= LAPTOP.width && size.height >= LAPTOP.height) {
-                // on a laptop the stats are one screen: nothing hides below, "esc back" included
+                // on a laptop the stats are one screen: nothing hides below
                 // read until the stats are scaled to the room (ui/fit.ts follows their height a frame later)
                 const hidden = () =>
                   stats.evaluate((el) =>

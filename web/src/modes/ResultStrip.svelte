@@ -19,12 +19,12 @@
 </script>
 
 <section class="enter flex h-full w-full flex-col justify-center gap-2.5 font-ui" aria-label="Result">
-  <div class="flex items-center gap-6">
+  <div class="flex items-center gap-6 max-md:gap-3">
     {#if main}
-      <b class="font-mono text-[52px] leading-none font-semibold text-ink tabular-nums"
-        >{Math.round(main.value)}<span class="ml-1 text-2xl text-sub">{MEASURE[main.kind].unit()}</span></b
+      <b class="font-mono text-[52px] leading-none font-semibold whitespace-nowrap text-ink tabular-nums max-md:text-4xl"
+        >{Math.round(main.value)}<span class="ml-1 text-2xl text-sub max-md:text-base">{MEASURE[main.kind].unit()}</span></b
       >
-      <span class="w-56 flex-none max-md:w-28"><ResultScale m={main} color={MEASURE[main.kind].bar} /></span>
+      <span class="w-56 flex-none max-md:w-auto max-md:min-w-0 max-md:flex-1"><ResultScale m={main} color={MEASURE[main.kind].bar} /></span>
       <span class="flex items-center gap-2 whitespace-nowrap">
         <Chip chip={deltaChip(main)} mono />
         <span class="text-sm text-sub max-md:hidden">{against(main)}</span>
@@ -34,9 +34,9 @@
       {#each result.changes as c (c.kind)}<Chip chip={changeChip(c)} big />{/each}
     </span>
   </div>
-  <div class="flex items-baseline gap-6 whitespace-nowrap max-md:flex-wrap max-md:gap-y-2">
+  <div class="flex items-baseline gap-6 whitespace-nowrap max-md:gap-3">
     {#if main}
-      <span class="caption {MEASURE[main.kind].color}"
+      <span class="caption min-w-0 truncate {MEASURE[main.kind].color}"
         >{MEASURE[main.kind].label()}{#if main.mark !== undefined}&ensp;·&ensp;{markLabel(main)}{/if}</span
       >
     {/if}
@@ -47,7 +47,7 @@
         <span class="text-sm {MEASURE[m.kind].color}">{MEASURE[m.kind].label()}</span>
       </span>
     {/each}
-    <span class="ml-auto flex items-center gap-6 text-sm font-medium text-sub">
+    <span class="ml-auto flex flex-none items-center gap-6 text-sm font-medium text-sub">
       {#if result.tired}<span>{T.tired}</span>{/if}
       <span class="flex items-center gap-1.5"><kbd class="kbd">tab</kbd>{T.result.next}</span>
     </span>

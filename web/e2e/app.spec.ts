@@ -239,6 +239,33 @@ test("Basics: a step's segment of the road fills a fifth with each line", async 
   await expect(segment).toHaveAccessibleName("Index fingers on F and J: 1 of 5 lines");
 });
 
+test("a round's result fits a phone's width, in Russian", async ({ page }) => {
+  test.slow(); // a whole round at a human pace, beside the other tests
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => {
+    for (const [k, v] of Object.entries({ lang: "ru", screen: "learn", checkedIn: true }))
+      localStorage.setItem(`tt.${k}`, JSON.stringify(v));
+  });
+  await page.goto("/");
+  await expect(page.getByRole("region", { name: "Text to type" })).toHaveAttribute("aria-busy", "false");
+  await typeRound(page);
+  const result = page.getByRole("region", { name: "Result" });
+  await expect(result).toBeVisible();
+  const out = await result.evaluate((section) => {
+    const frame = section.getBoundingClientRect();
+    return [...section.querySelectorAll("b, span")]
+      .filter((e) => {
+        const r = e.getBoundingClientRect();
+        return (
+          r.width > 0 &&
+          (r.left < frame.left - 1 || r.right > frame.right + 1 || r.top < frame.top - 1 || r.bottom > frame.bottom + 1)
+        );
+      })
+      .map((e) => e.textContent?.trim().slice(0, 20));
+  });
+  expect(out, "nothing of the result sticks out of it").toEqual([]);
+});
+
 test("a Learn round is typed and saved, its result stands where the text was, and Enter goes on", async ({ page }) => {
   test.slow(); // a whole round at a human pace, beside the other tests
   await toLearn(page);

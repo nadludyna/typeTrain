@@ -49,9 +49,11 @@ async function settled(page: Page) {
 
 async function check(page: Page, state: string) {
   await settled(page);
+  // what the page looked like when it was off, should it not settle by itself: in the failure's message, which
+  // every reporter prints (CI's github reporter shows no console output)
+  let atFirst = "";
   const first = await page.evaluate(layoutProblems, FONTS);
   if (first.length) {
-    // what the page looked like when it was off, should it settle by itself (printed in CI's log)
     const sizes = await page.evaluate(() => {
       const box = (el: Element | null) => el && JSON.stringify(el.getBoundingClientRect().toJSON());
       const region = document.querySelector("main section[aria-label]");
@@ -63,10 +65,12 @@ async function check(page: Page, state: string) {
         fonts: [...document.fonts].filter((f) => f.status !== "loaded").map((f) => `${f.family} ${f.status}`),
       };
     });
-    console.log(`${state}: at first ${JSON.stringify(first)}, ${JSON.stringify(sizes)}`);
+    atFirst = `; at first ${JSON.stringify(first)}, ${JSON.stringify(sizes)}`;
   }
   // a screen scaled to its room settles within a few frames; one that stays off fails
-  await expect.poll(() => page.evaluate(layoutProblems, FONTS), { message: state, timeout: 3000 }).toEqual([]);
+  await expect
+    .poll(() => page.evaluate(layoutProblems, FONTS), { message: `${state}${atFirst}`, timeout: 3000 })
+    .toEqual([]);
 }
 
 for (const size of SIZES) {

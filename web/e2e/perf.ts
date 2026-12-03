@@ -119,7 +119,10 @@ async function oneRun(browser: Browser, cpu: number) {
 
 type Runs = { fast: Awaited<ReturnType<typeof oneRun>>[]; slow: Awaited<ReturnType<typeof oneRun>>[] };
 
-const browser = await chromium.launch({ channel: process.env.TT_BROWSER || undefined });
+const browser = await chromium.launch({
+  channel: process.env.TT_BROWSER || undefined,
+  executablePath: process.env.TT_CHROMIUM || undefined,
+});
 
 async function measure(): Promise<Runs> {
   const out: Runs = { fast: [], slow: [] };

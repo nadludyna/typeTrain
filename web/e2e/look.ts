@@ -186,7 +186,8 @@ async function serve(tree: string, run: () => Promise<void>) {
   const npm = process.platform === "win32" ? "npm.cmd" : "npm";
   if (!existsSync(join(web, "node_modules"))) execFileSync(npm, ["ci"], { cwd: web, stdio: "inherit", shell: true });
   execFileSync(npm, ["run", "build"], { cwd: web, stdio: "inherit", shell: true });
-  const bin = join(mkdtempSync(join(tmpdir(), "tt-look-")), "server");
+  // Windows starts a program only by a name that ends in .exe
+  const bin = join(mkdtempSync(join(tmpdir(), "tt-look-")), process.platform === "win32" ? "server.exe" : "server");
   execFileSync("go", ["build", "-o", bin, "./cmd/typetrain"], { cwd: tree, stdio: "inherit" });
   if (await serving()) throw new Error(`look: something already serves :${port}`);
   const server: ChildProcess = spawn(bin, [], {

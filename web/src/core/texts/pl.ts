@@ -132,7 +132,7 @@ export const pl: Table = {
   "stats.up": "+{d} ostatnio",
   "stats.down": "{d} ostatnio",
   "stats.steady": "stabilnie",
-  "stats.clean": "czystych rund z rzędu",
+  "stats.clean": "czysta seria",
   "stats.record": "twój rekord",
   "stats.notYet": "jeszcze brak",
   "stats.best": "rekord {n}",

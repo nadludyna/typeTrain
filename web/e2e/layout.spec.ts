@@ -26,8 +26,10 @@ const FONTS = ["Geist Mono", "Space Grotesk"];
 const SCREENS: ("welcome" | "learn" | "reinforce")[] = ["welcome", "learn", "reinforce"];
 
 let demo = "";
+let clean = ""; // Reinforce ends on a clean round: its stats show a clean streak at its record
 test.beforeAll(() => {
   demo = execFileSync("go", ["-C", "..", "run", "./tools/demo"], { encoding: "utf8" });
+  clean = execFileSync("go", ["-C", "..", "run", "./tools/demo", "-clean"], { encoding: "utf8" });
 });
 
 /** settled waits until every animation that ends has ended. */
@@ -43,15 +45,33 @@ async function settled(page: Page) {
       ),
     )
     .toBe(0);
-  // and two frames more: what changed size meanwhile is scaled to the room in the frame after (ui/fit.ts)
-  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  // and the zoom each screen is scaled to its room by (ui/fit.ts) stays the same for a few frames: what changed size
+  // is scaled in the frame after, and a screen that keeps scaling itself, frame after frame, is broken even in the
+  // frames it looks right
+  await expect
+    .poll(
+      () =>
+        page.evaluate(async () => {
+          const zooms = () => [...document.querySelectorAll<HTMLElement>("[style*='zoom']")].map((el) => el.style.zoom);
+          const first = zooms().join();
+          for (let i = 0; i < 6; i++) {
+            await new Promise((r) => requestAnimationFrame(r));
+            if (zooms().join() !== first) return false;
+          }
+          return true;
+        }),
+      { message: "the zoom settles", timeout: 3000 },
+    )
+    .toBe(true);
 }
 
 async function check(page: Page, state: string) {
   await settled(page);
+  // what the page looked like when it was off, should it not settle by itself: in the failure's message, which
+  // every reporter prints (CI's github reporter shows no console output)
+  let atFirst = "";
   const first = await page.evaluate(layoutProblems, FONTS);
   if (first.length) {
-    // what the page looked like when it was off, should it settle by itself (printed in CI's log)
     const sizes = await page.evaluate(() => {
       const box = (el: Element | null) => el && JSON.stringify(el.getBoundingClientRect().toJSON());
       const region = document.querySelector("main section[aria-label]");
@@ -63,10 +83,12 @@ async function check(page: Page, state: string) {
         fonts: [...document.fonts].filter((f) => f.status !== "loaded").map((f) => `${f.family} ${f.status}`),
       };
     });
-    console.log(`${state}: at first ${JSON.stringify(first)}, ${JSON.stringify(sizes)}`);
+    atFirst = `; at first ${JSON.stringify(first)}, ${JSON.stringify(sizes)}`;
   }
   // a screen scaled to its room settles within a few frames; one that stays off fails
-  await expect.poll(() => page.evaluate(layoutProblems, FONTS), { message: state, timeout: 3000 }).toEqual([]);
+  await expect
+    .poll(() => page.evaluate(layoutProblems, FONTS), { message: `${state}${atFirst}`, timeout: 3000 })
+    .toEqual([]);
 }
 
 for (const size of SIZES) {
@@ -124,6 +146,15 @@ for (const size of SIZES) {
             await page.keyboard.press("Escape");
             await expect(page.getByRole("dialog")).toHaveCount(0);
           }
+
+          // the stats at the longest words their tiles have: the demo's "none yet" above, here "personal best"
+          expect((await page.request.post("/api/import", { data: clean })).ok()).toBe(true);
+          await page.evaluate(() => localStorage.setItem("tt.screen", JSON.stringify("reinforce")));
+          await page.reload();
+          await expect(page.getByRole("region", { name: /./ }).first()).toBeVisible();
+          await page.keyboard.press("Backquote");
+          await expect(page.getByRole("region", { name: `${t("nav.reinforce")} ${t("nav.stats")}` })).toBeVisible();
+          await check(page, "reinforce: stats of a clean streak at its record");
         });
       }
     }

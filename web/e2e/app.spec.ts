@@ -124,6 +124,18 @@ test("Basics: a key during the tick after a line goes on at once, and is not los
   expect(typed).toBe(line.startsWith("f") ? 1 : 0);
 });
 
+test("Basics: the space to type is marked in its own cell, with no sign drawn over the letters", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Reach up to the top row" }).click();
+  const shown = page.locator("main p[aria-label]");
+  const line = (await shown.getAttribute("aria-label")) ?? "";
+  for (const ch of line.slice(0, line.indexOf(" "))) await page.keyboard.press(ch);
+  // the space is the next key: its cell is marked, and it still holds a space, as wide as every other cell
+  const next = shown.locator("> span[style*='box-shadow']");
+  await expect(next).toHaveCount(1);
+  expect(await next.evaluate((el) => el.textContent)).toBe(" ");
+});
+
 test("Basics: a step's tab is ticked only when its five lines are typed through", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Index fingers on F and J" })).toBeVisible();

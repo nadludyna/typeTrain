@@ -175,7 +175,7 @@
             class="rounded whitespace-pre {i < at || ticked ? 'text-ink' : now ? '' : 'text-muted'} {now && miss ? 'bg-bad-soft' : ''}"
             style:color={now ? (miss ? "var(--bad)" : marker(ch)) : undefined}
             style:box-shadow={now ? `inset 0 -5px 0 ${miss ? "var(--bad)" : marker(ch)}` : undefined}
-            >{ch === " " && now ? "␣" : ch}</span
+            >{ch}</span
           >
         {/each}
         <!-- beside the line, out of its width: the line stays centred with the tick or without it; drawn, as no font of

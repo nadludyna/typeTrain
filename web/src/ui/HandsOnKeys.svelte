@@ -43,6 +43,9 @@
   const palm = $derived(dark ? "#1f1f24" : "#8a8a93");
   const finger = $derived(dark ? "#2a2a31" : "#9d9da6");
   const edge = $derived(dark ? "rgb(255 255 255/.16)" : "rgb(255 255 255/.75)");
+  // the finger in use gets a thin rim of its own: on a key of the same colour it would melt into the key
+  const rim = $derived(dark ? "rgb(255 255 255/.6)" : "rgb(0 0 0/.4)");
+  const RIM = 1.6; // its width, in the drawing's units; the calm edge is 1.2
   const fingerOf = $derived(new Map(app.layout?.rows.flat().map((k) => [k.char, FINGERS.indexOf(k.finger)]) ?? []));
 
   // key centres in the board's own pixels (the screen round it may be scaled)
@@ -112,9 +115,16 @@
     >
       <svg viewBox="0 {TOP} 100 96" class="size-full overflow-visible [filter:drop-shadow(0_4px_6px_rgb(0_0_0/.35))] [mask-image:linear-gradient(to_bottom,#000_78%,transparent)]">
         {#each PATHS as d, i (i)}
-          <path {d} fill={hand?.finger === i ? COLOR[hand?.right ? 7 - i : i] : finger} stroke={edge} stroke-width="1.2" />
+          {@const lit = hand?.finger === i}
+          <path {d} fill={lit ? COLOR[hand?.right ? 7 - i : i] : finger} stroke={lit ? rim : edge} stroke-width={lit ? RIM : 1.2} />
         {/each}
-        <path transform="translate(0 6) rotate(48 71 66)" d={THUMB} fill={hand?.finger === 4 ? "#e9e9ee" : finger} stroke={edge} stroke-width="1.2" />
+        <path
+          transform="translate(0 6) rotate(48 71 66)"
+          d={THUMB}
+          fill={hand?.finger === 4 ? "#e9e9ee" : finger}
+          stroke={hand?.finger === 4 ? rim : edge}
+          stroke-width={hand?.finger === 4 ? RIM : 1.2}
+        />
         <path transform="translate(0 6)" d={PALM} fill={palm} stroke={edge} stroke-width="1.2" />
       </svg>
     </div>

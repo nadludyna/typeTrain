@@ -25,6 +25,10 @@
     "M14.5 50C14.5 43 20 39.5 28 38.8C34 38.2 39.5 37.8 44.5 37.8C49.5 37.8 55 38.2 61 38.8C69 39.5 74.5 43 74.5 50C74.5 60 71 68 66 74L64 84H25L23 74C18 68 14.5 60 14.5 50Z";
   const TOP = -12; // the drawing's viewBox starts here
   const SIZE = 0.7; // the hand smaller than the home row would give it: it points, and is seen, without covering the row
+  // The hand is taller than the rows under the home row, so its palm always reaches the board's lower
+  // edge. It fades out over the case's lower lip and is gone before the edge: the layer is a few pixels
+  // taller than the case, and a hand cut there shows under the keyboard.
+  const FADE = "linear-gradient(to bottom, #000 calc(100% - 44px), transparent calc(100% - 12px))";
 
   const f1 = (n: number) => n.toFixed(1);
   const p = (x: number, y: number) => `${f1(x)} ${f1(y)}`;
@@ -101,8 +105,13 @@
 </script>
 
 <!-- One layer drawn once; a key only moves it and swaps which finger is lit. -->
-<!-- clipped to the board, so the hand never runs into the footer under it -->
-<div aria-hidden="true" class="pointer-events-none absolute inset-0 z-10 overflow-hidden rounded-[18px]">
+<!-- clipped to the board and faded out at its lower edge, so the hand never runs into the footer under it -->
+<div
+  aria-hidden="true"
+  data-hand-layer
+  class="pointer-events-none absolute inset-0 z-10 overflow-hidden rounded-[18px]"
+  style:mask-image={FADE}
+>
   {#if scale}
     <div
       class="absolute top-0 left-0 origin-center will-change-transform {hand ? '' : 'invisible'}"

@@ -221,7 +221,7 @@
             <span class="caption">{T.stats.slowPairs}</span>
             {#each app.reinforce.pairs.slice(0, 8) as p (p.pair)}
               <span class="flex items-baseline gap-1.5 whitespace-nowrap"
-                ><b class="rounded-lg bg-raised px-2 py-0.5 font-mono text-base">{p.pair}</b><span class="font-mono text-sm text-sub">{Math.round(p.cost)} ms</span></span
+                ><b class="rounded-lg bg-raised px-2 py-0.5 font-mono text-base">{p.pair}</b><span class="font-mono text-sm text-sub">{Math.round(p.cost)} {T.live.ms}</span></span
               >
             {/each}
           </div>

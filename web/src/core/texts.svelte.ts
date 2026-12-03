@@ -92,7 +92,7 @@ function build(lang: Lang) {
       github: s("footer.github"),
     },
     what: { learn: s("what.learn"), reinforce: s("what.reinforce") },
-    live: { wpm: s("live.wpm"), acc: s("live.acc"), seconds: s("live.seconds") },
+    live: { wpm: s("live.wpm"), acc: s("live.acc"), seconds: s("live.seconds"), ms: s("live.ms") },
     kind: {
       label: s("kind.label"),
       "": s("kind.usual"),

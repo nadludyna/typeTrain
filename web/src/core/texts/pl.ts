@@ -28,6 +28,7 @@ export const pl: Table = {
   "live.wpm": "sł./min",
   "live.acc": "celność",
   "live.seconds": "s",
+  "live.ms": "ms",
   "pause.quiet": "Pauza. Zegar czeka na następny klawisz.",
   "pause.away": "Pauza. Runda jest zachowana — naciśnij dowolny klawisz, by kontynuować.",
   tired: "Celność spada. Krótka przerwa pomoże.",

@@ -131,7 +131,7 @@ export const ru: Table = {
   "stats.up": "+{d} недавно",
   "stats.down": "{d} недавно",
   "stats.steady": "ровно",
-  "stats.clean": "чистых раундов подряд",
+  "stats.clean": "чистая серия",
   "stats.record": "твой рекорд",
   "stats.notYet": "пока нет",
   "stats.best": "рекорд {n}",

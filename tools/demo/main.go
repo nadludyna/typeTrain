@@ -1,10 +1,13 @@
 // Command demo prints a made-up history of every mode as an import file, to
 // look at the screens with data in them: go run ./tools/demo > demo.json,
-// then Import in the settings. The same seed gives the same file.
+// then Import in the settings. The same seed gives the same file. -clean ends
+// Reinforce on a round without a miss: its stats show a clean streak at its
+// record, the longest words that tile has.
 package main
 
 import (
 	"encoding/json"
+	"flag"
 	"fmt"
 	"math"
 	"math/rand"
@@ -20,7 +23,9 @@ import (
 )
 
 func main() {
-	f, err := build(time.Now(), 1)
+	clean := flag.Bool("clean", false, "end Reinforce on a round without a miss")
+	flag.Parse()
+	f, err := build(time.Now(), 1, *clean)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "demo:", err)
 		os.Exit(1)
@@ -40,7 +45,7 @@ const (
 	roundWords      = 30
 )
 
-func build(now time.Time, seed int64) (app.File, error) {
+func build(now time.Time, seed int64, clean bool) (app.File, error) {
 	cfg := config.Default()
 	w, err := trainer.LoadWords(cfg, seed)
 	if err != nil {
@@ -64,6 +69,9 @@ func build(now time.Time, seed int64) (app.File, error) {
 	for i := range reinforceRounds {
 		acc := 0.95 + rng.Float64()*0.03
 		wpm := 38 + 16*float64(i)/reinforceRounds + (rng.Float64()-0.5)*8
+		if clean && i == reinforceRounds-1 {
+			acc = 1
+		}
 		r := round(rng, words[:500], acc, wpm, at(learnRounds+i, all), storage.ModeReinforce)
 		r.Unlocked, r.Level = lastLetters, reinforceLevel
 		f.Rounds = append(f.Rounds, r)

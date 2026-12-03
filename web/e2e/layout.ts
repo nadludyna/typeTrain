@@ -4,8 +4,8 @@
 
 /** layoutProblems: text cut by its box, boxes sticking out of the window,
  * controls overlapping, text drawn over text, empty holes around the text, a
- * button's label off its centre, and text in a font other than the two of the
- * theme, or a letter the theme's font cannot draw. */
+ * button's label off its centre, a caption on more than one line, and text in a
+ * font other than the two of the theme, or a letter the theme's font cannot draw. */
 export function layoutProblems(fonts: string[]): string[] {
   const out: string[] = [];
   const letters = new Map<string, Set<string>>(); // the letters each font is asked to draw
@@ -54,6 +54,14 @@ export function layoutProblems(fonts: string[]): string[] {
       for (const n of el.childNodes) if (n.nodeType === Node.TEXT_NODE) for (const c of n.textContent ?? "") set.add(c);
       letters.set(font, set);
     }
+  }
+  // a caption is a label on one line: one that takes two pushes down what is under it, and only for some of the
+  // values beside it, at some zooms
+  for (const el of all.filter((e) => e.classList.contains("caption"))) {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const lines = new Set([...range.getClientRects()].filter((r) => r.width > 1).map((r) => Math.round(r.bottom)));
+    if (lines.size > 1) out.push(`wraps: ${name(el)} takes ${lines.size} lines`);
   }
   const controls = all.filter((el) =>
     el.matches("button, a[href], input, select, textarea, [role=spinbutton], [role=radio], [role=tab]"),

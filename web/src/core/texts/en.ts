@@ -130,7 +130,7 @@ export const en = {
   "stats.up": "+{d} lately",
   "stats.down": "{d} lately",
   "stats.steady": "steady",
-  "stats.clean": "clean rounds in a row",
+  "stats.clean": "clean streak",
   "stats.record": "personal best",
   "stats.notYet": "none yet",
   "stats.best": "best {n}",

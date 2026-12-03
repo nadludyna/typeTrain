@@ -5,31 +5,64 @@
 
 const MAX = 1.35;
 
+export interface Size {
+  width: number;
+  height: number;
+}
+
+/** zoomer decides the zoom from the size the content has at the zoom it set last; null keeps that zoom. narrow:
+ * below 768 px the screen takes the full width and reflows instead, so only its height counts there.
+ *
+ * Content does not always scale in proportion: a label that just fits its line at one zoom takes two at a slightly
+ * larger one, as the browser sets letters on whole pixels. So a zoom the content turned out too big at is not tried
+ * again in the same room: else the content would grow, wrap, shrink, unwrap and grow again, every frame. */
+export function zoomer(max: number) {
+  const STEP = 0.005; // growing by less is not worth laying the page out again
+  let zoom = 1;
+  let over = Number.POSITIVE_INFINITY; // the smallest zoom the content was too big at, in this room
+  let roomWas = { width: 0, height: 0 };
+  return {
+    next(size: Size, room: Size, narrow = false): number | null {
+      const width = size.width / zoom;
+      const height = size.height / zoom;
+      if (!width || !height) return null;
+      if (room.width !== roomWas.width || room.height !== roomWas.height) {
+        roomWas = { width: room.width, height: room.height };
+        over = Number.POSITIVE_INFINITY;
+      }
+      const tooBig = size.height > room.height + 0.5 || (!narrow && size.width > room.width + 0.5);
+      if (tooBig) over = Math.min(over, zoom);
+      const fits = Math.min(narrow ? 1 : max, narrow ? 1 : room.width / width, room.height / height, over - STEP);
+      // rounded down, as the page sets it: a zoom rounded up could leave the content a fraction too big
+      const z = Math.floor(fits * 1000) / 1000;
+      if (tooBig ? z >= zoom : z < zoom + STEP) return null;
+      zoom = z;
+      return z;
+    },
+  };
+}
+
 /** fit; scroll: below 768 px let the page scroll it instead of shrinking it to the window's height (the stats). */
 export function fit(node: HTMLElement, scroll = false) {
   const parent = node.parentElement;
   if (!parent) return {};
   let frame = 0;
-  let zoom = 1;
+  let zoomed = zoomer(MAX);
   const wide = window.matchMedia("(min-width: 768px)");
   const update = () => {
     frame = 0;
-    // its size at full scale, from the size it has now: no reset, so no extra layout
-    const box = node.getBoundingClientRect();
-    const width = box.width / zoom;
-    const height = box.height / zoom;
-    if (!width || !height) return;
     if (scroll && !wide.matches) {
-      if (zoom !== 1) node.style.zoom = "";
-      zoom = 1;
+      node.style.zoom = "";
+      zoomed = zoomer(MAX);
       return;
     }
-    // below 768 px the screen takes the full width and reflows instead, so only its height counts there
-    const byWidth = wide.matches ? parent.clientWidth / width : 1;
-    const z = Math.min(wide.matches ? MAX : 1, byWidth, parent.clientHeight / height);
-    if (Math.abs(z - zoom) < 0.005) return; // the same size: nothing to lay out again
-    zoom = z;
-    node.style.zoom = z === 1 ? "" : z.toFixed(3);
+    // its size at full scale, from the size it has now: no reset, so no extra layout
+    const box = node.getBoundingClientRect();
+    // the room's width with its scrollbar, which shows only while the content is too big: else the room would change
+    // as the content shrinks to it, and zoomer would try again the zoom it found too big
+    const room = { width: parent.offsetWidth, height: parent.clientHeight };
+    const z = zoomed.next(box, room, !wide.matches);
+    if (z !== null) node.style.zoom = z === 1 ? "" : `${z}`;
   };
   const soon = () => {
     if (!frame) frame = requestAnimationFrame(update);

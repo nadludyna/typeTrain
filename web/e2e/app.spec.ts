@@ -104,6 +104,15 @@ for (const lang of ["en", "ru"]) {
     const tops = new Set<number>();
     for (let step = 0; step < 5; step++) {
       await expect(line).toBeVisible();
+      // a step comes in moving up: measured once it has landed
+      await page.evaluate(() =>
+        Promise.all(
+          document
+            .getAnimations()
+            .filter((a) => a.effect?.getComputedTiming().iterations !== Number.POSITIVE_INFINITY)
+            .map((a) => a.finished),
+        ).then(() => undefined),
+      );
       const [frame, box] = [await section.boundingBox(), await line.boundingBox()];
       expect(box?.x, `step ${step + 1} starts in the frame`).toBeGreaterThanOrEqual(frame?.x ?? 0);
       expect((box?.x ?? 0) + (box?.width ?? 0), `step ${step + 1} ends in the frame`).toBeLessThanOrEqual(

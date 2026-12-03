@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FIRST, line, STEPS } from "./basics";
+import { FIRST, line, STEPS, WIDEST } from "./basics";
 
 /** seeded is a small repeatable random, so a failing line can be seen again. */
 function seeded(seed: number) {
@@ -29,6 +29,14 @@ describe("Basics lines", () => {
         expect(l).not.toMatch(/^ | $| {2}/);
         for (const ch of l.replace(/ /g, "")) expect(allowed[step]?.has(ch), `${ch} in step ${step}: ${l}`).toBe(true);
       }
+    }
+  });
+
+  it("makes no line wider than the widest its step names", () => {
+    for (let step = 0; step < STEPS; step++) {
+      expect(FIRST[step]?.length).toBeLessThanOrEqual(WIDEST[step] ?? 0);
+      for (let seed = 1; seed <= 500; seed++)
+        expect(line(step, seeded(seed)).length, `step ${step}`).toBeLessThanOrEqual(WIDEST[step] ?? 0);
     }
   });
 

@@ -2,6 +2,7 @@
   // The page's short messages, low over the footer, clear of the text and the
   // mode's controls: they rise in and fade away.
   import { fade, fly } from "svelte/transition";
+  import { ms } from "../core/motion";
   import { drop, toasts } from "./messages.svelte";
 </script>
 
@@ -9,8 +10,8 @@
   {#each toasts as t (t.id)}
     <div
       class="pointer-events-auto flex items-center gap-3 rounded-xl border border-line bg-raised px-4 py-2 text-sm text-ink shadow-lg"
-      in:fly={{ y: 8, duration: 140 }}
-      out:fade={{ duration: 120 }}
+      in:fly={{ y: 8, duration: ms(140) }}
+      out:fade={{ duration: ms(120) }}
     >
       <span>{t.text}</span>
       {#if t.action}

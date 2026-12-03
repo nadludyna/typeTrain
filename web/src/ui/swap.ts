@@ -6,9 +6,8 @@
 // simply made.
 
 import { flushSync } from "svelte";
-import { EASE } from "../core/motion";
+import { EASE, reduced } from "../core/motion";
 
-const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const KINDS = ["vt-circle", "vt-fade"];
 // the change in motion now: a second click starts a new one and the browser drops the first
 let current: ViewTransition | undefined;

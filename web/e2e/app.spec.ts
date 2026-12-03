@@ -548,6 +548,30 @@ test("a sprint's clock runs through a still moment: it is a race against the tim
   expect(Number.parseInt(await counter(page), 10)).toBeLessThanOrEqual(12);
 });
 
+test("with reduced motion the keyboard and a new round change at once", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await toLearn(page);
+  const moving = () =>
+    page.evaluate(
+      () => document.getAnimations().filter((a) => Number(a.effect?.getComputedTiming().duration) > 0).length,
+    );
+  await page.keyboard.press("Alt+k");
+  expect(await moving(), "nothing moves as the keyboard hides").toBe(0);
+  await expect(page.getByLabel("Keyboard", { exact: true })).toBeHidden();
+  await page.keyboard.press("Alt+k");
+  expect(await moving(), "nothing moves as the keyboard shows").toBe(0);
+  await page.keyboard.press("Tab");
+  expect(await moving(), "nothing moves as a new round comes").toBe(0);
+});
+
+test("a hover's transition uses the page's one easing", async ({ page }) => {
+  await page.goto("/");
+  const easing = await page
+    .getByRole("button", { name: "Learn", exact: true })
+    .evaluate((b) => getComputedStyle(b).transitionTimingFunction);
+  expect(easing.split("),")[0]).toContain("cubic-bezier(0.2, 0.7, 0.2, 1");
+});
+
 test("the footer shows and hides the keyboard, and the wheel steps a picker", async ({ page }) => {
   await toLearn(page);
   await page.keyboard.press("Alt+k");

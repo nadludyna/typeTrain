@@ -19,6 +19,8 @@ export class LetterStream {
     private path: "learn" | "reinforce",
     private kind: Kind,
     private level = 0,
+    /** Learn: the letter the typist picked to practise, "" for Learn's own choice */
+    private focus = "",
   ) {}
 
   private async ask(req: Partial<PortionRequest>): Promise<Piece[]> {
@@ -32,6 +34,7 @@ export class LetterStream {
       retry: [],
       kind: this.kind,
       level: this.level,
+      focus: this.focus,
       ...req,
     };
     const out = await post<Portions>(`/api/${this.path}/portion`, body);

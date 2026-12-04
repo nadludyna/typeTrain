@@ -32,6 +32,8 @@ class State {
   learn = $state<LearnStats | null>(null);
   /** learnFocus: the letter Learn's words lean on this round, as the server picked it */
   learnFocus = $state("");
+  /** learnPick: the open letter the typist picked on Learn's line to practise, "" while Learn chooses */
+  learnPick = $state<string>(kept("learnPick", ""));
   reinforce = $state<ReinforceStats | null>(null);
   statsOpen = $state(false);
   settingsOpen = $state(false);
@@ -147,6 +149,12 @@ class State {
   forgetGivenUp() {
     this.givenUp = 0;
     keep("givenUp", 0);
+  }
+
+  /** pickLetter makes Learn's rounds lean on a letter; the same letter again gives the choice back to Learn. */
+  pickLetter(letter: string) {
+    this.learnPick = this.learnPick === letter ? "" : letter;
+    keep("learnPick", this.learnPick);
   }
 
   go(screen: Screen) {

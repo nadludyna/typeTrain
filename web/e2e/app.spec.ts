@@ -409,6 +409,35 @@ test("Settings dims the page and closes with a tap outside it, as a phone needs"
   await expect(dialog).toBeHidden();
 });
 
+test("Learn: a click on an open letter makes the rounds lean on it, and a click on it again gives the choice back", async ({
+  page,
+}) => {
+  await toLearn(page);
+  const letters = page.locator("[data-mode-line]");
+  const ring = page.getByRole("region", { name: "Text to type" }).getByRole("spinbutton");
+  const round = (focus: string) =>
+    page.waitForResponse((r) => {
+      const body = r.url().endsWith("/api/learn/portion") ? r.request().postDataJSON() : null;
+      return body?.start === true && body.focus === focus;
+    });
+  const picked = round("a");
+  await letters.getByRole("button", { name: "a", exact: true }).click();
+  expect((await (await picked).json()).portions[0].focus).toBe("a");
+  await expect(letters.getByRole("button", { name: "a", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(ring).toContainText("a");
+  // the pick is kept: the next visit leans on the same letter
+  const again = round("a");
+  await page.reload();
+  await again;
+  await expect(letters.getByRole("button", { name: "a", exact: true })).toHaveAttribute("aria-pressed", "true");
+  const back = round("");
+  await letters.getByRole("button", { name: "a", exact: true }).click();
+  await back;
+  await expect(letters.getByRole("button", { name: "a", exact: true })).toHaveAttribute("aria-pressed", "false");
+  // a letter that is not open yet is no switch
+  await expect(letters.getByRole("button", { name: "q", exact: true })).toHaveCount(0);
+});
+
 test("Learn's line reads as a sentence, and its own line picks where a letter opens", async ({ page }) => {
   await toLearn(page);
   const text = page.getByRole("region", { name: "Text to type" });

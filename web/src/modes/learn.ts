@@ -50,7 +50,7 @@ export function learnTarget(
 }
 
 export function learnSource(): Source {
-  const stream = new LetterStream("learn", "");
+  const stream = new LetterStream("learn", "", 0, app.learnPick);
   return {
     mode: "learn",
     oneAtATime: true,

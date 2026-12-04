@@ -84,7 +84,7 @@ Built for my engineering thesis at LUT, with Claude as the coding agent.
 
 ### // The name
 
-**typeTrain**: you type, and you train. The yellow key in the logo has the small bump that F and J have, so your fingers can find them without looking.
+**typeTrain**: you type, and you train; and a train is what the logo is. The cab of its steam engine is a yellow key with the small bump that F and J have, so your fingers can find them without looking.
 
 ---
 

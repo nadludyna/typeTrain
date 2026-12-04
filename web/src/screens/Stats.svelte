@@ -2,8 +2,9 @@
   // The stats of the mode you are in, over the typing screen, read top down as three questions. Where am I: the
   // mode's path as a line of stations (Learn's letters, Reinforce's word levels) with the train at mine. Am I
   // getting better: the mode's own measure round by round, against the line to reach. What holds me back: the
-  // board coloured by how right each key is, and the mode's weakest spots beside it. Nothing to press: Esc, ~ or
-  // Tab goes back to the round.
+  // board coloured by how right each key is, and the mode's weakest spots beside it. And how much of it there was:
+  // the days typed as a calendar, with the numbers of the whole practice in one row. Nothing to press: Esc, ~ or
+  // Tab goes back to the round; a round on the line and a day of the calendar say more when pointed at.
   import { fit } from "../ui/fit";
   import { layer, Rank } from "../core/route.svelte";
   import type { Round } from "../core/api-types";
@@ -16,14 +17,20 @@
   import Keyboard from "../typing/Keyboard.svelte";
   import Engine from "../ui/Engine.svelte";
   import Gauge from "../ui/Gauge.svelte";
+  import { tip } from "../ui/tip";
+  import { calendar } from "./days";
   import { trendChart } from "./trend";
 
   let { mode }: { mode: Mode } = $props();
 
-  const W = 860; // the line's field, in its own units: the page scales it to the room
-  const H = 150;
+  const W = 1080; // the line's field, in its own units: the page scales it to the room
+  const H = 132;
   const LATELY = 10; // the number shown is the mean of this many last rounds, its change is against as many before
-  const WEAKEST = 4; // how many of the weakest letters or pairs are listed
+  const WEAKEST = 3; // how many of the weakest letters are named
+  const SLOWEST = 3; // and of the slowest pairs: a pair's time takes more room than a letter's share
+  const WEEKS = 26; // the calendar's columns: half a year of days
+  // a day's shades, from nothing typed to the day's goal reached
+  const SHADES = [0, 36, 56, 78, 100].map((p) => `color-mix(in srgb, var(--day) ${p}%, var(--track))`);
 
   const history = $derived(mode === "learn" ? app.learn?.history : app.reinforce?.history);
   const empty = $derived(!history || history.count === 0);
@@ -89,19 +96,68 @@
       return [...open]
         .sort((a, b) => a.level - b.level)
         .slice(0, WEAKEST)
-        .map((l) => ({ name: l.char, value: `${Math.round(l.level)}%`, share: l.level / 100, color: fingerColor(l.char) }));
+        .map((l) => ({ name: l.char, value: `${Math.round(l.level)}%`, color: fingerColor(l.char) }));
     }
-    const pairs = (reinforce?.pairs ?? []).slice(0, WEAKEST);
-    const most = Math.max(1, ...pairs.map((p) => p.cost));
-    return pairs.map((p) => ({ name: p.pair, value: `${Math.round(p.cost)} ${T.live.ms}`, share: p.cost / most, color: "var(--color-accent)" }));
+    return (reinforce?.pairs ?? [])
+      .slice(0, SLOWEST)
+      .map((p) => ({ name: p.pair, value: `${Math.round(p.cost)} ${T.live.ms}`, color: "" }));
   });
 
-  // how much was typed: every round of the mode, today's time in both
-  const numbers = $derived([
-    { value: `${history?.count ?? 0}`, label: T.footer.rounds(history?.count ?? 0) },
-    { value: clock(saved().seconds), label: T.footer.today },
-    { value: `${Math.round(Math.max(0, ...speed.values))}`, label: `${T.stats.record}, ${T.live.wpm}` },
-  ]);
+  // how much was typed, in both modes together: the days as a calendar, and its numbers in one row
+  const both = $derived([app.learn, app.reinforce].flatMap((s) => (s ? [s.history] : [])));
+  const days = $derived(calendar(both.flatMap((h) => h.typed), new Date(), WEEKS, app.goal * 60));
+  const today = $derived(days.days.findLast((d) => !d.ahead));
+  const date = (d: Date) => d.toLocaleDateString(app.lang, { day: "numeric", month: "short" });
+  // the numbers, in one row: the mode's own measure first, in its colour; under each, what moved or what today added
+  const tiles = $derived.by(() => {
+    const all = both.reduce((n, h) => n + h.all, 0);
+    const minutes = both.reduce((n, h) => n + h.seconds, 0) / 60;
+    const now = saved();
+    const quiet = "text-sub";
+    const of = (m: typeof main, own: boolean) => ({
+      label: m.label,
+      color: own ? m.color : "var(--dim)",
+      value: `${m.now}`,
+      unit: m.unit,
+      note: m.chip,
+      tone: m.tone.replace(/bg-\S+ ?/, ""),
+    });
+    return [
+      of(main, true),
+      of(other, false),
+      { label: T.footer.rounds(all), color: "var(--dim)", value: `${all}`, unit: "", note: `${now.rounds} ${T.footer.today}`, tone: quiet },
+      {
+        label: T.result.time,
+        color: "var(--dim)",
+        value: minutes < 100 ? `${Math.round(minutes)}` : (minutes / 60).toFixed(1),
+        unit: minutes < 100 ? T.stats.min : T.stats.hours,
+        note: `${clock(now.seconds)} ${T.footer.today}`,
+        tone: quiet,
+      },
+      { label: T.stats.days(days.typed), color: "var(--dim)", value: `${days.typed}`, unit: "", note: `${days.row} ${T.stats.inRow}`, tone: quiet },
+    ];
+  });
+
+  // the round of the line the pointer is over: its number and its day stand by its point
+  let pointed = $state<number | null>(null);
+  const shown = $derived(pointed === null ? null : trend?.points[pointed]);
+  function point(node: HTMLElement) {
+    const over = (e: PointerEvent) => {
+      const box = node.getBoundingClientRect();
+      const x = ((e.clientX - box.left) / box.width) * W;
+      const points = trend?.points ?? [];
+      pointed = points.length ? points.reduce((near, p, n) => (Math.abs(p.x - x) < Math.abs((points[near]?.x ?? 0) - x) ? n : near), 0) : null;
+    };
+    const gone = () => (pointed = null);
+    node.addEventListener("pointermove", over);
+    node.addEventListener("pointerleave", gone);
+    return {
+      destroy() {
+        node.removeEventListener("pointermove", over);
+        node.removeEventListener("pointerleave", gone);
+      },
+    };
+  }
 
   layer(Rank.stats, (e) => {
     if (e.key === "Escape" || e.code === "Backquote" || e.key === "Tab") {
@@ -141,7 +197,7 @@
 {/snippet}
 
 <!-- scaled, whole, to the room between the header and the footer, as a typing screen is: a short laptop sees all of it -->
-<section use:fit={true} class="enter flex w-full max-w-[1136px] flex-col gap-10 max-md:gap-8 {empty ? 'self-center' : 'self-start'}" aria-label="{T.nav[mode]} {T.nav.stats}">
+<section use:fit={true} class="enter flex w-full max-w-[1136px] flex-col gap-7 max-md:gap-8 {empty ? 'self-center' : 'self-start'}" aria-label="{T.nav[mode]} {T.nav.stats}">
   {#if empty}
     <!-- nothing typed yet: the engine waits, in the middle of the room -->
     <div class="flex flex-col items-center gap-5 py-16 text-center">
@@ -216,76 +272,90 @@
       <span class="self-end">{@render times()}</span>
     </div>
 
-    <!-- 2. Am I getting better: the mode's measure, lately and round by round. -->
-    <div class="flex gap-10 max-md:flex-col max-md:gap-5">
-      <div class="flex w-[170px] flex-none flex-col justify-between gap-4 max-md:w-auto max-md:flex-row max-md:items-end">
-        <div class="flex flex-col items-start gap-2.5">
-          <span class="caption" style:color={main.color}>{main.label}</span>
-          <b class="font-mono text-[60px] leading-[0.8] font-semibold">{main.now}<span class="ml-1.5 text-lg text-sub">{main.unit}</span></b>
-          <span class="rounded-[7px] px-2 py-0.5 font-mono text-sm font-semibold whitespace-nowrap {main.tone}">{main.chip}</span>
+    <!-- 2. The numbers, all in one row: the mode's own measure first, then the other one and how much was typed. -->
+    <div class="grid grid-cols-5 gap-3 max-md:grid-cols-2">
+      {#each tiles as t (t.label)}
+        <div class="flex flex-col items-start gap-2 rounded-xl bg-surface px-4 py-3.5 max-md:first:col-span-2">
+          <span class="caption text-xs" style:color={t.color}>{t.label}</span>
+          <b class="font-mono text-[34px] leading-none font-semibold whitespace-nowrap">{t.value}<span class="ml-1.5 text-sm text-sub">{t.unit}</span></b>
+          <span class="font-mono text-[13px] leading-none font-medium whitespace-nowrap {t.tone}">{t.note}</span>
         </div>
-        <div class="flex flex-col items-start gap-1.5 max-md:items-end">
-          <span class="caption text-xs" style:color={other.color}>{other.label}</span>
-          <b class="font-mono text-[26px] leading-none font-semibold">{other.now}<span class="ml-1 text-sm text-sub">{other.unit}</span></b>
-        </div>
-      </div>
-      {#if trend}
-        <div class="flex min-w-0 flex-1 flex-col gap-3">
-          <div class="flex items-center justify-between gap-4 pl-[44px] max-md:justify-end">
-            <span class="caption text-xs text-dim max-md:hidden">{T.stats.byRound}</span>
-            <span class="flex items-center gap-5 text-xs text-sub">
-              <span class="flex items-center gap-1.5"><span class="size-2 rounded-full bg-clean"></span>{T.stats.record}</span>
-              {#if trend.mark !== null}<span class="flex items-center gap-1.5"
-                  ><span class="w-4 border-t border-dashed border-dim"></span><span class="lowercase">{mode === "learn" ? T.stats.mark : T.goal.label}</span></span
-                >{/if}
-            </span>
-          </div>
-          <div class="grid grid-cols-[32px_1fr] gap-x-3">
-            <div class="relative font-mono text-xs text-dim" aria-hidden="true">
-              {#each trend.ticks as t (t.value)}<span class="absolute right-0 -translate-y-1/2 leading-none" style:top="{(t.y / H) * 100}%">{t.value}</span>{/each}
-            </div>
-            <div class="relative" style:aspect-ratio="{W} / {H}">
-              <svg viewBox="0 0 {W} {H}" class="absolute inset-0 size-full overflow-visible" aria-hidden="true">
-                <defs
-                  ><linearGradient id="trend-line" x1="0" y1="0" x2="0" y2="1"
-                    ><stop offset="0" stop-color={main.color} stop-opacity="0.2" /><stop offset="1" stop-color={main.color} stop-opacity="0" /></linearGradient
-                  ></defs
-                >
-                {#each trend.ticks as t (t.value)}<line x1="0" x2={W} y1={t.y} y2={t.y} stroke="var(--line)" />{/each}
-                {#each trend.days.slice(1) as d (d.x)}<line x1={d.x} x2={d.x} y1="0" y2={H} stroke="var(--line)" />{/each}
-                {#if trend.mark !== null}<line x1="0" x2={W} y1={trend.mark} y2={trend.mark} stroke="var(--dim)" stroke-dasharray="3 5" />{/if}
-                <g class="rise">
-                  <path d={trend.area} fill="url(#trend-line)" />
-                  <path d={trend.line} fill="none" stroke={main.color} stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" />
-                </g>
-                {#if best}<circle cx={best.x} cy={best.y} r="5" fill="var(--clean)" stroke="var(--paper)" stroke-width="2" />{/if}
-                {#if last && last !== best}<circle cx={last.x} cy={last.y} r="4.5" fill="var(--ink)" stroke="var(--paper)" stroke-width="2" />{/if}
-              </svg>
-            </div>
-            <div class="relative col-start-2 mt-2 h-4 font-mono text-xs text-dim max-md:hidden" aria-hidden="true">
-              {#each trend.days as d (d.x)}<span class="absolute whitespace-nowrap" style:left="{(d.x / W) * 100}%">{d.label}</span>{/each}
-            </div>
-            <!-- a phone has room for the two ends only -->
-            <div class="col-start-2 mt-2 hidden justify-between font-mono text-xs text-dim max-md:flex" aria-hidden="true">
-              <span>{trend.points[0]?.day}</span><span>{last?.day}</span>
-            </div>
-          </div>
-        </div>
-      {/if}
+      {/each}
     </div>
 
-    <!-- 3. What holds me back: the keys, and the weakest of them by name; beside them how much was typed. -->
-    <div class="flex items-stretch gap-10 max-md:flex-col max-md:gap-6">
-      {#if app.layout && Object.keys(heat).length}
-        <div class="flex flex-none flex-col gap-3">
+    <!-- 3. Am I getting better: the mode's measure round by round, against the line to reach. -->
+    {#if trend}
+      <div class="flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-4 pl-[44px] max-md:justify-end">
+          <span class="caption text-xs max-md:hidden" style:color={main.color}>{main.label} · <span class="text-dim">{T.stats.byRound}</span></span>
+          <span class="flex items-center gap-5 text-xs text-sub">
+            <span class="flex items-center gap-1.5"><span class="size-2 rounded-full bg-clean"></span>{T.stats.record}</span>
+            {#if trend.mark !== null}<span class="flex items-center gap-1.5"
+                ><span class="w-4 border-t border-dashed border-dim"></span><span class="lowercase">{mode === "learn" ? T.stats.mark : T.goal.label}</span></span
+              >{/if}
+          </span>
+        </div>
+        <div class="grid grid-cols-[32px_1fr] gap-x-3">
+          <div class="relative font-mono text-xs text-dim" aria-hidden="true">
+            {#each trend.ticks as t (t.value)}<span class="absolute right-0 -translate-y-1/2 leading-none" style:top="{(t.y / H) * 100}%">{t.value}</span>{/each}
+          </div>
+          <div class="relative max-md:!aspect-[5/2]" style:aspect-ratio="{W} / {H}" use:point>
+            <svg viewBox="0 0 {W} {H}" preserveAspectRatio="none" class="absolute inset-0 size-full overflow-visible" aria-hidden="true">
+              <defs
+                ><linearGradient id="trend-line" x1="0" y1="0" x2="0" y2="1"
+                  ><stop offset="0" stop-color={main.color} stop-opacity="0.2" /><stop offset="1" stop-color={main.color} stop-opacity="0" /></linearGradient
+                ></defs
+              >
+              {#each trend.ticks as t (t.value)}<line x1="0" x2={W} y1={t.y} y2={t.y} stroke="var(--line)" />{/each}
+              {#each trend.days.slice(1) as d (d.x)}<line x1={d.x} x2={d.x} y1="0" y2={H} stroke="var(--line)" />{/each}
+              {#if trend.mark !== null}<line x1="0" x2={W} y1={trend.mark} y2={trend.mark} stroke="var(--dim)" stroke-dasharray="3 5" />{/if}
+              <g class="rise">
+                <path d={trend.area} fill="url(#trend-line)" />
+                <path d={trend.line} fill="none" stroke={main.color} stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" />
+              </g>
+              {#if shown}<line x1={shown.x} x2={shown.x} y1="0" y2={H} stroke="var(--dim)" />{/if}
+            </svg>
+            <!-- the marked rounds are dots of the page, not of the drawing: they stay round where the line is stretched -->
+            {#each [{ p: best, color: "var(--clean)" }, { p: last === best ? undefined : last, color: "var(--ink)" }, { p: shown, color: main.color }] as dot, n (n)}
+              {#if dot.p}<span
+                  class="pointer-events-none absolute size-2.5 -translate-1/2 rounded-full shadow-[0_0_0_2px_var(--paper)]"
+                  style:left="{(dot.p.x / W) * 100}%"
+                  style:top="{(dot.p.y / H) * 100}%"
+                  style:background={dot.color}
+                ></span>{/if}
+            {/each}
+            {#if shown}
+              <span
+                class="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full rounded-lg border border-line bg-raised px-2.5 py-1 font-mono text-[13px] font-semibold whitespace-nowrap shadow-[0_8px_24px_rgb(0_0_0/.3)]"
+                style:left="{(shown.x / W) * 100}%"
+                style:top="calc({(shown.y / H) * 100}% - 10px)"
+                >{Math.round(shown.value)}<span class="ml-1 text-sub">{main.unit}</span><span class="ml-2 font-normal text-dim">{shown.day}</span></span
+              >
+            {/if}
+          </div>
+          <div class="relative col-start-2 mt-2 h-4 font-mono text-xs text-dim max-md:hidden" aria-hidden="true">
+            {#each trend.days as d (d.x)}<span class="absolute whitespace-nowrap" style:left="{(d.x / W) * 100}%">{d.label}</span>{/each}
+          </div>
+          <!-- a phone has room for the two ends only -->
+          <div class="col-start-2 mt-2 hidden justify-between font-mono text-xs text-dim max-md:flex" aria-hidden="true">
+            <span>{trend.points[0]?.day}</span><span>{last?.day}</span>
+          </div>
+        </div>
+      </div>
+    {/if}
+
+    <!-- 4. What holds me back, and how much of it there was: the letters' keys by accuracy, and the days typed with the weakest spots under them. Two halves. -->
+    <div class="grid grid-cols-2 items-start gap-10 max-md:grid-cols-1 max-md:gap-8">
+      {#if app.layout}
+        <div class="flex flex-col gap-3">
           <div class="flex items-center justify-between gap-4">
             <span class="caption text-xs text-dim">{T.stats.byKey}</span>
             <span class="flex items-center gap-2 font-mono text-xs text-sub">
               80% <span class="h-2 w-[90px] rounded-full bg-[linear-gradient(90deg,#f28885,#e99355,#e9c85e,#98b958,#69c27e)]"></span> 98%
             </span>
           </div>
-          <div class="h-[282px] w-[706px] max-md:hidden">
-            <div class="w-[882px] origin-top-left scale-[.8]"><Keyboard layout={app.layout} {heat} {mark} {slips} /></div>
+          <div class="h-[211px] w-[548px] max-md:hidden">
+            <div class="w-[609px] origin-top-left scale-[.9]"><Keyboard layout={app.layout} {heat} {mark} {slips} lettersOnly showPct={false} /></div>
           </div>
           <div class="hidden h-[125px] w-[326px] self-center max-md:block">
             <div class="w-[609px] origin-top-left scale-[.535]"><Keyboard layout={app.layout} {heat} {mark} {slips} lettersOnly showPct={false} /></div>
@@ -298,29 +368,45 @@
           {/if}
         </div>
       {/if}
-      <div class="flex min-w-0 flex-1 flex-col justify-between gap-9 max-md:gap-6">
-        {#if weak.length}
-          <div class="flex flex-col gap-3">
-            <span class="caption text-xs text-dim">{mode === "learn" ? T.stats.weakest : T.stats.slowPairs}</span>
-            {#each weak as w (w.name)}
-              <div class="flex items-center gap-3">
-                <b class="grid h-7 min-w-9 flex-none place-items-center rounded-lg bg-raised px-2 font-mono text-[15px] uppercase">{w.name}</b>
-                <span class="h-1.5 flex-1 overflow-hidden rounded-full bg-track"
-                  ><span class="block h-full rounded-full" style:width="{Math.max(4, w.share * 100)}%" style:background={w.color}></span></span
-                >
-                <span class="w-[68px] flex-none text-right font-mono text-sm text-sub">{w.value}</span>
-              </div>
+      <div class="flex min-w-0 flex-col gap-4">
+        <!-- the days typed: a column a week, Monday on top, the brighter the more of the day's goal was typed -->
+        <div class="flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-4">
+            <span class="caption text-xs text-dim">{T.stats.typing}</span>
+            <span class="flex gap-[3px]" aria-hidden="true">
+              {#each SHADES as shade (shade)}<span class="size-2.5 rounded-[3px]" style:background={shade}></span>{/each}
+            </span>
+          </div>
+          <div class="grid grid-flow-col grid-rows-7 gap-[3px]" style:grid-template-columns="repeat({WEEKS}, minmax(0, 1fr))">
+            {#each days.days as d (d.date.getTime())}
+              <span
+                class="aspect-square rounded-[4px] {d.ahead ? 'invisible' : ''} {d === today ? 'shadow-[0_0_0_1.5px_var(--sub)]' : ''}"
+                style:background={SHADES[d.shade]}
+                use:tip={d.ahead ? undefined : d.rounds ? `${date(d.date)} · ${d.rounds} ${T.footer.rounds(d.rounds)} · ${clock(d.seconds)}` : date(d.date)}
+              ></span>
             {/each}
           </div>
-        {/if}
-        <div class="flex justify-between gap-4">
-          {#each numbers as n (n.label)}
-            <div class="flex flex-col gap-1.5">
-              <b class="font-mono text-[26px] leading-none font-semibold">{n.value}</b>
-              <span class="text-xs text-sub">{n.label}</span>
-            </div>
-          {/each}
+          <div class="relative h-3.5 font-mono text-xs leading-none text-dim" aria-hidden="true">
+            {#each days.months.filter((m) => m.week < WEEKS - 1) as m (m.week)}
+              <span class="absolute" style:left="{(m.week / WEEKS) * 100}%">{m.date.toLocaleDateString(app.lang, { month: "short" })}</span>
+            {/each}
+          </div>
         </div>
+        {#if weak.length}
+          <div class="flex items-center gap-2 max-md:flex-col max-md:items-stretch max-md:gap-3">
+            <span class="caption mr-2 text-xs text-dim">{mode === "learn" ? T.stats.weakest : T.stats.slowPairs}</span>
+            <div class="flex flex-1 gap-2">
+              {#each weak as w (w.name)}
+                <span class="flex h-8 flex-1 items-center justify-between gap-2 rounded-lg bg-surface px-2.5 font-mono whitespace-nowrap">
+                  <b class="flex items-center gap-1.5 text-sm uppercase"
+                    >{#if w.color}<span class="size-2 rounded-full" style:background={w.color}></span>{/if}{w.name}</b
+                  >
+                  <span class="text-[13px] text-sub">{w.value}</span>
+                </span>
+              {/each}
+            </div>
+          </div>
+        {/if}
       </div>
     </div>
   {/if}

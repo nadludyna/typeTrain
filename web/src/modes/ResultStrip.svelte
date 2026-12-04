@@ -34,6 +34,7 @@
     if (!(el instanceof HTMLElement) || !list) return;
     tip = { w, x: el.offsetLeft + el.offsetWidth / 2, y: el.offsetTop - list.scrollTop };
   }
+  import { tip as about } from "../ui/tip";
 </script>
 
 <section class="enter flex h-full w-full flex-col font-ui" aria-label={T.name.result}>
@@ -44,7 +45,7 @@
       {#if main}
         <b class="h-[63px] font-mono text-[56px] leading-none font-semibold whitespace-nowrap text-ink tabular-nums max-md:text-4xl"
           >{Math.round(main.value)}<span class="{main.kind === 'speed' ? 'ml-1' : ''} text-2xl text-sub max-md:text-base">{MEASURE[main.kind].unit()}</span
-          >{#if change}<span class="ml-3 text-xl max-md:text-sm {change.color}" title={T.result.against}>{change.text}</span>{/if}<!-- Learn's
+          >{#if change}<span class="ml-3 text-xl max-md:text-sm {change.color}" use:about={T.result.against}>{change.text}</span>{/if}<!-- Learn's
           mark, beside the accuracy it is the mark of, in the words of the ring under the text -->{#if mark}<span
               class="ml-4 font-ui text-sm font-normal text-sub"
               >{#if mark.reached}<span class="mr-1.5 text-base font-semibold text-good-text" role="img" aria-label={T.result.markReached}>✓</span
@@ -71,7 +72,7 @@
       <!-- the weak pairs the round typed, with the round's other numbers: each pair, its time in the round, and its
            change against its time before -->
       {#if result.pairs.length}
-        <span class="relative top-0.5 flex h-9 items-baseline gap-4 leading-9 whitespace-nowrap" title={T.result.against}>
+        <span class="relative top-0.5 flex h-9 items-baseline gap-4 leading-9 whitespace-nowrap" use:about={T.result.against}>
           <span class="caption text-xs text-dim">{T.result.pairs}</span>
           {#each result.pairs as p (p.pair)}
             {@const moved = pairMark(p)}

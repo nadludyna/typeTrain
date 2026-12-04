@@ -785,7 +785,10 @@ test("Reinforce: a word level is picked, and a difficulty ends the round at its 
   await spinTo(page, "Words", "500");
   await spinTo(page, "Difficulty", "Expert");
   await onPage();
-  await expect(difficulty).toHaveAttribute("title", /Mistake limit: 3/);
+  // what the difficulty means is said by the page's own tooltip, when the pointer rests on it
+  await difficulty.hover();
+  await expect(page.getByRole("tooltip")).toHaveText(/Mistake limit: 3/);
+  await page.mouse.move(0, 0);
   // under the limit the round goes on
   await miss();
   await miss();

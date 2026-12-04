@@ -7,9 +7,11 @@
   let {
     char,
     state,
-    title,
+    about,
     class: size,
-  }: { char: string; state: "open" | "next" | "later"; title?: string; class: string } = $props();
+  }: { char: string; state: "open" | "next" | "later"; /** about: what the page's tooltip says of it */
+    about?: string; class: string } = $props();
+  import { tip } from "../ui/tip";
 </script>
 
 <span
@@ -19,5 +21,5 @@
       ? 'text-accent-text shadow-[inset_0_0_0_1.5px_currentColor]'
       : 'text-muted shadow-[inset_0_0_0_1px_var(--line)]'} {size}"
   style:background={state === "open" ? deep(fingerColor(char)) : undefined}
-  {title}>{char}</span
+  use:tip={about}>{char}</span
 >

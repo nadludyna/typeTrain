@@ -13,6 +13,7 @@
   const learn = $derived(app.learn);
   const focus = $derived(learnFocus());
   const tile = "grid size-[30px] place-items-center rounded-lg font-mono text-base font-semibold uppercase max-md:size-[22px] max-md:rounded-[6px] max-md:text-xs";
+  import { tip } from "../ui/tip";
 </script>
 
 {#if learn}
@@ -25,14 +26,14 @@
           class="{tile} relative cursor-pointer text-[#f5f5f7] [text-shadow:0_1px_1px_rgb(0_0_0/.35)] {l.char === focus ? 'outline-2 outline-offset-2 outline-accent' : 'hover:outline-2 hover:outline-offset-2 hover:outline-line'}"
           style:background={deep(fingerColor(l.char))}
           aria-pressed={picked}
-          title="{T.letter.accuracy(Math.round(l.level))}. {picked ? T.letter.unpick : T.letter.pick}"
+          use:tip={`${T.letter.accuracy(Math.round(l.level))}. ${picked ? T.letter.unpick : T.letter.pick}`}
           onclick={() => app.pickLetter(l.char)}
           >{l.char}{#if picked}<span class="absolute -bottom-[9px] left-1/2 size-1 -translate-x-1/2 rounded-full bg-accent max-md:hidden" aria-hidden="true"></span>{/if}</button
         >
       {:else}
         <span
           class="{tile} {i === learn.unlocked ? 'text-accent-text shadow-[inset_0_0_0_1.5px_currentColor]' : 'text-muted shadow-[inset_0_0_0_1px_var(--line)]'}"
-          title={i === learn.unlocked ? T.letter.next : T.letter.later}>{l.char}</span
+          use:tip={i === learn.unlocked ? T.letter.next : undefined}>{l.char}</span
         >
       {/if}
     {/each}

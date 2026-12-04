@@ -30,6 +30,7 @@
   const C = 2 * Math.PI * R;
   // a point on the ring at the mark, r from the centre (the svg is turned a quarter back, so 0 % is at the top)
   const tick = (r: number) => ({ x: 20 + r * Math.cos((line / 100) * 2 * Math.PI), y: 20 + r * Math.sin((line / 100) * 2 * Math.PI) });
+  import { tip } from "../ui/tip";
 </script>
 
 {#if focused}
@@ -67,7 +68,7 @@
     {#if next}
       <span
         class="grid size-8 place-items-center rounded-lg font-mono text-base font-semibold text-accent-text uppercase shadow-[inset_0_0_0_1.5px_currentColor]"
-        title={T.letter.next}>{next.char}</span
+        use:tip={T.letter.next}>{next.char}</span
       >
     {/if}
   </span>

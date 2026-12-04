@@ -36,6 +36,7 @@
       .then(refreshReinforce)
       .catch(() => toast(T.server));
   }
+  import { tip } from "../ui/tip";
 </script>
 
 {#if s}
@@ -52,7 +53,7 @@
         class="flex gap-1"
         role="img"
         aria-label={T.standing(s.standing.passes, s.standing.passesUp)}
-        title={T.standing(s.standing.passes, s.standing.passesUp)}
+        use:tip={T.standing(s.standing.passes, s.standing.passesUp)}
       >
         {#each Array(s.standing.passesUp) as _, i (i)}
           <span class="size-2 rounded-full {i < s.standing.passes ? 'bg-good' : 'bg-track'}"></span>
@@ -81,7 +82,7 @@
             class="tick absolute -top-2 -right-2 grid size-[18px] place-items-center rounded-full bg-good text-[11px] leading-none font-bold text-paper"
             role="img"
             aria-label={T.result.goalReached}
-            title={T.result.goalReached}>✓</span
+            use:tip={T.result.goalReached}>✓</span
           >{/if}
       </span>
     </Field>

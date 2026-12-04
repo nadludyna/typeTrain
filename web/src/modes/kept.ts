@@ -18,7 +18,7 @@ export interface Kept {
   pos: number;
   typed: number;
   endAt: number;
-  live: { wpm: number; acc: number; miss: number };
+  live: { wpm: number; acc: number };
   left: number;
   letters: Record<string, [number, number]>;
 }

@@ -14,6 +14,8 @@ export type Screen = "welcome" | Mode;
 export const SCREENS: Screen[] = ["welcome", "learn", "reinforce"];
 export type Kind = "" | "weak" | "clean" | "sprint";
 const KINDS: Kind[] = ["", "weak", "clean", "sprint"];
+/** LIMITS: how many mistakes may end a clean round; the choice is the typist's. */
+export const LIMITS = [1, 2, 3, 5] as const;
 type Theme = "dark" | "light";
 
 // The screen of Freetype, a mode merged into Reinforce: a page left on it opens Reinforce.
@@ -44,6 +46,8 @@ class State {
   keyboard = $state<Record<Mode, boolean>>(keptRecord("keyboard", { learn: true, reinforce: false }));
   /** kind: the kind of round of each mode; Learn has only the usual one. */
   kind = $state<Record<Mode, Kind>>(keptRecord("kind", { learn: "", reinforce: "" }, KINDS));
+  /** limit: a clean round ends at this many mistakes */
+  limit = $state<number>(keptOneOf("limit", LIMITS, 3));
   level = $state<number>(kept("level", 1)); // Reinforce's word level, 1..
   checkedIn = $state<boolean>(kept("checkedIn", false)); // Learn's first question is answered
   welcomed = $state<boolean>(kept("welcomed", false));

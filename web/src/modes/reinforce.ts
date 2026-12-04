@@ -9,7 +9,6 @@ import { type Change, measures } from "./result";
 import { lengthOf, type Source } from "./source";
 
 const SPRINT = "time-15";
-const STRIKES = 3; // a clean round ends at this many mistakes
 
 export async function refreshReinforce() {
   app.reinforce = await get<ReinforceStats>("/api/reinforce/stats");
@@ -23,12 +22,13 @@ export function setLevel(level: number) {
 export function reinforceSource(): Source {
   const kind = app.kind.reinforce;
   const level = app.level;
+  const limit = app.limit;
   const length = kind === "sprint" ? SPRINT : "words-30";
   const stream = new LetterStream("reinforce", kind, level);
   return {
     mode: "reinforce",
     oneAtATime: kind !== "sprint",
-    maxMistakes: kind === "clean" ? STRIKES : 0,
+    maxMistakes: kind === "clean" ? limit : 0,
     length: () => lengthOf(length),
     start: () => stream.start(),
     next: (k, r) => (kind === "sprint" ? stream.next(k, r, Number.MAX_SAFE_INTEGER) : stream.next(k, r, ROUND_WORDS)),
@@ -38,7 +38,7 @@ export function reinforceSource(): Source {
       await refreshReinforce();
       const s = app.reinforce;
       const changes: Change[] = [];
-      if (kind === "clean" && r.mistakes >= STRIKES) changes.push({ kind: "struck" });
+      if (kind === "clean" && r.mistakes >= limit) changes.push({ kind: "struck" });
       if (res.newGoal) changes.push({ kind: "goal", from: goal, to: res.newGoal });
       const moved = followLevel(level, kind);
       if (moved) changes.push(moved);

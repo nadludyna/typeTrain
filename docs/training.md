@@ -85,7 +85,7 @@ A round its difficulty ended early is saved and counted in your time, but is no 
 
 **The speed goal** starts at 30 wpm and steps by 10 up to 200 (`Engine.TargetWPM`, `Laps`). It steps up when your last 3 rounds at the current step each reach 0.9 of the next one. You can also set it by hand.
 
-**What you get.** Your speed against the goal, the word level you are at, and in the stats: the slowest pairs, each finger against your own average, and the kinds of mistakes you make.
+**What you get.** Your speed against the goal and the word level you are at; after each round, its words in the colour of their speed and the weak pairs it typed, each with its time in the round against its time before; in the stats: the slowest pairs, each finger against your own average, and the kinds of mistakes you make.
 
 ## What time does
 

@@ -73,7 +73,17 @@
       />
     </Field>
     <Field label={T.goal.label}>
-      <Picker big label={T.goal.speed} value={s.step} pick={setStep} options={s.goals.map((g, i) => ({ value: i, label: T.goal.wpm(g) }))} />
+      <!-- the round whose result is on the page reached the goal: marked at the goal itself, beside it and out of the
+           row's width, so nothing moves when it comes -->
+      <span class="relative flex items-center">
+        <Picker big label={T.goal.speed} value={s.step} pick={setStep} options={s.goals.map((g, i) => ({ value: i, label: T.goal.wpm(g) }))} />
+        {#if app.speedGoalHit}<span
+            class="tick absolute left-full ml-1.5 text-lg leading-none font-semibold text-good-text"
+            role="img"
+            aria-label={T.result.goalReached}
+            title={T.result.goalReached}>✓</span
+          >{/if}
+      </span>
     </Field>
   </ControlLine>
 {/if}

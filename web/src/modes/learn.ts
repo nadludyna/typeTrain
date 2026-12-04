@@ -74,6 +74,7 @@ export function learnSource(): Source {
           changes: res.newLetter ? [{ kind: "letter", letter: res.newLetter }] : [],
           tired: s?.tired ?? false,
           words: r.wordSpeeds(),
+          pairs: [],
         },
         next: res.newLetter
           ? { show: "letter", letter: res.newLetter, finish: s?.letters.every((l) => l.open) ?? false }

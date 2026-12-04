@@ -56,6 +56,7 @@ export function reinforceSource(): Source {
           changes,
           tired: s?.tired ?? false,
           words: r.wordSpeeds(),
+          pairs: res.pairs,
         },
         next: null,
       };

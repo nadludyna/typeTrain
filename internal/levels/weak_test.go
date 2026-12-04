@@ -103,3 +103,17 @@ func TestWeakPairs_TopFew(t *testing.T) {
 		t.Fatalf("top three: %v", got)
 	}
 }
+
+// A round's moves are the weak pairs it typed, each with its cost before and in the round.
+func TestMoves(t *testing.T) {
+	text := strings.Repeat("the quick fox ", 4)
+	round := keysOf(text, 150, 300, slowAt(text, "ck"), nil)
+	weak := []Pair{{Pair: "ck", Cost: 400, Count: 20}, {Pair: "zz", Cost: 500, Count: 20}}
+	got := Moves(weak, round, testParams)
+	if len(got) != 1 || got[0] != (Move{Pair: "ck", Was: 400, Now: 300, Count: 4}) {
+		t.Fatalf("moves: %v", got)
+	}
+	if got := Moves(weak, nil, testParams); got == nil || len(got) != 0 {
+		t.Fatalf("no presses: %v", got)
+	}
+}

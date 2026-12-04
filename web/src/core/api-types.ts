@@ -109,6 +109,13 @@ export interface Letter {
   open: boolean;
 }
 
+export interface Move {
+  pair: string;
+  was: number;
+  now: number;
+  count: number;
+}
+
 export interface OK {
   ok: boolean;
 }
@@ -168,6 +175,7 @@ export interface Progress {
 export interface ReinforceResult {
   newGoal: number;
   consistency: number | null;
+  pairs: Move[];
 }
 
 export interface ReinforceStats {

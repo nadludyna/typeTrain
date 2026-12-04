@@ -1,7 +1,7 @@
 // What a round did, as its result shows it: the mode's own measure first,
 // then what the round changed, where the text stood (ResultStrip).
 
-import type { Round } from "../core/api-types";
+import type { Move, Round } from "../core/api-types";
 import type { WordSpeed } from "../core/round";
 
 /** How many rounds before this one a result compares it with. */
@@ -30,6 +30,7 @@ export interface RoundResult {
   changes: Change[];
   tired: boolean;
   words: WordSpeed[]; // the round's words, in the order typed
+  pairs: Move[]; // the weak letter pairs the round typed: what each cost before, and in the round
 }
 
 /** previous is the rounds before this one, oldest first, from a history that holds this round first. */
@@ -70,6 +71,12 @@ export function measures(
 export function delta(m: Measure): number | null {
   const last = m.past.at(-1);
   return last === undefined ? null : Math.round(m.value) - Math.round(last);
+}
+
+/** reachedGoal says whether the result is of a round at its speed goal or faster. */
+export function reachedGoal(r: RoundResult): boolean {
+  const m = r.measures[0];
+  return m?.kind === "speed" && m.mark !== undefined && short(m) === 0;
 }
 
 /** short is how far the measure is from the mode's mark, rounded up; 0 once it is reached or where there is none. */

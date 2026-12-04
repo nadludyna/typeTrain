@@ -12,7 +12,7 @@
   import { keys } from "../core/route.svelte";
   import { T } from "../core/texts.svelte";
   import { saved, todayKey } from "../core/today";
-  import type { RoundResult } from "../modes/result";
+  import { type RoundResult, reachedGoal } from "../modes/result";
   import ResultStrip from "../modes/ResultStrip.svelte";
   import { stash, unstash } from "../modes/kept";
   import type { Card, Piece, Source } from "../modes/source";
@@ -278,6 +278,7 @@
       app.roundSeconds = 0;
       if (a.show === "strip") {
         shown = a.result;
+        app.speedGoalHit = reachedGoal(a.result);
         following = a.next;
       } else await after(a);
     } catch (err) {
@@ -295,6 +296,7 @@
     if (e.key !== "Enter" && e.key !== "Tab" && e.key !== " " && !/^[a-z]$/.test(e.key)) return;
     e.preventDefault();
     shown = null;
+    app.speedGoalHit = false;
     const card = following;
     following = null;
     if (card) after(card).then(place, place);
@@ -391,6 +393,7 @@
     source;
     untrack(() => {
       shown = null;
+      app.speedGoalHit = false;
       following = null;
       if (!restore()) load();
     });
@@ -513,7 +516,7 @@
 <!-- The text's block: the mode's line, the text, a thin line for the round and
      the live numbers, on one surface, so they read as one thing. The surface
      reaches past the column on both sides: the text keeps the column's width. -->
-<div bind:this={section} class="-mx-6 flex flex-col gap-4 rounded-2xl bg-surface px-6 py-3 max-md:-mx-2 max-md:px-2 max-md:py-3 {kbShown ? '' : 'md:my-auto'}" data-text-block>
+<div bind:this={section} class="relative flex flex-col gap-4 {kbShown ? '' : 'md:my-auto'}" data-text-block>
 {@render top?.()}
 <section class="relative flex w-full flex-col gap-2.5" aria-label={T.name.text} aria-busy={busy}>
   <div
@@ -569,8 +572,10 @@
     </span>
   </div>
   <!-- a result takes the whole place of the text and of the row under it: the room of both, so nothing moves -->
-  {#if shown}<div class="absolute inset-0 bg-surface"><ResultStrip result={shown} /></div>{/if}
+  {#if shown}<div class="absolute inset-0 bg-paper"><ResultStrip result={shown} /></div>{/if}
 </section>
+<!-- the way on from a result, under the block and out of it: the block holds the result alone -->
+{#if shown}<span class="enter absolute inset-x-0 top-full mt-3 flex items-center justify-center gap-1.5 font-ui text-sm font-medium text-sub" data-next><kbd class="kbd">tab</kbd>{T.result.next}</span>{/if}
 </div>
 
 {#if kbMounted}<div bind:this={kbEl} class={kbShown ? "mt-auto" : "pointer-events-none absolute inset-x-0 bottom-0"}>

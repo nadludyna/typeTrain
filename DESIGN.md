@@ -14,7 +14,7 @@ Check every interface change against this list before showing it.
    - Choosing from many options: an in-place picker you scroll or step through.
    - Two to four options: a segmented control.
    - A mode's line stays one row in every language: where a segmented control would not fit in it, that setting is a picker too (Reinforce's difficulty).
-6. **Simplest version wins.** If something can be shown or done more simply, do that. Don't add anything just because it's possible. Every element must answer two questions: *what is this showing me* and *what do I do with it*. An element that answers neither is removed.
+6. **Simplest version wins.** If something can be shown or done more simply, do that. Don't add anything just because it's possible. Every element must answer two questions: *what is this showing me* and *what do I do with it*. An element that answers neither is removed. No divider lines: groups are set apart by space, or by a surface of their own (the mode line). The settings of a line stand evenly across it, edge to edge with the text under it.
 7. **Show, don't explain.** Use bars, colour, position and chips. Text is short labels, never sentences to read.
 8. **Enough space.** The text and the letter rows get the most space. The keyboard sits low. At 100 % zoom on a laptop screen nothing looks cramped or tiny. Zoomed in, or in a smaller window, the whole page shrinks in one proportion: the header, the footer and a dialog with the screen between them, until the window is narrow enough to reflow.
 9. **Comfortable dark theme.** Dark stays dark: no bright white surfaces in the dark theme.

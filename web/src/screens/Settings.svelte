@@ -134,7 +134,7 @@
     </div>
     <!-- one row a group: its name on the left, what it does on the right -->
     {#snippet row(label: string, body: Snippet)}
-      <div class="flex items-center justify-between gap-4 border-t border-line py-3.5 max-md:flex-col max-md:items-start max-md:gap-2.5">
+      <div class="flex items-center justify-between gap-4 py-3 max-md:flex-col max-md:items-start max-md:gap-2.5">
         <span class="text-sm font-medium text-sub">{label}</span>
         <div class="flex gap-2">{@render body()}</div>
       </div>

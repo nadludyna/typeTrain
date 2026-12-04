@@ -558,8 +558,10 @@
         bind:this={caretEl}
         aria-hidden="true"
         class="caret absolute top-0 left-0 w-1 rounded-sm bg-accent-text will-change-transform"
+        class:glide={app.glide}
         style:height="{caret.h}px"
-        style:translate="{caret.x - 2}px {caret.y}px"
+        style:translate="{caret.x - 2}px 0"
+        style:transform="translateY({caret.y}px)"
       ></span>
     </div>
   </div>
@@ -627,6 +629,11 @@
   /* the caret blinks softly: lit, a slow fade almost out, back; opacity only, on the compositor */
   .caret {
     animation: blink 1.1s ease-in-out infinite;
+  }
+  /* a gliding caret slides along its line and is at the next letter before the next key of a fast typist; to a new
+     line it steps at once, as the text does (the two move apart, hence two properties) */
+  .glide {
+    transition: translate 85ms var(--ease);
   }
   @keyframes blink {
     0%,

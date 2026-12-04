@@ -140,6 +140,13 @@
 }
 
 /* A card: the surface with the accent rim. */
+/* A layer of its own, so what moves inside it repaints nothing else. Not will-change: the browser keeps such a
+   layer as a picture at the size it first had and scales the picture when the screen grows to the window (ui/fit.ts),
+   which blurs the keyboard and the text. A layer made this way is drawn anew at every size. */
+@utility sharp-layer {
+  transform: translateZ(0);
+}
+
 @utility card {
   border: 1px solid var(--rim);
   border-radius: 20px;

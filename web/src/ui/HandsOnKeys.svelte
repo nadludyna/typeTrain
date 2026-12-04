@@ -106,7 +106,8 @@
     return {
       right,
       finger,
-      move: `translate(${f1(x)}px, ${f1(y)}px)${right ? " scale(-1, 1)" : ""}`,
+      // translateZ: a layer of its own that stays sharp at any size (app.css, sharp-layer)
+      move: `translate(${f1(x)}px, ${f1(y)}px) translateZ(0)${right ? " scale(-1, 1)" : ""}`,
     };
   });
 </script>
@@ -121,7 +122,7 @@
 >
   {#if scale}
     <div
-      class="absolute top-0 left-0 origin-center will-change-transform {hand ? '' : 'invisible'}"
+      class="absolute top-0 left-0 origin-center {hand ? '' : 'invisible'}"
       style:width="{100 * scale}px"
       style:height="{96 * scale}px"
       style:transform={hand?.move}

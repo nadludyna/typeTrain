@@ -22,6 +22,7 @@ Check every interface change against this list before showing it.
     - across all screens (does it fit with the rest?);
     - up close (edges, alignment, a 14 px label).
 11. **Cheap per keystroke.** Nothing on the typing screen recalculates or animates every frame, except the caret's blink, which only changes `opacity` and so runs on the compositor. A key press changes at most a `transform`. Measured by `web/e2e/perf.ts`: with the CPU slowed 6×, at most 15 % of frames take over 25 ms while typing (CI checks it on every pull request).
+12. **No round without a keyboard.** The page teaches typing on physical keys. A phone (a touch screen in a narrow window) shows what the page needs in place of a round; its stats and settings stay in the header. The first key pressed on a connected keyboard brings the round, and is not typed into it. A tablet or anything wider is treated as a computer.
 
 ## Motion
 

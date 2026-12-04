@@ -10,7 +10,7 @@ import { pl } from "../src/core/texts/pl.ts";
 import { ru } from "../src/core/texts/ru.ts";
 import { layoutProblems } from "./layout.ts";
 
-// a laptop, a small laptop, a desktop, a phone (which shows the page but does not type)
+// a laptop, a small laptop, a desktop, a phone (which shows a round only once a key is pressed on it)
 const LAPTOP = { width: 1366, height: 768 };
 const SIZES = [
   LAPTOP,
@@ -105,10 +105,18 @@ for (const size of SIZES) {
             },
             { introSeen: true, guideSeen: true, welcomed: true, theme, lang },
           );
+          // a phone shows what the page needs until a key is pressed on it: a keyboard is connected, and the page comes
+          const keyboard = async () => {
+            if (!touch(size)) return;
+            await check(page, "a phone with no keyboard");
+            await page.keyboard.press("Shift");
+          };
           await page.goto("/");
+          await keyboard();
           await check(page, "a new visitor's Basics");
           await page.evaluate(() => localStorage.setItem("tt.screen", JSON.stringify("learn")));
           await page.reload();
+          await keyboard();
           await check(page, "Learn's check-in");
 
           expect((await page.request.post("/api/import", { data: demo })).ok()).toBe(true);
@@ -116,6 +124,7 @@ for (const size of SIZES) {
           for (const screen of SCREENS) {
             await page.evaluate((s) => localStorage.setItem("tt.screen", JSON.stringify(s)), screen);
             await page.reload();
+            await keyboard();
             await expect(page.getByRole("region", { name: /./ }).first()).toBeVisible();
             await check(page, screen);
             if (screen !== "welcome") {
@@ -152,6 +161,7 @@ for (const size of SIZES) {
           expect((await page.request.post("/api/import", { data: clean })).ok()).toBe(true);
           await page.evaluate(() => localStorage.setItem("tt.screen", JSON.stringify("reinforce")));
           await page.reload();
+          await keyboard();
           await expect(page.getByRole("region", { name: /./ }).first()).toBeVisible();
           await page.keyboard.press("Backquote");
           await expect(page.getByRole("region", { name: `${t("nav.reinforce")} ${t("nav.stats")}` })).toBeVisible();

@@ -183,6 +183,7 @@ export const pl: Table = {
   "guide.keyboard.text":
     "Klawiatura podświetla kolejny klawisz kolorem palca. Na obudowie włączysz lub ukryjesz podgląd rąk.",
   phone: "W typeTrain pisze się na fizycznej klawiaturze. Otwórz go na komputerze albo podłącz klawiaturę do telefonu.",
+  "phone.key": "Klawiatura podłączona? Naciśnij dowolny klawisz.",
   "guide.day.title": "Postęp dnia",
   "guide.day.text":
     "Po lewej widzisz czas pisania, cel dzienny i liczbę rund. Cel zmienisz kółkiem myszy lub strzałkami.",

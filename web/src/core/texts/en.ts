@@ -182,6 +182,7 @@ export const en = {
   "guide.keyboard.text":
     "Highlights the next key in its finger's color. Use the switch on the case to show or hide hands.",
   phone: "typeTrain requires a physical keyboard. Open it on a computer, or connect a keyboard to your phone.",
+  "phone.key": "Keyboard connected? Press any key.",
   "guide.day.title": "Today's progress",
   "guide.day.text":
     "Track your typing time, daily goal, and rounds here. Scroll or use the arrows on the goal to adjust it.",

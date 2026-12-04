@@ -60,6 +60,7 @@ function build(lang: Lang) {
   };
   return {
     phone: s("phone"),
+    phoneKey: s("phone.key"),
     nav: {
       welcome: s("nav.welcome"),
       learn: s("nav.learn"),

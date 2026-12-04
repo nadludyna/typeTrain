@@ -51,6 +51,8 @@ interface State {
   name: string;
   kept: Record<string, unknown>;
   demo?: boolean;
+  /** a phone as it comes, with no key pressed on it: photographed at the phone's size only */
+  noKeys?: boolean;
   act?: (page: Page) => Promise<void>;
 }
 const seen = { introSeen: true, guideSeen: true };
@@ -121,6 +123,7 @@ const STATES: State[] = [
     act: (p) => p.keyboard.press("Backquote"),
   },
   { name: "settings", kept: { ...seen, screen: "learn", checkedIn: true }, act: (p) => p.keyboard.press("Escape") },
+  { name: "phone-no-keyboard", kept: { ...seen, screen: "learn", checkedIn: true }, noKeys: true },
 ].filter((s) => !args.only || s.name.includes(args.only));
 
 async function serving() {
@@ -151,6 +154,7 @@ async function shoot(dir: string): Promise<string[]> {
           // a new browser for each: a new guest, whose data is only what the state asks for
           // a phone has a touch screen, and the page reads it so (the "phone" variant in app.css)
           const phone = size.width < 768;
+          if (state.noKeys && !phone) continue;
           const context = await browser.newContext({ viewport: size, isMobile: phone, hasTouch: phone });
           const page = await context.newPage();
           await page.addInitScript(
@@ -164,6 +168,8 @@ async function shoot(dir: string): Promise<string[]> {
             await page.request.post(`${url}/api/import`, { data: demo });
             await page.reload();
           }
+          // every other state is a phone with a keyboard connected: its first key brings the page
+          if (phone && !state.noKeys) await page.keyboard.press("Shift");
           await page.waitForTimeout(900);
           await state.act?.(page);
           await page.waitForTimeout(500);

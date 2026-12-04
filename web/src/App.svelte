@@ -5,6 +5,7 @@
   import { onMount } from "svelte";
   import { get, onNewGuest, sendUnsaved } from "./core/api";
   import type { Layout } from "./core/api-types";
+  import { noKeys } from "./core/phone.svelte";
   import { app, keep, type Mode, SCREENS } from "./core/state.svelte";
   import { keys } from "./core/route.svelte";
   import { T } from "./core/texts.svelte";
@@ -16,6 +17,7 @@
   import Stats from "./screens/Stats.svelte";
   import Welcome from "./screens/Welcome.svelte";
   import Guide from "./screens/Guide.svelte";
+  import NoKeyboard from "./screens/NoKeyboard.svelte";
   import Intro from "./screens/Intro.svelte";
   import Backdrop from "./ui/Backdrop.svelte";
   import Footer from "./ui/Footer.svelte";
@@ -119,17 +121,21 @@
   <div class="calm {app.calm ? 'away' : ''}"><Header /></div>
 
   <main class="flex min-h-0 flex-1 flex-col items-center px-8 pt-1 pb-2 max-md:px-4 {app.shown ? 'rise' : 'opacity-0'}">
-    <p class="mt-4 hidden w-full rounded-xl bg-surface px-4 py-3 text-sm font-medium text-sub phone:block">{T.phone}</p>
     <!-- a phone has no keyboard drawn and room to spare below: the screen starts at the top there, under the modes -->
     <div class="flex min-h-0 w-full flex-1 items-center justify-center max-md:items-start max-md:pt-6 {app.statsOpen ? 'hidden' : ''}">
-      <div use:fit class="flex h-[580px] w-[894px] flex-col max-md:h-auto max-md:w-full">
-        <!-- a new screen comes in at once, the old one simply goes: switching fast never waits on a motion -->
-        {#key app.screen}
-          <div class="relative flex min-h-0 w-full flex-1 flex-col gap-7 {whole ? 'enter' : 'invisible'}">
-            {#if app.screen === "welcome"}<Welcome />{:else}<ModeScreen mode={app.screen} />{/if}
-          </div>
-        {/key}
-      </div>
+      {#if noKeys()}
+        <!-- a phone with no keyboard has nothing to type on: no round is started for it -->
+        <NoKeyboard />
+      {:else}
+        <div use:fit class="flex h-[580px] w-[894px] flex-col max-md:h-auto max-md:w-full">
+          <!-- a new screen comes in at once, the old one simply goes: switching fast never waits on a motion -->
+          {#key app.screen}
+            <div class="relative flex min-h-0 w-full flex-1 flex-col gap-7 {whole ? 'enter' : 'invisible'}">
+              {#if app.screen === "welcome"}<Welcome />{:else}<ModeScreen mode={app.screen} />{/if}
+            </div>
+          {/key}
+        </div>
+      {/if}
     </div>
     <!-- a margin, not a padding: the stats are scaled to this box, and stand clear of the header and the footer.
          Scaled, they never scroll, and nothing cuts the glow round their cards; on a phone the box scrolls. -->
@@ -142,5 +148,6 @@
 {#if app.settingsOpen}
   <Settings close={() => (app.settingsOpen = false)} />
 {/if}
-{#if app.intro === "logo"}<Intro />{:else if app.intro === "guide"}<Guide />{/if}
+<!-- the guide points at the parts of a round: a phone with no keyboard has none, and gets it once it has -->
+{#if app.intro === "logo"}<Intro />{:else if app.intro === "guide" && !noKeys()}<Guide />{/if}
 <Toasts />

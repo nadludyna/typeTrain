@@ -111,6 +111,7 @@
     at = 0;
     line = freshLine(stage);
   }
+  import { tip } from "../ui/tip";
 </script>
 
 
@@ -126,7 +127,7 @@
         class="group flex h-6 flex-1 items-center"
         aria-current={i === stage ? "step" : undefined}
         aria-label="{T.welcome.title[i]}: {T.welcome.lines(i === stage ? reps : done.has(i) ? REPS : 0, REPS)}"
-        title={T.welcome.title[i]}
+        use:tip={T.welcome.title[i]}
         onclick={() => go(i)}
       >
         <span class="relative h-1.5 w-full overflow-hidden rounded-full bg-track transition-colors group-hover:bg-raised">

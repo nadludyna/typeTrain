@@ -13,10 +13,11 @@
   // the language goes round: en, pl, ru, en
   const nextLang = $derived(LANGS[(LANGS.indexOf(app.lang) + 1) % LANGS.length] ?? "en");
   const icon = "grid size-10 place-items-center rounded-[10px] text-dim hover:text-ink";
+  import { tip } from "./tip";
 </script>
 
 <div class="-my-1.5 flex items-center gap-0.5" data-guide="top">
-  <button type="button" class={icon} aria-label={T.nav.settings} title={T.nav.settings} onclick={() => (app.settingsOpen = true)}>
+  <button type="button" class={icon} aria-label={T.nav.settings} use:tip={T.nav.settings} onclick={() => (app.settingsOpen = true)}>
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"
       ><path d={SLIDERS} /></svg
     >
@@ -25,7 +26,7 @@
     type="button"
     class="flex h-10 items-center gap-1.5 rounded-[10px] px-2.5 font-mono text-[13px] font-semibold text-dim uppercase hover:text-ink"
     aria-label="{app.lang} {T.nav.language}"
-    title={T.nav.language}
+    use:tip={T.nav.language}
     onclick={() => swap(() => app.setLang(nextLang))}
   >
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d={GLOBE} /></svg>
@@ -35,7 +36,7 @@
     type="button"
     class={icon}
     aria-label={T.nav.theme}
-    title={T.nav.theme}
+    use:tip={T.nav.theme}
     onclick={(e) => swap(() => app.setTheme(app.theme === "dark" ? "light" : "dark"), e.currentTarget)}
   >
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"

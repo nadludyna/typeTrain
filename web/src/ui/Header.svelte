@@ -1,21 +1,20 @@
 <script lang="ts">
-  // The header: the logo on the left; on the right the modes, each by its icon and name, the open one tinted
+  // The header: the logo on the left; on the right the modes, each by its icon (ui/ModeIcon.svelte) and name, the open one tinted
   // with its colour as a chosen option is (ui/Segments.svelte). The page's own buttons (language, theme)
   // stand in the footer's corner; on a phone, which has no ~ key, no Escape and no room in its footer, they,
   // the settings and the stats stand here.
   import { app, SCREENS, type Screen } from "../core/state.svelte";
   import { T } from "../core/texts.svelte";
   import Logo, { NAME } from "./Logo.svelte";
+  import ModeIcon from "./ModeIcon.svelte";
   import PageControls from "./PageControls.svelte";
 
   // Each mode has its own colour: the icon always, the tab's tint when it is open.
-  // Each icon is what the screen trains: Basics a key with its home bump, Learn
-  // accuracy (a target hit), Reinforce speed (a gauge).
   // light: a deeper shade of each, so it reads on paper
-  const TABS: { id: Screen; color: string; light: string; icon: string }[] = [
-    { id: "welcome", color: "#e9c85e", light: "#84702c", icon: "M6 4h12a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3zM10 16h4" },
-    { id: "learn", color: "#69c27e", light: "#2f9a44", icon: "M12 4a8 8 0 1 0 8 8M12 8a4 4 0 1 0 4 4M12 12l8-8M16 4h4v4" },
-    { id: "reinforce", color: "#e99355", light: "#d46a0c", icon: "M5.6 18.4a9 9 0 1 1 12.8 0M12 13l4-5" },
+  const TABS: { id: Screen; color: string; light: string }[] = [
+    { id: "welcome", color: "#e9c85e", light: "#a98613" },
+    { id: "learn", color: "#69c27e", light: "#2f9a44" },
+    { id: "reinforce", color: "#e99355", light: "#d46a0c" },
   ];
   const BARS = "M5 20v-8M12 20V5M19 20v-5";
   const icon = "grid size-10 place-items-center rounded-[10px] text-dim hover:text-ink";
@@ -56,17 +55,7 @@
         use:tip={t.id === "welcome" ? undefined : T.what[t.id]}
         onclick={() => app.go(t.id)}
       >
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2.2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-          class="size-[21px] flex-none max-md:size-[18px]"
-          style:color={color}><path d={t.icon} /></svg
-        >
+        <ModeIcon mode={t.id} {color} />
         <span class="max-[560px]:hidden" aria-hidden="true">{T.nav[t.id]}</span>
       </button>
     {/each}

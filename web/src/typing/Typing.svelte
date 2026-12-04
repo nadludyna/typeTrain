@@ -11,6 +11,7 @@
   import { app } from "../core/state.svelte";
   import { keys } from "../core/route.svelte";
   import { T } from "../core/texts.svelte";
+  import { todayKey } from "../core/today";
   import type { RoundResult } from "../modes/result";
   import ResultStrip from "../modes/ResultStrip.svelte";
   import { stash, unstash } from "../modes/kept";
@@ -122,6 +123,9 @@
   export async function load() {
     const id = ++generation;
     busy = true;
+    // a round under way is given up for the new one: its time stays in today's clock
+    if (round && !round.done) app.giveUp(app.roundSeconds, todayKey());
+    app.roundSeconds = 0;
     const l = source.length();
     round = new Round(draw, l.kind === "words" ? l.n : 0);
     wordOf = [];

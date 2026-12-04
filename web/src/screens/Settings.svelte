@@ -84,6 +84,8 @@
       return;
     }
     await post(asking === "learn" ? "/api/learn/reset" : "/api/reset");
+    // everything reset: today's clock starts from nothing too
+    if (asking === "all") app.forgetGivenUp();
     asking = null;
     await refresh();
     close();

@@ -703,6 +703,30 @@ test("Reinforce: today's clock counts a finished round once, while its result sh
   await expect(clock).toHaveText(shown ?? "");
 });
 
+test("today's clock keeps the time of a round started anew: it was typed all the same", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Reinforce" }).click();
+  await expect(page.getByRole("region", { name: "Text to type" })).toHaveAttribute("aria-busy", "false");
+  const clock = page.locator("footer").getByText(/^\d+:\d\d$/);
+  for (const c of (await untyped(page)).slice(0, 12)) {
+    await page.keyboard.press(c === " " ? "Space" : c);
+    await page.waitForTimeout(250);
+  }
+  const seconds = async () => {
+    const [m, s] = ((await clock.textContent()) ?? "").split(":").map(Number);
+    return (m ?? 0) * 60 + (s ?? 0);
+  };
+  const typed = await seconds();
+  expect(typed).toBeGreaterThanOrEqual(2);
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("region", { name: "Text to type" })).toHaveAttribute("aria-busy", "false");
+  const kept = await seconds(); // the new round has not begun: the clock stands
+  expect(kept).toBeGreaterThanOrEqual(typed);
+  // and it is there the next time the page opens today
+  await page.reload();
+  await expect.poll(seconds).toBe(kept);
+});
+
 test("Reinforce: a sprint ends when its time is up", async ({ page }) => {
   test.slow(); // a whole round at a human pace, beside the other tests
   await page.goto("/");

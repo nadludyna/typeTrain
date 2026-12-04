@@ -42,7 +42,8 @@ test("the guide's light stays whole inside the window on every step", async ({ p
         document
           .getAnimations()
           .filter((a) => a.effect?.getComputedTiming().iterations !== Number.POSITIVE_INFINITY)
-          .map((a) => a.finished),
+          // an animation cut short by the next one rejects; it has stopped moving all the same
+          .map((a) => a.finished.catch(() => undefined)),
       ).then(() => undefined),
     );
     const b = await light.boundingBox();

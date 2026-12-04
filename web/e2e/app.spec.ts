@@ -110,7 +110,8 @@ for (const lang of ["en", "ru"]) {
           document
             .getAnimations()
             .filter((a) => a.effect?.getComputedTiming().iterations !== Number.POSITIVE_INFINITY)
-            .map((a) => a.finished),
+            // an animation cut short by the next one rejects; it has stopped moving all the same
+            .map((a) => a.finished.catch(() => undefined)),
         ).then(() => undefined),
       );
       const [frame, box] = [await section.boundingBox(), await line.boundingBox()];
@@ -204,13 +205,15 @@ test("Basics: the hand stays on the board during the tick after a line", async (
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Index fingers on F and J" })).toBeVisible();
   const hand = page.locator("main svg[viewBox='0 -12 100 96']");
-  const tick = page.locator("[data-tick]");
   await expect(hand).toBeVisible();
   for (const ch of "fj") await page.keyboard.press(ch);
-  await expect(tick).toHaveClass(/opacity-100/);
-  // no retry: the tick lasts 300 ms, and the hand must be there within it
-  expect(await hand.isVisible()).toBe(true);
-  expect(await tick.getAttribute("class")).toMatch(/opacity-100/); // and it was looked at within the tick
+  // the tick lasts 300 ms: the hand is looked at in the very frame the tick is seen in, so a slow machine cannot look late
+  const seen = await page.waitForFunction(() => {
+    if (!document.querySelector("[data-tick]")?.classList.contains("opacity-100")) return null;
+    const box = document.querySelector("main svg[viewBox='0 -12 100 96']")?.getBoundingClientRect();
+    return { hand: Boolean(box?.width && box.height) };
+  });
+  expect((await seen.jsonValue())?.hand).toBe(true);
 });
 
 test("Basics: the hand is gone before the keyboard's lower edge", async ({ page }) => {

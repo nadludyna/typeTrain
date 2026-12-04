@@ -9,7 +9,7 @@ export const en = {
   "nav.settings": "Settings",
   "nav.theme": "Switch theme",
   "nav.language": "Switch language",
-  idea: "until only *thought* remains",
+  idea: "all *fingers* aboard!",
   "what.learn": "Accuracy first: master one letter, unlock the next",
   "what.reinforce": "Build speed on real words toward your goal",
   "footer.today": "today",

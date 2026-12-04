@@ -1346,7 +1346,16 @@ test("browser zoom keeps the header, the footer and the screen in one proportion
   const share = async (width: number, height: number) => {
     await page.setViewportSize({ width, height });
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight <= innerHeight)).toBe(true);
-    await page.waitForTimeout(300);
+    // the frame is scaled to its room a frame or more after the window changes: measured once it fits
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const room = document.querySelector("main > div");
+          const frame = room?.firstElementChild;
+          return !!room && !!frame && frame.getBoundingClientRect().height <= room.clientHeight + 1;
+        }),
+      )
+      .toBe(true);
     return page.evaluate(() => {
       const h = (q: string) => document.querySelector(q)?.getBoundingClientRect().height ?? 0;
       return {

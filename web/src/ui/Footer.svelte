@@ -1,9 +1,10 @@
 <script lang="ts">
   // The footer: how much you typed today against your daily goal (the ring
   // fills as you type) and the keys of the page, named.
-  // In a narrow window only the first key stays. While you type the footer
-  // steps back, but today's clock only dims: it is the one thing in it you
-  // want to glance at mid-round.
+  // The footer shrinks with the window (ui/fit.ts); where it is still too
+  // narrow for every key, only the first stays. While you type it steps back, but
+  // today's clock only dims: it is the one thing in it you want to glance at
+  // mid-round.
   import { app, keep, type Mode, SCREENS } from "../core/state.svelte";
   import { cardUp } from "../core/route.svelte";
   import { clock, saved } from "../core/today";
@@ -58,7 +59,7 @@
   );
 </script>
 
-<footer class="grid grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)] items-center gap-6 px-8 py-3 [@media(max-height:800px)]:py-1.5 text-[13px] text-dim max-md:grid-cols-[1fr_auto] max-md:gap-4 max-md:px-4">
+<footer class="@container grid grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)] items-center gap-6 px-8 py-3 [@media(max-height:800px)]:py-1.5 text-[13px] text-dim max-md:grid-cols-[1fr_auto] max-md:gap-4 max-md:px-4">
   <div class="flex items-center gap-4 justify-self-start whitespace-nowrap" data-guide="day">
     <span class="calm flex items-center gap-2 {app.calm ? 'dim' : ''}" title={T.footer.todayTip}>
       <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" class="-rotate-90">
@@ -90,7 +91,7 @@
   <!-- as tall with no keys to name as with them: the footer does not shrink when a card comes -->
   <div class="calm flex min-h-7 flex-wrap items-center justify-center gap-x-2 gap-y-2 max-md:hidden {away}" data-guide="keys">
     {#each hints as h, i (h.label)}
-      <span class="flex h-7 items-center gap-1.5 px-2 whitespace-nowrap {i > 0 ? 'max-lg:hidden' : ''}">
+      <span class="flex h-7 items-center gap-1.5 px-2 whitespace-nowrap {i > 0 ? '@max-[960px]:hidden' : ''}">
         <kbd class="kbd">{h.chip}</kbd>{h.label}
       </span>
     {/each}

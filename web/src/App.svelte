@@ -21,7 +21,7 @@
   import Intro from "./screens/Intro.svelte";
   import Backdrop from "./ui/Backdrop.svelte";
   import Footer from "./ui/Footer.svelte";
-  import { fit } from "./ui/fit";
+  import { edge, fit } from "./ui/fit";
   import Header from "./ui/Header.svelte";
   import Toasts from "./ui/Toasts.svelte";
   import { toast } from "./ui/messages.svelte";
@@ -113,12 +113,12 @@
      screen lives in the same frame, one column of fixed size with fixed places
      (the mode's line, the text, the keyboard), so nothing moves between
      screens; a window too small for the frame scales it down whole, the same
-     for every screen (ui/fit.ts). Under 768 px the frame takes the height of
+     for every screen, and the header and the footer with it (ui/fit.ts). Under 768 px the frame takes the height of
      what it holds instead, so the page scrolls when the window is short: a
      phone on its side, a laptop zoomed to 200 %. -->
 <div class="flex h-dvh flex-col overflow-hidden max-md:h-auto max-md:min-h-dvh max-md:overflow-visible">
   <Backdrop />
-  <div class="calm {app.calm ? 'away' : ''}"><Header /></div>
+  <div use:edge class="calm {app.calm ? 'away' : ''}"><Header /></div>
 
   <main class="flex min-h-0 flex-1 flex-col items-center px-8 pt-1 pb-2 max-md:px-4 {app.shown ? 'rise' : 'opacity-0'}">
     <!-- a phone has no keyboard drawn and room to spare below: the screen starts at the top there, under the modes -->
@@ -142,7 +142,7 @@
     {#if app.statsOpen && mode}<div class="my-3 flex min-h-0 w-full flex-1 justify-center max-md:overflow-y-auto"><Stats {mode} /></div>{/if}
   </main>
   <!-- the footer steps back part by part: today's clock stays in sight while you type (ui/Footer.svelte) -->
-  <div class={app.shown ? "rise" : "opacity-0"}><Footer {mode} /></div>
+  <div use:edge class={app.shown ? "rise" : "opacity-0"}><Footer {mode} /></div>
 </div>
 
 {#if app.settingsOpen}

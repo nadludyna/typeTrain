@@ -18,7 +18,7 @@
   const rest = $derived(result.measures.slice(1));
 </script>
 
-<section class="enter flex h-full w-full flex-col justify-center gap-2.5 font-ui" aria-label="Result">
+<section class="enter flex h-full w-full flex-col justify-center gap-2.5 font-ui" aria-label={T.name.result}>
   <div class="flex items-center gap-6 max-md:gap-3">
     {#if main}
       <b class="font-mono text-[52px] leading-none font-semibold whitespace-nowrap text-ink tabular-nums max-md:text-4xl"

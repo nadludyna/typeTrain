@@ -1,6 +1,8 @@
 <script lang="ts">
   // A letter in a ring: the ring fills to how right the letter is, and a tick
   // stands where the next letter opens.
+  import { T } from "../core/texts.svelte";
+
   let { letter, value, mark, color, size = 56 }: { letter: string; value: number; mark: number; color: string; size?: number } =
     $props();
 
@@ -12,7 +14,7 @@
 
 <div
   role="img"
-  aria-label="{letter.toUpperCase()}: {Math.round(value)}% of {mark}%"
+  aria-label={T.name.gauge(letter, Math.round(value), mark)}
   class="relative flex-none [contain:strict]"
   style:width="{size}px"
   style:height="{size}px"

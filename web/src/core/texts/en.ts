@@ -201,6 +201,12 @@ export const en = {
   "fingers.rp": "right pinky",
   "fingers.th": "thumb",
   "keyboard.colors": "Colors",
+  "name.text": "Text to type",
+  "name.line": "Line to type",
+  "name.result": "Result",
+  "name.progress": "{p}% of the round",
+  "name.gauge": "{L}: {p}% of {mark}%",
+  "name.space": "space",
 } as const;
 
 export type Key = keyof typeof en;

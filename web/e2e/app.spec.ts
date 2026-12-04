@@ -4,12 +4,18 @@
 import { execFileSync } from "node:child_process";
 import { expect, type Page, test } from "@playwright/test";
 import type { LearnResult, LearnStats, Portions } from "../src/core/api-types.ts";
+import { en, type Key } from "../src/core/texts/en.ts";
+import { pl } from "../src/core/texts/pl.ts";
+import { ru } from "../src/core/texts/ru.ts";
 import { returning } from "./seed.ts";
 
 // Every test here starts after the intro and the guide (first-visit.spec.ts has those).
 test.beforeEach(({ page }) => returning(page));
 
 const DELAY = 70; // ms between presses: about 170 wpm, under the server's 400
+
+/** named is the name a screen reader hears for a part of the page, in whatever language the page is in. */
+const named = (key: Key) => new RegExp(`^(${[en, pl, ru].map((t) => t[key]).join("|")})$`);
 
 /** untyped is the visible text from the caret on. */
 async function untyped(page: Page) {
@@ -27,16 +33,18 @@ async function typeRound(page: Page, wrongAt = -1) {
       n++;
       await page.waitForTimeout(DELAY);
     }
-    if ((await page.getByRole("status").count()) || (await page.getByRole("region", { name: "Result" }).count())) break;
+    if (
+      (await page.getByRole("status").count()) ||
+      (await page.getByRole("region", { name: named("name.result") }).count())
+    )
+      break;
     if ((await counter(page)).startsWith("0 /")) break;
   }
   return n;
 }
 
 const counter = async (page: Page) =>
-  ((await page.locator("section[aria-label='Text to type'] .tabular-nums").last().textContent()) ?? "")
-    .replace(/\s+/g, " ")
-    .trim();
+  ((await page.locator("section[aria-busy] .tabular-nums").last().textContent()) ?? "").replace(/\s+/g, " ").trim();
 
 async function toLearn(page: Page) {
   await page.goto("/");
@@ -99,7 +107,7 @@ for (const lang of ["en", "ru"]) {
   test(`Basics: every step's line fits the frame and stands at one height, ${lang}`, async ({ page }) => {
     await page.addInitScript((l) => localStorage.setItem("tt.lang", JSON.stringify(l)), lang);
     await page.goto("/");
-    const section = page.locator("section[aria-label='Line to type']");
+    const section = page.getByRole("region", { name: named("name.line") });
     const line = section.locator("p[aria-label]");
     const tops = new Set<number>();
     for (let step = 0; step < 5; step++) {
@@ -309,9 +317,9 @@ test("a round's result fits a phone's width, in Russian", async ({ page }) => {
       localStorage.setItem(`tt.${k}`, JSON.stringify(v));
   });
   await page.goto("/");
-  await expect(page.getByRole("region", { name: "Text to type" })).toHaveAttribute("aria-busy", "false");
+  await expect(page.getByRole("region", { name: named("name.text") })).toHaveAttribute("aria-busy", "false");
   await typeRound(page);
-  const result = page.getByRole("region", { name: "Result" });
+  const result = page.getByRole("region", { name: named("name.result") });
   await expect(result).toBeVisible();
   const out = await result.evaluate((section) => {
     const frame = section.getBoundingClientRect();
@@ -482,7 +490,7 @@ test("a new letter's card holds its words on a phone, in Polish: none spill out 
     await route.fulfill({ response, json: body });
   });
   await page.goto("/");
-  await expect(page.getByRole("region", { name: "Text to type" })).toHaveAttribute("aria-busy", "false");
+  await expect(page.getByRole("region", { name: named("name.text") })).toHaveAttribute("aria-busy", "false");
   await typeRound(page);
   await page.keyboard.press("Enter");
   const card = page.getByRole("status");
@@ -543,6 +551,30 @@ test("the footer names the keys of the page, as hints, not buttons", async ({ pa
     await expect(footer.getByText(name)).toBeVisible();
   // the hints are not buttons; the page's own buttons (settings, language, theme) stand apart, in the corner
   await expect(footer.locator("[data-guide='keys']").getByRole("button")).toHaveCount(0);
+});
+
+test("in Russian a screen reader hears the page's parts named in Russian", async ({ page }) => {
+  await page.addInitScript(() => {
+    for (const [k, v] of Object.entries({ lang: "ru", screen: "learn", checkedIn: true }))
+      localStorage.setItem(`tt.${k}`, JSON.stringify(v));
+  });
+  await page.goto("/");
+  await expect(page.locator("[data-text] > span[data-m]").first()).toBeVisible();
+  // names that are still English words; the site's own name and GitHub's are the same in every language
+  const english = () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll("[aria-label]")]
+        .map((el) => el.getAttribute("aria-label") ?? "")
+        .filter((name) => /[a-z]{3,}/i.test(name.replace(/typeTrain|GitHub/g, ""))),
+    );
+  expect(await english(), "the typing screen").toEqual([]);
+  await page.keyboard.press("Backquote");
+  await expect(page.locator("[data-guide='keys']")).toContainText("esc");
+  expect(await english(), "the stats").toEqual([]);
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Alt+1");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  expect(await english(), "Basics").toEqual([]);
 });
 
 test("the footer names only the keys that work: fewer at Learn's first question, none on a card", async ({ page }) => {

@@ -46,6 +46,23 @@ func TestPortion_EveryWordHasTheFocus(t *testing.T) {
 	}
 }
 
+func TestPortion_PickedLetterIsTheFocus(t *testing.T) {
+	g := newTestGen(7)
+	all := len(g.Order())
+	// an open letter the typist picked is the focus of every portion, whatever the letters' numbers say
+	pick := g.Order()[1]
+	for i := 0; i < 20; i++ {
+		if por := g.WithFocus(pick).Portion(nil, all, 0, nil, nil, testParams); por.Focus != pick {
+			t.Fatalf("picked %q, focus %q", pick, por.Focus)
+		}
+	}
+	// a letter that is not open yet cannot be picked: Learn chooses, as with no pick
+	closed := g.Order()[all-1]
+	if por := g.WithFocus(closed).Portion(nil, g.Start(), 0, nil, nil, testParams); por.Focus == closed {
+		t.Fatalf("closed %q became the focus", closed)
+	}
+}
+
 func TestPortion_NoWordTwiceInARow(t *testing.T) {
 	g := newTestGen(3)
 	var stream []string

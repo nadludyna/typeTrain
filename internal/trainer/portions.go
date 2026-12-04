@@ -27,6 +27,7 @@ type PortionRequest struct {
 	Retry  []string `json:"retry"`  // words typed with a mistake, to come back
 	Kind   string   `json:"kind"`
 	Level  int      `json:"level"` // Reinforce's word level, 1..
+	Focus  string   `json:"focus"` // Learn: the letter the typist picked to practise, "" for Learn's own choice
 }
 
 // Portions is the answer: the portions, and Learn's round length in portions.
@@ -47,6 +48,8 @@ func (t *Trainer) CheckPortion(req PortionRequest) string {
 		return "index or ack: out of range"
 	case !storage.ValidKind(req.Kind):
 		return "kind: unknown kind of round"
+	case req.Focus != "" && !slices.Contains(t.Words.Gen.Order(), req.Focus):
+		return "focus: not a letter of the keyboard"
 	}
 	return ""
 }
@@ -95,6 +98,9 @@ func (t *Trainer) LetterPortions(user string, req PortionRequest, reinforce bool
 		return Portions{}, err
 	}
 	gen = gen.WithPairs(append(slices.Clone(returning), spots.Pairs...)).WithFinger(strings.Split(spots.Letters, ""))
+	if !reinforce {
+		gen = gen.WithFocus(req.Focus)
+	}
 	if reinforce {
 		gen = gen.WithOwned(owned.Owned)
 		if req.Kind == storage.KindSprint {

@@ -8,7 +8,8 @@
   import { fingerColor } from "../core/keys";
   import { app } from "../core/state.svelte";
   import { T } from "../core/texts.svelte";
-  import { learnTarget } from "./learn";
+  import Picker from "../ui/Picker.svelte";
+  import { learnTarget, setMastery } from "./learn";
 
   const target = $derived(learnTarget());
   const focused = $derived(target?.letter);
@@ -32,7 +33,15 @@
 </script>
 
 {#if focused}
-  <span class="flex items-center gap-3" title={next ? T.stats.bring(focused.char, line, next.char) : undefined}>
+  <span class="flex items-center gap-3">
+    <!-- the mark is picked here, where it is read: the wheel over the ring and its numbers, or the arrows beside them -->
+    <Picker
+      label={T.letter.mastery}
+      value={app.learn?.mastery ?? line}
+      pick={setMastery}
+      options={(app.learn?.masteries ?? []).map((m) => ({ value: m, label: `${m}%` }))}
+    >
+    <span class="flex items-center gap-3">
     <!-- the letter in a ring of its accuracy, in its finger's colour, green once it is over the mark (the tick) -->
     <span class="relative grid size-10 flex-none place-items-center" role="img" aria-label={T.letter.accuracy(level)}>
       <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" class="absolute inset-0 -rotate-90">
@@ -52,8 +61,10 @@
       <span class="font-mono text-base font-semibold text-ink uppercase" aria-hidden="true">{focused.char}</span>
     </span>
     <b class="text-lg font-semibold text-ink tabular-nums">{level}%</b>
+    <span class="text-sub">{T.letter.toUnlock(line)}</span>
+    </span>
+    </Picker>
     {#if next}
-      <span class="text-sub">{T.letter.toUnlock(line)}</span>
       <span
         class="grid size-8 place-items-center rounded-lg font-mono text-base font-semibold text-accent-text uppercase shadow-[inset_0_0_0_1.5px_currentColor]"
         title={T.letter.next}>{next.char}</span

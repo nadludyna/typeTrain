@@ -153,7 +153,8 @@ function build(lang: Lang) {
       later: s("letter.later"),
       accuracy: (p: number) => s("letter.accuracy", { p }),
       mastery: s("letter.mastery"),
-      unlockAt: s("letter.unlockAt"),
+      pick: s("letter.pick"),
+      unpick: s("letter.unpick"),
       toUnlock: (p: number) => s("letter.toUnlock", { p }),
     },
     checkin: {

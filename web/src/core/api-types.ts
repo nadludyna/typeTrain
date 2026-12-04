@@ -133,6 +133,7 @@ export interface PortionRequest {
   retry: string[];
   kind: string;
   level: number;
+  focus: string;
 }
 
 export interface Portions {

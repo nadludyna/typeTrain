@@ -5,6 +5,7 @@ package engine
 import (
 	"math"
 	"math/rand"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -22,6 +23,7 @@ type Generator struct {
 	pairs []string
 	weak  string // the letters of the typist's weak finger
 	owned map[string]bool
+	focus string // the letter the typist picked to practise, "" for Learn's own choice
 	bases *bases
 }
 
@@ -171,6 +173,18 @@ func (g *Generator) WithPairs(pairs []string) *Generator {
 	}
 	out := *g
 	out.pairs = pairs
+	return &out
+}
+
+// WithFocus is this generator with the letter the typist picked to practise:
+// while it is open, every portion leans on it instead of the letter the
+// rules would choose. What a round opens follows the same rules as ever.
+func (g *Generator) WithFocus(letter string) *Generator {
+	if letter == "" {
+		return g
+	}
+	out := *g
+	out.focus = letter
 	return &out
 }
 
@@ -540,7 +554,9 @@ func (g *Generator) Portion(stats map[string]KeyStat, unlocked, typed int, recen
 		return por
 	}
 	por.Weakest = pl.weakest
-	if p.accuracyRules() && unlocked < len(g.order) {
+	if g.focus != "" && slices.Contains(g.order[:unlocked], g.focus) {
+		por.Focus = g.focus
+	} else if p.accuracyRules() && unlocked < len(g.order) {
 		por.Focus = g.FocusLetter(stats, unlocked, p)
 	} else {
 		por.Focus = pl.pickFocus(g.rng.Float64())

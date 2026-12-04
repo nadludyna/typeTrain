@@ -989,6 +989,27 @@ test("the wheel steps every switch: the kind of round and Reinforce's goal", asy
   await expect(goal).toHaveAttribute("aria-valuetext", "40 wpm");
 });
 
+test("the caret glides along its line or jumps, as picked in the settings, and the choice is kept", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Reinforce" }).click();
+  const caret = page.locator("[data-text] .caret");
+  const glide = () => caret.evaluate((el) => getComputedStyle(el).transitionDuration);
+  await expect(caret).toBeVisible();
+  expect(await glide()).not.toBe("0s");
+  // only along the line: a new line comes with the text's own step, so the caret never flies in from the line above
+  expect(await caret.evaluate((el) => getComputedStyle(el).transitionProperty)).toBe("translate");
+
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Jumps" }).click();
+  await expect(page.getByRole("button", { name: "Jumps" })).toHaveAttribute("aria-pressed", "true");
+  expect(await glide()).toBe("0s");
+  await page.reload();
+  await expect(caret).toBeVisible();
+  expect(await glide()).toBe("0s");
+});
+
 test("stats open on the key left of 1, whatever the layout, and Escape closes them", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Learn", exact: true }).click();
@@ -1010,6 +1031,7 @@ test("settings: export, and restarting Learn, which Learn's stats count", async 
   const dialog = page.getByRole("dialog", { name: "Settings" });
   await expect(dialog).toBeVisible();
   await expect(dialog).toBeFocused(); // not its first button, whose ring reads as chosen
+  await dialog.getByRole("tab", { name: "Progress" }).click();
   const [download] = await Promise.all([
     page.waitForEvent("download"),
     dialog.getByRole("button", { name: "Export" }).click(),
@@ -1036,6 +1058,7 @@ test("settings: replacing the data (Restart Learn) starts a new round from it", 
   await expect(text).toHaveAttribute("aria-busy", "false");
   await page.keyboard.press("Escape");
   const dialog = page.getByRole("dialog", { name: "Settings" });
+  await dialog.getByRole("tab", { name: "Progress" }).click();
   await dialog.getByRole("button", { name: "Restart Learn" }).click();
   await dialog.getByRole("button", { name: "Restart Learn" }).click();
   await expect(dialog).toBeHidden();
@@ -1064,6 +1087,7 @@ test("settings: an import over rounds you have asks before it replaces them", as
   await page.keyboard.press("Escape");
   const dialog = page.getByRole("dialog", { name: "Settings" });
   const file = { name: "backup.json", mimeType: "application/json", buffer: Buffer.from(empty) };
+  await dialog.getByRole("tab", { name: "Progress" }).click();
   await dialog.locator("input[type=file]").setInputFiles(file);
   await expect(dialog.getByText(`${mine} rounds`, { exact: false })).toBeVisible();
   await dialog.getByRole("button", { name: "Cancel" }).click();
@@ -1078,6 +1102,7 @@ test("settings: an import over rounds you have asks before it replaces them", as
   expect((await page.request.post("/api/import", { data: old })).ok()).toBe(true);
   await page.reload();
   await page.keyboard.press("Escape");
+  await dialog.getByRole("tab", { name: "Progress" }).click();
   await dialog.locator("input[type=file]").setInputFiles(file);
   await expect(dialog.getByText("1 round", { exact: false })).toBeVisible();
   await dialog.getByRole("button", { name: "Cancel" }).click();
@@ -1217,6 +1242,7 @@ test("keys go to the layer on top: the guide over the stats takes Escape", async
   const stats = page.getByRole("region", { name: "Learn Stats" });
   await expect(stats).toBeVisible();
   await page.getByRole("contentinfo").getByRole("button", { name: "Settings", exact: true }).click();
+  await page.getByRole("tab", { name: "Site" }).click();
   await page.getByRole("button", { name: "Replay guide" }).click();
   await expect(page.getByRole("dialog", { name: "Three modes" })).toBeVisible();
   await page.keyboard.press("Escape");

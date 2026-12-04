@@ -18,6 +18,8 @@ const KINDS: Kind[] = ["", "weak", "sprint"];
 export type Hardness = "" | "expert" | "master";
 export const HARDNESS: Hardness[] = ["", "expert", "master"];
 type Theme = "dark" | "light";
+/** GOALS: the daily goals to pick from, in minutes; 0 is none */
+export const GOALS = [0, 5, 10, 15, 20, 30, 45, 60];
 
 // The screen of Freetype, a mode merged into Reinforce: a page left on it opens Reinforce.
 const FREETYPE_SCREEN = "freetype";
@@ -71,6 +73,8 @@ class State {
   hands = $state<boolean>(kept("hands", true));
   /** colors: the keyboard wears the fingers' colours and lights the next key; off, it is just there */
   colors = $state<boolean>(kept("colors", true));
+  /** glide: the caret slides to the next letter; off, it jumps there */
+  glide = $state<boolean>(kept("glide", true));
   /** goal: minutes to practise a day, 0 for none; goalDay: the day it was last reached */
   goal = $state<number>(kept("goal", 15));
   goalDay = $state<string>(kept("goalDay", ""));
@@ -124,6 +128,16 @@ class State {
   toggleColors() {
     this.colors = !this.colors;
     keep("colors", this.colors);
+  }
+
+  setGoal(minutes: number) {
+    this.goal = minutes;
+    keep("goal", minutes);
+  }
+
+  setGlide(on: boolean) {
+    this.glide = on;
+    keep("glide", on);
   }
 
   toggleHands() {

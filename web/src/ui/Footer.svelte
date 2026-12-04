@@ -5,7 +5,7 @@
   // narrow for every key, only the first stays. While you type it steps back, but
   // today's clock only dims: it is the one thing in it you want to glance at
   // mid-round.
-  import { app, keep, type Mode, SCREENS } from "../core/state.svelte";
+  import { app, GOALS, type Mode, SCREENS } from "../core/state.svelte";
   import { cardUp } from "../core/route.svelte";
   import { clock, saved } from "../core/today";
   import PageControls from "./PageControls.svelte";
@@ -19,11 +19,6 @@
   const seconds = $derived(day.seconds + app.roundSeconds);
   const share = $derived(app.goal ? Math.min(1, seconds / (app.goal * 60)) : 0);
   const C = 2 * Math.PI * 9;
-  const GOALS = [0, 5, 10, 15, 20, 30, 45, 60];
-  function setGoal(n: number) {
-    app.goal = n;
-    keep("goal", n);
-  }
 
   // The keys of the page, named: a hint to read, not a button. Each does its
   // job from the keyboard alone.
@@ -83,7 +78,7 @@
       <Picker
         label={T.footer.goal}
         value={app.goal}
-        pick={setGoal}
+        pick={(n) => app.setGoal(n)}
         options={GOALS.map((n) => ({ value: n, label: n ? T.footer.goalMin(n) : T.footer.goalOff }))}
       />
     </span>

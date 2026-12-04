@@ -39,7 +39,7 @@
   <div class="flex flex-none flex-col gap-2.5">
   <!-- on a phone the card is as tall as its two rows -->
   <div class="flex h-[140px] flex-none flex-col justify-between max-md:h-auto max-md:gap-4">
-    <div class="flex items-baseline gap-4">
+    <div class="flex items-baseline gap-4 max-md:flex-col max-md:gap-1">
       <h2 class="text-[28px] leading-tight font-bold">{T.finish.title}</h2>
       <p class="font-mono text-sm text-sub">{T.finish.took(letters.length, days, app.learn?.history.count ?? 0)}</p>
     </div>
@@ -50,11 +50,11 @@
       </div>
       <div class="flex flex-col items-center text-center">
         <b class="font-mono text-[22px] font-semibold">{words}</b>
-        <span class="text-sm font-medium text-sub">{T.finish.words}</span>
+        <span class="text-sm font-medium text-balance text-sub">{T.finish.words}</span>
       </div>
       <div class="flex flex-col items-center text-center">
         <b class="font-mono text-[22px] font-semibold text-accent-text">{speed}<span class="ml-1 text-sm text-sub">{T.live.wpm}</span></b>
-        <span class="text-sm font-medium text-sub">{T.finish.speed}</span>
+        <span class="text-sm font-medium text-balance text-sub">{T.finish.speed}</span>
       </div>
       <button type="button" class="primary max-md:col-span-2" onclick={() => app.go("reinforce")}>{T.finish.start}</button>
     </div>

@@ -105,7 +105,7 @@
         {#each parts as _, i (i)}<span class="h-1 flex-1 rounded-full transition-colors duration-160 {i <= at ? 'bg-accent' : 'bg-track'}"></span>{/each}
       </span>
     </div>
-    <p class="text-[15px] leading-snug text-sub">{step.text}</p>
+    <p class="text-[15px] leading-snug text-pretty text-sub">{step.text}</p>
     <div class="flex items-center justify-between text-[13px] text-dim">
       <button type="button" class="ghost" onclick={close}
         ><kbd class="kbd">esc</kbd>{T.guide.skip}</button

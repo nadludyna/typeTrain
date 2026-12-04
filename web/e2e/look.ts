@@ -92,13 +92,13 @@ const STATES: State[] = [
     act: (p) => typeSome(p, 12),
   },
   {
-    name: "reinforce-clean",
-    kept: { ...seen, screen: "reinforce", checkedIn: true, kind: { reinforce: "clean" } },
+    name: "reinforce-expert",
+    kept: { ...seen, screen: "reinforce", checkedIn: true, difficulty: "expert" },
     demo: true,
   },
   {
-    name: "reinforce-clean-typing",
-    kept: { ...seen, screen: "reinforce", checkedIn: true, kind: { reinforce: "clean" } },
+    name: "reinforce-expert-typing",
+    kept: { ...seen, screen: "reinforce", checkedIn: true, difficulty: "expert" },
     demo: true,
     act: async (p) => {
       await typeSome(p, 5);

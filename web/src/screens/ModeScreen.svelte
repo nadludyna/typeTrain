@@ -26,7 +26,7 @@
   // the choices each source reads, and the data under them: a change makes a new one, the same ones give back the
   // source a kept round reads from (modes/kept.ts)
   const choices = $derived(
-    mode === "reinforce" ? [app.kind.reinforce, app.level, app.limit, app.replaced] : [app.learnPick, app.replaced],
+    mode === "reinforce" ? [app.kind.reinforce, app.level, app.difficulty, app.replaced] : [app.learnPick, app.replaced],
   );
   const source = $derived(sourceOf(mode, JSON.stringify(choices), make[mode]));
 

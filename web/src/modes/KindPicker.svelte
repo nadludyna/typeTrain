@@ -1,5 +1,5 @@
 <script lang="ts">
-  // The kind of round in Reinforce: usual, weak spots, clean, sprint.
+  // The kind of round in Reinforce, which is what its words are: usual, weak spots, sprint.
   // Weak spots shows only once there are some to build a round from; with none
   // left, a weak-spots choice goes back to the usual round.
   import { app, keep, type Kind } from "../core/state.svelte";
@@ -8,7 +8,7 @@
 
   let { mode, spots }: { mode: "reinforce"; spots: number } = $props();
 
-  const kinds = $derived<Kind[]>(spots ? ["", "weak", "clean", "sprint"] : ["", "clean", "sprint"]);
+  const kinds = $derived<Kind[]>(spots ? ["", "weak", "sprint"] : ["", "sprint"]);
 
   function pick(k: Kind) {
     app.kind[mode] = k;

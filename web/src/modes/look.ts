@@ -55,5 +55,7 @@ export function changeChip(c: Change): Chip {
       return { text: T.result.goalUp(c.from, c.to), tone: TONE.gold };
     case "struck":
       return { text: T.result.struck, tone: TONE.down };
+    case "passed":
+      return { text: T.result.passed(T.difficulty[c.difficulty]), tone: TONE.up };
   }
 }

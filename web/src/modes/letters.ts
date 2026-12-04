@@ -54,7 +54,11 @@ export class LetterStream {
   }
 
   /** result is the round's end as the server takes it. */
-  result(r: Round, length: string): Result {
+  result(
+    r: Round,
+    length: string,
+    more: Pick<Result, "difficulty" | "struck"> = { difficulty: "", struck: false },
+  ): Result {
     const keys = r.typedSamples();
     return {
       id: this.id,
@@ -68,10 +72,11 @@ export class LetterStream {
       kind: this.kind,
       level: this.level,
       list: 0,
+      ...more,
     };
   }
 
-  send<T>(r: Round, length: string) {
-    return save<T>(`/api/${this.path}/results`, this.result(r, length));
+  send<T>(r: Round, length: string, more?: Pick<Result, "difficulty" | "struck">) {
+    return save<T>(`/api/${this.path}/results`, this.result(r, length, more));
   }
 }

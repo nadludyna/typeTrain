@@ -238,13 +238,13 @@ func testTypistsApart(t *testing.T, s Store) {
 
 func testRoundKeepsKeys(t *testing.T, s Store) {
 	cons := 87.5
-	r := Round{ID: "k", Mode: ModeReinforce, Kind: KindWeak, Level: 3, Lap: 2, Length: "words-30", WPM: 55.5, Accuracy: 96,
-		Chars: 3, Consistency: &cons, Unlocked: 26, FinishedAt: at,
+	r := Round{ID: "k", Mode: ModeReinforce, Kind: KindWeak, Difficulty: "master", Struck: true, Level: 3, Lap: 2, Length: "words-30", WPM: 55.5,
+		Accuracy: 96, Chars: 3, Consistency: &cons, Unlocked: 26, FinishedAt: at,
 		Keys: []engine.Sample{{Char: "a", Ms: 120}, {Char: "b", Errors: 1, Ms: 300, Typed: "v"}}}
 	s.Save(u, nil, &r)
 	rs, _ := s.Rounds(u, "", 0)
 	got := rs[0]
-	if got.ID != "k" || got.Kind != KindWeak || got.Level != 3 || got.Lap != 2 || got.WPM != 55.5 || *got.Consistency != 87.5 ||
+	if got.ID != "k" || got.Kind != KindWeak || got.Difficulty != "master" || !got.Struck || got.Level != 3 || got.Lap != 2 || got.WPM != 55.5 || *got.Consistency != 87.5 ||
 		got.Unlocked != 26 || !got.FinishedAt.Equal(at) || !slices.Equal(got.Keys, r.Keys) {
 		t.Fatalf("round read back: %+v", got)
 	}
@@ -296,6 +296,22 @@ func TestBests(t *testing.T) {
 	bests := Bests([]Round{a, b, c})
 	if bests["words-30"].WPM != 50 || bests[KindSprint].WPM != 90 || bests["words-30"].Keys != nil {
 		t.Fatalf("bests: %+v", bests)
+	}
+}
+
+// A round its difficulty ended early ran a few words: it is no best, and no
+// round a level is judged by.
+func TestStruckRoundIsNoBestAndNotUsual(t *testing.T) {
+	whole, struck := round(ModeReinforce, 40), round(ModeReinforce, 120)
+	struck.Difficulty, struck.Struck = "master", true
+	passed := round(ModeReinforce, 60)
+	passed.Difficulty = "master"
+	rounds := []Round{whole, struck, passed}
+	if best := Bests(rounds)["words-30"].WPM; best != 60 {
+		t.Fatalf("best %v, want the fastest round that ran its length, 60", best)
+	}
+	if usual := Usual(rounds); len(usual) != 2 || usual[0].WPM != 40 || usual[1].WPM != 60 {
+		t.Fatalf("usual: %+v", usual)
 	}
 }
 

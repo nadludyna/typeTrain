@@ -16,17 +16,19 @@ import (
 
 // Result is the end of a round, sent by every mode.
 type Result struct {
-	ID        string          `json:"id"`      // the browser's round id, the same in every try
-	Samples   []engine.Sample `json:"samples"` // the presses not sent with a portion yet
-	Keys      []engine.Sample `json:"keys"`    // every press of the round: kept raw, learned from once
-	WPM       float64         `json:"wpm"`
-	Accuracy  float64         `json:"accuracy"`
-	Chars     int             `json:"chars"`
-	PerSecond []int           `json:"perSecond"` // keypresses in each full second, for the consistency
-	Length    string          `json:"length"`
-	Kind      string          `json:"kind"`
-	Level     int             `json:"level"` // Reinforce's word level
-	List      int             `json:"list"`  // Freetype's word list
+	ID         string          `json:"id"`      // the browser's round id, the same in every try
+	Samples    []engine.Sample `json:"samples"` // the presses not sent with a portion yet
+	Keys       []engine.Sample `json:"keys"`    // every press of the round: kept raw, learned from once
+	WPM        float64         `json:"wpm"`
+	Accuracy   float64         `json:"accuracy"`
+	Chars      int             `json:"chars"`
+	PerSecond  []int           `json:"perSecond"` // keypresses in each full second, for the consistency
+	Length     string          `json:"length"`
+	Kind       string          `json:"kind"`
+	Difficulty string          `json:"difficulty"` // Reinforce's, "" for the normal one
+	Struck     bool            `json:"struck"`     // the difficulty's mistake limit ended the round
+	Level      int             `json:"level"`      // Reinforce's word level
+	List       int             `json:"list"`       // Freetype's word list
 }
 
 // Check is what is wrong with the result, "" when nothing is.
@@ -44,6 +46,8 @@ func (t *Trainer) Check(res *Result) string {
 		return "perSecond: out of range"
 	case !storage.ValidKind(res.Kind):
 		return "kind: unknown kind of round"
+	case !c.HasDifficulty(res.Difficulty) || (res.Struck && res.Difficulty == ""):
+		return "difficulty: unknown, or a round struck with none"
 	case !slices.Contains(c.Lengths, res.Length):
 		return "length: unknown round length"
 	case !ValidID(res.ID):
@@ -83,7 +87,7 @@ func ValidID(id string) bool {
 
 // Round is the round to keep for the result, typed in mode.
 func (t *Trainer) Round(res Result, mode string) storage.Round {
-	r := storage.Round{ID: res.ID, Mode: mode, Kind: res.Kind, Length: res.Length, WPM: res.WPM, Accuracy: res.Accuracy,
+	r := storage.Round{ID: res.ID, Mode: mode, Kind: res.Kind, Difficulty: res.Difficulty, Struck: res.Struck, Length: res.Length, WPM: res.WPM, Accuracy: res.Accuracy,
 		Chars: res.Chars, Keys: res.Keys, FinishedAt: time.Now().UTC()}
 	if v, ok := engine.Consistency(res.PerSecond, t.Cfg.ConsistencyMinSeconds); ok {
 		r.Consistency = &v

@@ -10,6 +10,8 @@
   interface Option {
     value: T;
     label: string;
+    /** what this choice means, shown on the picker while it is the one chosen */
+    tip?: string;
   }
   let {
     label,
@@ -38,7 +40,7 @@
   aria-valuemin={0}
   aria-valuemax={options.length - 1}
   aria-valuetext={options[at]?.label}
-  title="{label}: {T.picker.hint}"
+  title={options[at]?.tip ? `${options[at].tip} ${T.picker.hint}` : `${label}: ${T.picker.hint}`}
   class="inline-flex cursor-ns-resize items-center gap-1 {children
     ? ''
     : 'h-[30px] rounded-lg bg-raised pr-1 pl-2.5 font-mono text-[13px] font-semibold whitespace-nowrap text-ink hover:text-accent-text'}"

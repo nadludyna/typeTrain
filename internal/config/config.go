@@ -48,7 +48,25 @@ type Config struct {
 	Owned                 profile.WordParams // the words a typist owns
 	Time                  profile.TimeParams // forgetting, warm-up, tiredness
 	Checkin               Checkin
-	Masteries             []int // the accuracies, in %, a typist may pick for a mastered letter; 0 keeps Engine.AccMaster
+	Difficulties          []Difficulty // Reinforce's difficulties above the normal one, the mildest first
+	Masteries             []int        // the accuracies, in %, a typist may pick for a mastered letter; 0 keeps Engine.AccMaster
+}
+
+// Difficulty ends a round of Reinforce at a number of mistakes; the normal
+// one, which has no name here, ends none.
+type Difficulty struct {
+	Name     string `json:"name"`
+	Mistakes int    `json:"mistakes"`
+}
+
+// HasDifficulty: "" is the normal one.
+func (c Config) HasDifficulty(name string) bool {
+	for _, d := range c.Difficulties {
+		if d.Name == name {
+			return true
+		}
+	}
+	return name == ""
 }
 
 // Limits is how often one guest may send what costs the server most, and how
@@ -122,6 +140,7 @@ func Default() Config {
 		ConfusionMin:          3,
 		Laps:                  engine.LapParams{StepWPM: 10, MaxWPM: 200, Rounds: 3},
 		Masteries:             []int{85, 90, 95},
+		Difficulties:          []Difficulty{{Name: "expert", Mistakes: 3}, {Name: "master", Mistakes: 1}},
 		Checkin:               Checkin{SomeLetters: 10},
 		ConfusionShown:        6,
 		ConfusionRounds:       20,

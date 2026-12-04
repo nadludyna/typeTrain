@@ -10,6 +10,11 @@ export interface Confusion {
   n: number;
 }
 
+export interface Difficulty {
+  name: string;
+  mistakes: number;
+}
+
 export interface File {
   progress: Progress;
   rounds: Round[];
@@ -175,6 +180,7 @@ export interface ReinforceStats {
   standing: Standing;
   pairs: Pair[];
   owned: number[];
+  difficulties: Difficulty[];
   weakSpots: number;
   history: History;
   profile: Profile;
@@ -191,6 +197,8 @@ export interface Result {
   perSecond: number[];
   length: string;
   kind: string;
+  difficulty: string;
+  struck: boolean;
   level: number;
   list: number;
 }
@@ -199,6 +207,8 @@ export interface Round {
   id?: string;
   mode: string;
   kind?: string;
+  difficulty?: string;
+  struck?: boolean;
   level?: number;
   lap?: number;
   length: string;

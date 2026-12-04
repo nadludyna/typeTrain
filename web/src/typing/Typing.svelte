@@ -458,7 +458,8 @@
 
 
   // The keyboard comes and goes (alt+k): it slides and fades under the text's block (the mode's line
-  // and the text, one thing). With it the block stands at the top; without it the block takes the
+  // and the text, one thing). With it the block stands on the keyboard, which keeps its place at the
+  // bottom on every screen; without it the block takes the
   // middle of the room the keyboard left, so the lower half of the screen is not an empty hole (a
   // phone draws no keyboard and keeps the block on top).
   // Both move on the compositor: the block by a transform from where it stood, the keyboard by
@@ -535,7 +536,7 @@
 <!-- The text's block: the mode's line, the text, a thin line for the round and
      the live numbers, on one surface, so they read as one thing. The surface
      reaches past the column on both sides: the text keeps the column's width. -->
-<div bind:this={section} class="relative flex flex-col gap-4 {kbShown ? '' : 'md:my-auto'}" data-text-block>
+<div bind:this={section} class="relative flex flex-col gap-4 {kbShown ? 'md:mt-auto' : 'md:my-auto'}" data-text-block>
 {@render top?.()}
 <section class="relative flex w-full flex-col gap-2.5" aria-label={T.name.text} aria-busy={busy}>
   <div
@@ -567,8 +568,9 @@
     <!-- scaled, not widened: the bar moves on the compositor, nothing else is painted again -->
     <div class="h-[3px] origin-left rounded-full bg-accent transition-[scale] duration-200" style:scale="{progress} 1"></div>
   </div>
-  <!-- on a phone the row wraps, and the live numbers, which a phone cannot move, leave room for the rest -->
-  <div class="flex items-center justify-between gap-5 font-mono text-base text-dim max-md:flex-wrap max-md:gap-y-2 {shown ? 'invisible' : ''}" aria-live="off">
+  <!-- of one height in every mode (Learn's ring is the tallest thing in it), so the text over it stands at one height.
+       On a phone the row wraps, and the live numbers, which a phone cannot move, leave room for the rest -->
+  <div class="flex items-center justify-between gap-5 font-mono text-base text-dim md:h-10 max-md:flex-wrap max-md:gap-y-2 {shown ? 'invisible' : ''}" aria-live="off">
     <!-- a pause or the save takes the place of what stands still meanwhile, the lead and
          the live numbers: one cell for both, so they never overlap and nothing moves -->
     <span class="grid min-w-0 items-center">
@@ -601,11 +603,11 @@
   <!-- a result takes the whole place of the text and of the row under it: the room of both, so nothing moves -->
   {#if shown}<div class="absolute inset-0 bg-paper"><ResultStrip result={shown} /></div>{/if}
 </section>
-<!-- the way on from a result, under the block and out of it: the block holds the result alone -->
-{#if shown}<span class="enter absolute inset-x-0 top-full mt-3 flex items-center justify-center gap-1.5 font-ui text-sm font-medium text-sub" data-next><kbd class="kbd">tab</kbd>{T.result.next}</span>{/if}
+<!-- the way on from a result, under the block and out of it, in the middle of the gap between the block and the keyboard -->
+{#if shown}<span class="enter absolute inset-x-0 top-full flex h-10 items-center justify-center gap-1.5 font-ui text-sm font-medium text-sub" data-next><kbd class="kbd">tab</kbd>{T.result.next}</span>{/if}
 </div>
 
-{#if kbMounted}<div bind:this={kbEl} class={kbShown ? "mt-auto" : "pointer-events-none absolute inset-x-0 bottom-0"}>
+{#if kbMounted}<div bind:this={kbEl} class={kbShown ? "mt-3 max-md:mt-auto" : "pointer-events-none absolute inset-x-0 bottom-0"}>
     <Board {next} {open} {waiting} />
   </div>{/if}
 

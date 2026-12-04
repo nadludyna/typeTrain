@@ -1,5 +1,5 @@
 // What a round did, as its result shows it: the mode's own measure first,
-// then what the round changed, where the text stood (ResultStrip).
+// then what the round changed, on the screen that takes the round's place (Result.svelte).
 
 import type { Move, Round } from "../core/api-types";
 import type { WordSpeed } from "../core/round";

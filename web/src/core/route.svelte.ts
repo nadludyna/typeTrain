@@ -8,6 +8,8 @@
 // an element already took for itself (a focused picker's arrows) goes no
 // further.
 
+import { untrack } from "svelte";
+
 /** A handler says it took the key by returning true or by preventing its default. */
 type Handler = (e: KeyboardEvent) => unknown;
 
@@ -15,6 +17,10 @@ type Handler = (e: KeyboardEvent) => unknown;
 export const Rank = { card: 0, stats: 1, settings: 2, first: 3 } as const;
 
 const layers: { handler: Handler; rank: number }[] = [];
+let cards = $state(0);
+
+/** cardUp: a card stands over the page, so none of the page's keys work (the footer stops naming them). */
+export const cardUp = () => cards > 0;
 const page: Handler[] = [];
 
 function route(e: KeyboardEvent) {
@@ -45,8 +51,11 @@ export function layer(rank: number, handler: Handler = () => {}) {
   const l = { handler, rank };
   $effect(() => {
     layers.push(l);
+    // untracked: counting must not make this effect depend on the count it changes
+    if (rank === Rank.card) untrack(() => cards++);
     return () => {
       layers.splice(layers.indexOf(l), 1);
+      if (rank === Rank.card) cards--;
     };
   });
 }

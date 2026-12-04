@@ -72,6 +72,11 @@ class State {
   /** liveLetters: this round's presses of each letter, [right, all] */
   liveLetters = $state<Record<string, [number, number]>>({});
 
+  /** asking: Learn's first question stands where the text will, so there is no round and no keyboard yet */
+  get asking() {
+    return !this.checkedIn && this.learn?.history.count === 0;
+  }
+
   /** calm: the page around the text fades while you type and nothing else is open */
   get calm() {
     return this.focus && !this.settingsOpen && !this.statsOpen && !this.intro;

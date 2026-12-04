@@ -175,13 +175,15 @@
         <button type="button" class="text-sm font-semibold text-sub hover:text-ink" onclick={() => go(0)}>{T.welcome.again}</button>
       </div>
     {:else}
+      <!-- the next letter's mark stands under the letter's box, a gap under it, clear of the tail of a g or a j:
+           the first shadow, in the page's colour, is that gap -->
       {#key line}<p class="tick relative flex items-center" aria-label={line}>
         {#each line as ch, i (i)}
           {@const now = i === at && !ticked}
           <span
             class="rounded whitespace-pre {i < at || ticked ? 'text-ink' : now ? 'finger-text' : 'text-muted'} {now && miss ? 'bg-bad-soft' : ''}"
             style:--finger={now ? (miss ? "var(--bad)" : marker(ch)) : undefined}
-            style:box-shadow={now ? `inset 0 -5px 0 ${miss ? "var(--bad)" : marker(ch)}` : undefined}
+            style:box-shadow={now ? `0 0.1em 0 var(--paper), 0 calc(0.1em + 5px) 0 ${miss ? "var(--bad)" : marker(ch)}` : undefined}
             >{ch}</span
           >
         {/each}

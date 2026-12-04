@@ -51,7 +51,6 @@ describe("texts", () => {
     expect(T.finish.took(26, 1, 1)).toBe("All 26 letters in 1 day · 1 round");
     expect(T.stats.slips("j", 1)).toBe("miss on J");
     expect(T.stats.slips("j", 3)).toBe("misses on J");
-    expect(T.result.against(1)).toBe("vs. your last round");
     useLang("ru");
     expect(T.finish.took(26, 21, 21)).toBe("Все 26 букв за 21 день · 21 раунд");
     expect(T.finish.took(26, 3, 22)).toBe("Все 26 букв за 3 дня · 22 раунда");

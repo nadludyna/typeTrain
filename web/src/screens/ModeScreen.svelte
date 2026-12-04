@@ -55,10 +55,15 @@
 {#if mode === "learn" && app.asking}
   <Checkin />
 {:else}
-  <!-- the mode's line: the same room on every screen, so the text under it never moves (Learn's: its letters) -->
-  <div class="calm flex h-[60px] w-full flex-none items-center max-md:h-auto {app.calm ? 'away' : ''}" data-mode-line>
-    {#if mode === "reinforce"}<ReinforceBar />{:else}<LearnLetters />{/if}
-  </div>
+  <!-- the mode's line (Learn's: its letters): the upper part of the text's block, of one height in every mode, so
+       the text under it stands at one height. Typing draws it on the text; over a card, which takes the text's
+       place, it is drawn here -->
+  {#snippet line()}
+    <div class="calm flex h-[52px] w-full flex-none items-center border-b border-track pb-2 max-md:h-auto max-md:pb-3 {app.calm ? 'away' : ''}" data-mode-line>
+      {#if mode === "reinforce"}<ReinforceBar />{:else}<LearnLetters />{/if}
+    </div>
+  {/snippet}
+  {#if card || app.goalReached}{@render line()}{/if}
 
   {#if app.goalReached && !card}
     <GoalDone done={() => (app.goalReached = false)} />
@@ -75,7 +80,7 @@
   {/if}
 
   <div class={card || app.goalReached ? "hidden" : "contents"}>
-    <Typing {source} {open} {waiting} {focus} {after}>
+    <Typing {source} {open} {waiting} {focus} {after} top={line}>
       {#snippet lead()}{#if mode === "learn"}<LearnProgress />{/if}{/snippet}
     </Typing>
   </div>

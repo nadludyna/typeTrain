@@ -14,7 +14,8 @@
     pick,
     color = "var(--accent-text)", // deeper on paper, so the chosen option reads in both themes
     mono = false,
-  }: { label: string; options: Option[]; value: T; pick: (v: T) => void; color?: string; mono?: boolean } = $props();
+    big = false,
+  }: { label: string; options: Option[]; value: T; pick: (v: T) => void; color?: string; mono?: boolean; big?: boolean } = $props();
 
   function step(by: 1 | -1) {
     const at = options.findIndex((o) => o.value === value);
@@ -28,7 +29,7 @@
     {@const on = o.value === value}
     <button
       type="button"
-      class="h-[30px] rounded-lg text-sm font-semibold whitespace-nowrap transition-[background-color,color,box-shadow] duration-120 {mono ? 'px-1.5 font-mono text-[13px]' : 'px-2'} {on
+      class="rounded-lg font-semibold whitespace-nowrap transition-[background-color,color,box-shadow] duration-120 {big ? 'h-9 text-[15px] max-md:h-[30px] max-md:text-sm' : 'h-[30px] text-sm'} {mono ? 'px-1.5 font-mono text-[13px]' : 'px-2'} {on
         ? ''
         : 'text-sub hover:text-ink'}"
       style:background={on ? `color-mix(in srgb, ${color} 14%, transparent)` : undefined}

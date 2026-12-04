@@ -11,7 +11,7 @@
   import { app } from "../core/state.svelte";
   import { keys } from "../core/route.svelte";
   import { T } from "../core/texts.svelte";
-  import { todayKey } from "../core/today";
+  import { saved, todayKey } from "../core/today";
   import type { RoundResult } from "../modes/result";
   import ResultStrip from "../modes/ResultStrip.svelte";
   import { stash, unstash } from "../modes/kept";
@@ -26,6 +26,7 @@
     focus = "",
     after,
     lead,
+    top,
   }: {
     source: Source;
     open?: Set<string> | null;
@@ -35,6 +36,8 @@
     after: (c: Card) => Promise<void>;
     /** lead: what stands before the live numbers (Learn's ring) */
     lead?: Snippet;
+    /** top: the mode's line, the upper part of the text's block: it stands on the text and moves with it */
+    top?: Snippet;
   } = $props();
 
   // lines shown: two, with or without the keyboard, so the text and its bar stand in the same place in every
@@ -432,10 +435,11 @@
   });
 
 
-  // The keyboard comes and goes (alt+k): it slides and fades under the text. With it the text stands
-  // under the mode's line; without it the text takes the middle of the room the keyboard left, so the
-  // lower half of the screen is not an empty hole (a phone draws no keyboard and keeps the text on top).
-  // Both move on the compositor: the text by a transform from where it stood, the keyboard by
+  // The keyboard comes and goes (alt+k): it slides and fades under the text's block (the mode's line
+  // and the text, one thing). With it the block stands at the top; without it the block takes the
+  // middle of the room the keyboard left, so the lower half of the screen is not an empty hole (a
+  // phone draws no keyboard and keeps the block on top).
+  // Both move on the compositor: the block by a transform from where it stood, the keyboard by
   // opacity and a transform. A leaving keyboard is out of the flow at once, so the text moves
   // with it, and stays on the page until it has faded.
   const MOVE_MS = 180;
@@ -506,10 +510,12 @@
 </script>
 
 
-<!-- The text on the page, no box round it, in the keyboard's column: the
-     words are what the eye is for. Under it a thin line for the round and
-     the live numbers. -->
-<section bind:this={section} class="flex w-full flex-col gap-2.5 {kbShown ? '' : 'md:my-auto'}" aria-label={T.name.text} aria-busy={busy}>
+<!-- The text's block: the mode's line, the text, a thin line for the round and
+     the live numbers, on one surface, so they read as one thing. The surface
+     reaches past the column on both sides: the text keeps the column's width. -->
+<div bind:this={section} class="-mx-6 flex flex-col gap-4 rounded-2xl bg-surface px-6 py-3 max-md:-mx-2 max-md:px-2 max-md:py-3 {kbShown ? '' : 'md:my-auto'}" data-text-block>
+{@render top?.()}
+<section class="relative flex w-full flex-col gap-2.5" aria-label={T.name.text} aria-busy={busy}>
   <div
     bind:this={box}
     class="relative overflow-hidden font-mono text-[30px] leading-[1.55] tracking-[0.01em] sharp-layer [contain:layout_paint] max-md:text-[24px] {pause
@@ -533,7 +539,6 @@
         style:translate="{caret.x - 2}px {caret.y}px"
       ></span>
     </div>
-    {#if shown}<div class="absolute inset-0 bg-paper"><ResultStrip result={shown} /></div>{/if}
   </div>
 
   <div class="h-[3px] rounded-full bg-track {shown ? 'invisible' : ''}" role="img" aria-label={T.name.progress(Math.round(progress * 100))}>
@@ -547,6 +552,8 @@
     <span class="grid min-w-0 items-center">
       <span class="flex items-center gap-5 transition-opacity [grid-area:1/1] max-md:flex-wrap max-md:gap-y-2 {saving || pause ? 'opacity-0' : ''}">
         {@render lead?.()}
+        <!-- today's rounds, under the text they are counted for -->
+        <span class="whitespace-nowrap"><b class="text-lg font-semibold text-ink tabular-nums">{saved().rounds}</b> {T.live.rounds(saved().rounds)}</span>
         <span class="flex items-baseline gap-5 tabular-nums transition-opacity max-md:hidden {started ? 'opacity-100' : 'opacity-0'}">
           <span><b class="text-lg font-semibold text-ink">{live.wpm}</b> {T.live.wpm}</span>
           <span><b class="text-lg font-semibold text-ink">{live.acc}%</b> {T.live.acc}</span>
@@ -557,11 +564,14 @@
           >{:else}{#key pause}{#if pause}<span class="tick block truncate">{T.pause[pause]}</span>{/if}{/key}{/if}
       </span>
     </span>
-    <span class="shrink-0 tabular-nums">
+    <span class="shrink-0 tabular-nums" data-count>
       {#if length.kind === "time"}{started ? left : length.n} {T.live.seconds}{:else}{typed} / {length.n}{/if}
     </span>
   </div>
+  <!-- a result takes the whole place of the text and of the row under it: the room of both, so nothing moves -->
+  {#if shown}<div class="absolute inset-0 bg-surface"><ResultStrip result={shown} /></div>{/if}
 </section>
+</div>
 
 {#if kbMounted}<div bind:this={kbEl} class={kbShown ? "mt-auto" : "pointer-events-none absolute inset-x-0 bottom-0"}>
     <Board {next} {open} {waiting} />

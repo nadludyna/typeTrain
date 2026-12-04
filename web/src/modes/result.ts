@@ -2,6 +2,7 @@
 // then what the round changed, where the text stood (ResultStrip).
 
 import type { Round } from "../core/api-types";
+import type { WordSpeed } from "../core/round";
 
 /** How many rounds before this one a result compares it with. */
 const PAST_ROUNDS = 10;
@@ -28,6 +29,7 @@ export interface RoundResult {
   measures: Measure[]; // the mode's own first
   changes: Change[];
   tired: boolean;
+  words: WordSpeed[]; // the round's words, in the order typed
 }
 
 /** previous is the rounds before this one, oldest first, from a history that holds this round first. */
@@ -64,9 +66,13 @@ export function measures(
   return out;
 }
 
-/** delta is the measure against the mean of the rounds before, rounded; null when there are none. */
+/** delta is the measure against the round before, rounded; null for a first round. */
 export function delta(m: Measure): number | null {
-  if (!m.past.length) return null;
-  const mean = m.past.reduce((s, v) => s + v, 0) / m.past.length;
-  return Math.round(m.value - mean);
+  const last = m.past.at(-1);
+  return last === undefined ? null : Math.round(m.value) - Math.round(last);
+}
+
+/** short is how far the measure is from the mode's mark, rounded up; 0 once it is reached or where there is none. */
+export function short(m: Measure): number {
+  return m.mark === undefined ? 0 : Math.max(0, Math.ceil(m.mark - m.value));
 }

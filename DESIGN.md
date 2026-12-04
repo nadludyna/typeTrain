@@ -5,8 +5,7 @@ Check every interface change against this list before showing it.
 ## Layout
 
 1. **One fixed frame.** Every screen uses the same fixed frame, scaled to the window. The same slot is in the same place on every screen:
-   - the mode line;
-   - the text: under the mode line when the keyboard is shown; in the middle of the room under the mode line when it is hidden, so the lower half of the screen is not left empty;
+   - the text's block: the mode line, the text and the row under it (the progress, today's rounds, the live numbers), on one surface, as one thing. The mode line stands on the text and moves with it. The block is at the top when the keyboard is shown, and in the middle of the room when it is hidden, so the lower half of the screen is not left empty. A line parts the mode line from what is under it. A result takes the place of the text and of the row under it, inside the block: on the left the round as numbers (the mode's own measure big, with its change against the round before; the other two under it; whether the mode's mark was reached and what the round changed), on the right the round as its words, each in the colour of its speed, with its own numbers shown when pointed at; at the bottom the way on;
    - the keyboard.
 2. **No layout shift.** Nothing appears, disappears or resizes in a way that pushes other elements. A control that only sometimes applies is placed where it doesn't move its neighbours.
 3. **Controls sit next to what they affect.** Keyboard settings are on the keyboard. Page shortcuts are in the footer. Modes are in the header.

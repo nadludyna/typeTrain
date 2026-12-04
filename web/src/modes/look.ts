@@ -3,25 +3,13 @@
 // as a chip, in the strip (ResultStrip.svelte).
 
 import { T } from "../core/texts.svelte";
-import { type Change, delta, type Measure, type MeasureKind } from "./result";
+import { type Change, delta, type Measure, type MeasureKind, short } from "./result";
 
-// bar: the colour of a measure's scale short of its mark (reaching it turns it green)
-export const MEASURE: Record<MeasureKind, { color: string; bar: string; label: () => string; unit: () => string }> = {
-  accuracy: { color: "text-good-text", bar: "var(--color-accent)", label: () => T.result.accuracy, unit: () => "%" },
-  speed: { color: "text-accent-text", bar: "var(--color-accent)", label: () => T.result.speed, unit: () => T.live.wpm },
-  steadiness: { color: "text-steady", bar: "var(--color-steady)", label: () => T.result.steadiness, unit: () => "%" },
+export const MEASURE: Record<MeasureKind, { color: string; label: () => string; unit: () => string }> = {
+  accuracy: { color: "text-good-text", label: () => T.result.accuracy, unit: () => "%" },
+  speed: { color: "text-accent-text", label: () => T.result.speed, unit: () => T.live.wpm },
+  steadiness: { color: "text-steady", label: () => T.result.steadiness, unit: () => "%" },
 };
-
-/** against names what a measure's change is measured against, "" for a first round. */
-export function against(m: Measure): string {
-  return m.past.length ? T.result.against(m.past.length) : "";
-}
-
-/** markLabel names the mode's bar: Reinforce's speed goal, Learn's unlock accuracy. */
-export function markLabel(m: Measure): string {
-  if (m.mark === undefined) return "";
-  return m.kind === "speed" ? T.result.goal(m.mark) : T.result.unlockAt(m.mark);
-}
 
 export interface Chip {
   text: string;
@@ -36,12 +24,24 @@ const TONE = {
   steady: "bg-steady/15 text-steady",
 };
 
-/** deltaChip is a measure against the mean of the rounds before it. */
-export function deltaChip(m: Measure): Chip {
+export interface Mark {
+  text: string;
+  color: string;
+}
+
+/** deltaMark is a measure against the round before it: which way and by how much; null for a first round or no change. */
+export function deltaMark(m: Measure): Mark | null {
   const d = delta(m);
-  if (d === null) return { text: T.result.first, tone: TONE.flat };
-  if (d === 0) return { text: T.result.same, tone: TONE.flat };
-  return { text: d > 0 ? `+${d}` : `${d}`, tone: d > 0 ? TONE.up : TONE.down };
+  if (!d) return null;
+  return { text: `${d > 0 ? "▲" : "▼"}${Math.abs(d)}`, color: d > 0 ? "text-good-text" : "text-bad" };
+}
+
+/** verdict says whether the round reached the mode's mark (Reinforce's speed goal, Learn's accuracy), or how far it fell short. */
+export function verdict(m: Measure): { reached: boolean; text: string } {
+  const left = short(m);
+  const speed = m.kind === "speed";
+  if (!left) return { reached: true, text: speed ? T.result.goalReached : T.result.markReached };
+  return { reached: false, text: speed ? T.result.toGoal(left) : T.result.toMark(left) };
 }
 
 /** changeChip is one change the round made; a level going down is quiet, not red: it follows the rounds. */
@@ -58,4 +58,23 @@ export function changeChip(c: Change): Chip {
     case "passed":
       return { text: T.result.passed(T.difficulty[c.difficulty]), tone: TONE.up };
   }
+}
+
+// a word's speed as its colour, slow to fast, in the round's own spread
+const HEAT = [
+  "text-bad",
+  "text-[color-mix(in_oklab,var(--bad),var(--accent-text))]",
+  "text-accent-text",
+  "text-[color-mix(in_oklab,var(--accent-text),var(--good-text))]",
+  "text-good-text",
+];
+
+/** heat gives each speed its colour between the slowest and the fastest of them; a word with no speed has none. */
+export function heat(speeds: (number | null)[]): (wpm: number | null) => string {
+  const known = speeds.filter((v): v is number => v !== null);
+  const [lo, hi] = [Math.min(...known), Math.max(...known)];
+  return (wpm) => {
+    if (wpm === null || hi === lo) return "text-ink";
+    return HEAT[Math.min(HEAT.length - 1, Math.floor(((wpm - lo) / (hi - lo)) * HEAT.length))] ?? "text-ink";
+  };
 }

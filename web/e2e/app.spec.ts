@@ -342,7 +342,7 @@ test("a Learn round is typed and saved, its result stands where the text was, an
   await expect(page.getByLabel("Keyboard")).toBeVisible();
   await typeRound(page);
   const result = page.getByRole("region", { name: "Result" });
-  await expect(result.getByText(/minimum reached|to the minimum/)).toBeVisible();
+  await expect(result.getByText(/of [0-9]+% minimum/)).toBeVisible(); // the mark, by the accuracy it is the mark of
   await expect(page.getByLabel("Keyboard")).toBeVisible();
   await expect.poll(() => counter(page)).toBe("0 / 30");
   const stats = await page.request.get("/api/learn/stats").then((r) => r.json());
@@ -378,8 +378,8 @@ test("Reinforce: the result stands where the text was, and the next round's firs
   await expect(page.getByRole("region", { name: "Text to type" })).toHaveAttribute("aria-busy", "false");
   await typeRound(page);
   const result = page.getByRole("region", { name: "Result" });
-  await expect(result.getByText(/goal reached|to the goal/)).toBeVisible();
-  await expect(result.locator("kbd", { hasText: "tab" })).toBeVisible(); // the same hint row as Learn's
+  await expect(page.locator("[data-mode-line]").getByRole("img", { name: "goal reached" })).toBeVisible(); // marked at the goal
+  await expect(page.locator("[data-next] kbd")).toHaveText("tab"); // the same way on as Learn's, under the block
   await expect.poll(() => counter(page)).toBe("0 / 30");
   await page.keyboard.press((await untyped(page))[0] ?? "a");
   await expect(result).toBeHidden();

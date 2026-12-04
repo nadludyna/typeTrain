@@ -2,6 +2,7 @@
 // unit, its change against the rounds before, and each change the round made
 // as a chip, in the strip (ResultStrip.svelte).
 
+import type { Move } from "../core/api-types";
 import { T } from "../core/texts.svelte";
 import { type Change, delta, type Measure, type MeasureKind, short } from "./result";
 
@@ -36,12 +37,9 @@ export function deltaMark(m: Measure): Mark | null {
   return { text: `${d > 0 ? "▲" : "▼"}${Math.abs(d)}`, color: d > 0 ? "text-good-text" : "text-bad" };
 }
 
-/** verdict says whether the round reached the mode's mark (Reinforce's speed goal, Learn's accuracy), or how far it fell short. */
+/** verdict names Learn's mark, in the ring's words, and says whether the round reached it. */
 export function verdict(m: Measure): { reached: boolean; text: string } {
-  const left = short(m);
-  const speed = m.kind === "speed";
-  if (!left) return { reached: true, text: speed ? T.result.goalReached : T.result.markReached };
-  return { reached: false, text: speed ? T.result.toGoal(left) : T.result.toMark(left) };
+  return { reached: short(m) === 0, text: T.letter.toUnlock(m.mark ?? 0) };
 }
 
 /** changeChip is one change the round made; a level going down is quiet, not red: it follows the rounds. */
@@ -77,4 +75,11 @@ export function heat(speeds: (number | null)[]): (wpm: number | null) => string 
     if (wpm === null || hi === lo) return "text-ink";
     return HEAT[Math.min(HEAT.length - 1, Math.floor(((wpm - lo) / (hi - lo)) * HEAT.length))] ?? "text-ink";
   };
+}
+
+/** pairMark is a weak pair's time in the round against its time before: down is faster, and good; null for no change. */
+export function pairMark(m: Move): Mark | null {
+  const d = Math.round(m.now) - Math.round(m.was);
+  if (!d) return null;
+  return { text: `${d < 0 ? "▼" : "▲"}${Math.abs(d)}`, color: d < 0 ? "text-good-text" : "text-bad" };
 }

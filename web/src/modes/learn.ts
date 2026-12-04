@@ -34,10 +34,11 @@ export function learnFocus(
   return open.at(-1)?.char ?? "";
 }
 
-/** learnTarget is what holds the next letter back: the letter this round leans on and the line it must reach,
- * the mastery mark for the newest letter, the slip line for an older one that slipped (as the server unlocks). */
+/** learnTarget is the letter this round leans on and the line it must reach for the rounds to move on: the mastery
+ * mark, for the newest letter and for an older one that slipped alike. An older letter comes into focus under the slip
+ * line, and the server keeps it there until it is back at the mark (engine.FocusLetter), not just over the slip line. */
 export function learnTarget(
-  s: Pick<LearnStats, "letters" | "unlocked" | "mastery" | "slip"> | null = app.learn,
+  s: Pick<LearnStats, "letters" | "unlocked" | "mastery"> | null = app.learn,
   pick = app.learnFocus,
 ): { letter: Letter; line: number; next: Letter | undefined; holding: boolean } | null {
   const newest = s?.letters[s.unlocked - 1];
@@ -45,7 +46,7 @@ export function learnTarget(
   const c = learnFocus(s, pick);
   const letter = s.letters.find((l) => l.char === c) ?? newest;
   const holding = letter !== newest;
-  return { letter, line: holding ? s.slip : s.mastery, next: s.letters[s.unlocked], holding };
+  return { letter, line: s.mastery, next: s.letters[s.unlocked], holding };
 }
 
 export function learnSource(): Source {

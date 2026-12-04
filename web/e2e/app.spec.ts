@@ -412,10 +412,10 @@ test("Settings dims the page and closes with a tap outside it, as a phone needs"
 test("Learn's line reads as a sentence, and its own line picks where a letter opens", async ({ page }) => {
   await toLearn(page);
   const text = page.getByRole("region", { name: "Text to type" });
-  // a new typist's first letter is under the slip line, 5 under the mark (90 by default), so it holds the next one back
-  await expect(text.getByText("of 85% minimum")).toBeVisible();
+  // the letter in focus stays there until it is at the mark picked on Learn's line (90 by default): one number, the same in both places
+  await expect(text.getByText("of 90% minimum")).toBeVisible();
   await spinTo(page, "New letter unlocks at", "95%");
-  await expect(text.getByText("of 90% minimum")).toBeVisible(); // the slip line moves with the mark
+  await expect(text.getByText("of 95% minimum")).toBeVisible();
 });
 
 /** otherLayout sends keys as a Russian layout does: the letters on the keys asked for are Cyrillic. */

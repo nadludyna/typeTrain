@@ -436,6 +436,36 @@ test("each typed word brings one more word of its length into view", async ({ pa
   await expect.poll(words).toBe(before + 1);
 });
 
+test("a new letter's card holds its words on a phone, in Polish: none spill out of their place", async ({ page }) => {
+  test.slow(); // a whole round at a human pace, beside the other tests
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => {
+    for (const [k, v] of Object.entries({ lang: "pl", screen: "learn", checkedIn: true }))
+      localStorage.setItem(`tt.${k}`, JSON.stringify(v));
+  });
+  await page.route("**/api/learn/results", async (route) => {
+    const response = await route.fetch();
+    const body: LearnResult = await response.json();
+    body.newLetter = "k";
+    await route.fulfill({ response, json: body });
+  });
+  await page.goto("/");
+  await expect(page.getByRole("region", { name: "Text to type" })).toHaveAttribute("aria-busy", "false");
+  await typeRound(page);
+  await page.keyboard.press("Enter");
+  const card = page.getByRole("status");
+  await expect(card).toBeVisible();
+  // no block of the card is too small for its words: they would spill over what stands under it
+  const over = await card.evaluate((el) =>
+    [...el.querySelectorAll("div")]
+      .filter(
+        (e) => e.scrollHeight > e.clientHeight + 1 && e.clientHeight > 0 && getComputedStyle(e).display !== "inline",
+      )
+      .map((e) => `${e.className.slice(0, 30)}: ${e.scrollHeight} in ${e.clientHeight}`),
+  );
+  expect(over).toEqual([]);
+});
+
 test("the keyboard stands at the same height on a new letter's card and at Learn's end", async ({ page }) => {
   test.slow(); // a whole round at a human pace, beside the other tests
   // the round opens the last letter: its card comes, then Learn's end

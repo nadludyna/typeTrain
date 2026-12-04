@@ -147,9 +147,10 @@
 <!-- a container: the line's size is counted from this width -->
 <section class="flex w-full flex-none flex-col items-center gap-3 text-center [container-type:inline-size]" aria-label="Line to type">
   {#key stage}<div class="enter flex flex-col items-center gap-1.5">
-    <h1 class="text-[28px] leading-tight font-bold max-md:text-[22px]">{finished ? T.welcome.doneTitle : T.welcome.title[stage]}</h1>
-    <!-- room for two lines, taken or not: the line to type stands at one height in every step and language -->
-    <p class="min-h-12 max-w-[540px] text-base font-medium text-sub">{finished ? T.welcome.doneText(firstLetters.length) : T.welcome.text[stage]}</p>
+    <h1 class="text-[28px] leading-tight font-bold text-balance max-md:text-[22px]">{finished ? T.welcome.doneTitle : T.welcome.title[stage]}</h1>
+    <!-- room for two lines (three on a phone), taken or not: the line to type stands at one height in every step
+         and language -->
+    <p class="min-h-12 max-w-[540px] text-base font-medium text-balance text-sub max-md:min-h-18">{finished ? T.welcome.doneText(firstLetters.length) : T.welcome.text[stage]}</p>
   </div>{/key}
   <!-- the line is as big as the widest line of its step lets it be in the frame, the tick beside it included: a
        letter takes 0.67 em with its spacing -->

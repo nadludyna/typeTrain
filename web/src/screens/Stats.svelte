@@ -168,7 +168,7 @@
         {/if}
         <div class="flex flex-col gap-1.5">
           <span class="caption text-accent-text">{T.stats.next[mode]}</span>
-          <b class="text-[34px] leading-tight font-bold max-md:text-[22px]">{@render text(step.title)}</b>
+          <b class="text-[34px] leading-tight font-bold text-balance max-md:text-[22px]">{@render text(step.title)}</b>
           <span class="text-[17px] font-medium text-sub max-md:text-sm">{@render text(step.sub)}</span>
         </div>
         <div class="ml-auto flex flex-none flex-col items-center gap-2 max-md:ml-0 max-md:w-full">

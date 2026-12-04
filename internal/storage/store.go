@@ -89,6 +89,15 @@ func (r Round) Summary() Round {
 	return r
 }
 
+// Seconds is how long the round's typing took, from its speed: its
+// characters as words of five at its wpm.
+func (r Round) Seconds() float64 {
+	if r.WPM <= 0 {
+		return 0
+	}
+	return float64(r.Chars) / 5 / r.WPM * 60
+}
+
 // BestKey is what a round's best is kept under: its length, and for a sprint
 // KindSprint with its length ("sprint time-30"), so a sprint of owned words
 // is no usual round's best, and each length of sprint has its own.

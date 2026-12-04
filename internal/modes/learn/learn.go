@@ -130,7 +130,7 @@ func (m mode) stats(w http.ResponseWriter, r *http.Request, user string) {
 	trainer.JSON(w, Stats{
 		Letters: m.t.Letters(p, open), Unlocked: open, Mastery: float64(m.t.Mastery(p)), Slip: math.Round(100 * m.t.ParamsOf(p).AccSlip),
 		Masteries: c.Masteries,
-		History:   trainer.HistoryOf(rounds, ""), Profile: m.t.Profile(recent),
+		History:   trainer.HistoryOf(rounds, "", m.t.Since()), Profile: m.t.Profile(recent),
 		Confusions: history.Confusions(recent[:min(len(recent), c.ConfusionRounds)], c.ConfusionMin, c.ConfusionShown), Tired: m.t.Tired(rounds),
 		Finished: p.Finished, Restarts: p.Restarts,
 	})

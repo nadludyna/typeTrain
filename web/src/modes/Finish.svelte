@@ -56,7 +56,7 @@
         <b class="font-mono text-[22px] font-semibold text-accent-text">{speed}<span class="ml-1 text-sm text-sub">{T.live.wpm}</span></b>
         <span class="text-sm font-medium text-sub">{T.finish.speed}</span>
       </div>
-      <button type="button" class="primary" onclick={() => app.go("reinforce")}>{T.finish.start}</button>
+      <button type="button" class="primary max-md:col-span-2" onclick={() => app.go("reinforce")}>{T.finish.start}</button>
     </div>
   </div>
 

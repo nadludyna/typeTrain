@@ -9,10 +9,10 @@ test("first visit: the logo comes in, a key skips it, the guide goes part by par
   const cover = page.getByTestId("intro");
   await expect(cover).toBeVisible();
   await page.keyboard.press("x"); // skips the logo; types nothing into the lesson
-  const guide = page.getByRole("dialog", { name: "Modes" });
+  const guide = page.getByRole("dialog", { name: "Three modes" });
   await expect(guide).toBeVisible();
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("dialog", { name: "Your space" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Language and theme" })).toBeVisible();
   await page.keyboard.press("ArrowLeft");
   await expect(guide).toBeVisible();
   await page.keyboard.press("Escape");

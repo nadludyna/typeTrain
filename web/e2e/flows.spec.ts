@@ -25,8 +25,8 @@ test("a backup goes round: export, reset everything, import it back, and every r
   ]);
   const file = await download.path();
 
-  await dialog.getByRole("button", { name: "Reset everything" }).click();
-  await dialog.getByRole("button", { name: "Reset everything" }).click();
+  await dialog.getByRole("button", { name: "Reset all" }).click();
+  await dialog.getByRole("button", { name: "Reset all" }).click();
   await expect(dialog).toBeHidden();
   const wiped = await page.request.get("/api/export").then((r) => r.json());
   expect(wiped.rounds).toHaveLength(0);

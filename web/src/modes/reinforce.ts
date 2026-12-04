@@ -22,25 +22,31 @@ export function setLevel(level: number) {
 export function reinforceSource(): Source {
   const kind = app.kind.reinforce;
   const level = app.level;
-  const limit = app.limit;
+  const difficulty = app.difficulty;
+  // read when asked: the limits come with the stats, which may arrive after the round's first words
+  const limit = () => app.reinforce?.difficulties.find((d) => d.name === difficulty)?.mistakes ?? 0;
   const length = kind === "sprint" ? SPRINT : "words-30";
   const stream = new LetterStream("reinforce", kind, level);
   return {
     mode: "reinforce",
     oneAtATime: kind !== "sprint",
-    maxMistakes: kind === "clean" ? limit : 0,
+    get maxMistakes() {
+      return limit();
+    },
     length: () => lengthOf(length),
     start: () => stream.start(),
     next: (k, r) => (kind === "sprint" ? stream.next(k, r, Number.MAX_SAFE_INTEGER) : stream.next(k, r, ROUND_WORDS)),
     async finish(r) {
       const goal = app.reinforce?.goal ?? 0;
-      const res = await stream.send<ReinforceResult>(r, length);
+      const struck = limit() > 0 && r.mistakes >= limit();
+      const res = await stream.send<ReinforceResult>(r, length, { difficulty, struck });
       await refreshReinforce();
       const s = app.reinforce;
       const changes: Change[] = [];
-      if (kind === "clean" && r.mistakes >= limit) changes.push({ kind: "struck" });
+      if (struck) changes.push({ kind: "struck" });
+      else if (difficulty) changes.push({ kind: "passed", difficulty });
       if (res.newGoal) changes.push({ kind: "goal", from: goal, to: res.newGoal });
-      const moved = followLevel(level, kind);
+      const moved = struck ? null : followLevel(level, kind);
       if (moved) changes.push(moved);
       const values = { speed: r.wpm(), accuracy: r.accuracy(), steadiness: res.consistency };
       return {

@@ -1,10 +1,11 @@
 <script lang="ts">
   // Reinforce's line over the text, one row: which words (and, as dots, how
   // many rounds at the goal the next level still needs: the stats name it),
-  // what kind of round, and the speed goal.
+  // what kind of round (what its words are), how hard it takes a mistake, and
+  // the speed goal.
   import { post } from "../core/api";
   import type { Step } from "../core/api-types";
-  import { app, keep, LIMITS } from "../core/state.svelte";
+  import { app, HARDNESS, type Hardness, keep } from "../core/state.svelte";
   import { T } from "../core/texts.svelte";
   import ControlLine from "../ui/ControlLine.svelte";
   import Field from "../ui/Field.svelte";
@@ -15,9 +16,18 @@
 
   const s = $derived(app.reinforce);
 
-  function setLimit(n: number) {
-    app.limit = n;
-    keep("limit", n);
+  // the difficulties the page has words for, each with the mistake limit the server gives it
+  const difficulties = $derived(
+    HARDNESS.flatMap((h) => {
+      const limit = s?.difficulties.find((d) => d.name === h)?.mistakes;
+      if (h !== "" && !limit) return [];
+      return [{ value: h, label: T.difficulty[h], tip: limit ? T.difficulty.tip.limit(limit) : T.difficulty.tip.none }];
+    }),
+  );
+
+  function setDifficulty(d: Hardness) {
+    app.difficulty = d;
+    keep("difficulty", d);
   }
 
   // the speed goal, picked by hand: the server keeps the step, and the stats follow
@@ -51,12 +61,15 @@
     <Field label={T.kind.label}>
       <KindPicker mode="reinforce" spots={s.weakSpots} />
     </Field>
-    <!-- a clean round's own setting, beside the kind it belongs to -->
-    {#if app.kind.reinforce === "clean"}
-      <Field label={T.kind.limit}>
-        <Picker label={T.kind.limit} value={app.limit} pick={setLimit} options={LIMITS.map((n) => ({ value: n, label: `${n}` }))} />
-      </Field>
-    {/if}
+    <Field label={T.difficulty.label}>
+      <!-- a picker, not a row of buttons: the line holds four settings in one row in every language -->
+      <Picker
+        label={T.difficulty.label}
+        value={app.difficulty}
+        pick={setDifficulty}
+        options={difficulties}
+      />
+    </Field>
     <span class="ml-auto max-md:contents">
       <Field label={T.goal.label}>
         <Picker label={T.goal.speed} value={s.step} pick={setStep} options={s.goals.map((g, i) => ({ value: i, label: T.goal.wpm(g) }))} />

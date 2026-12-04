@@ -7,6 +7,7 @@ package reinforce
 import (
 	"net/http"
 
+	"typetrain/internal/config"
 	"typetrain/internal/engine"
 	"typetrain/internal/levels"
 	"typetrain/internal/profile"
@@ -93,19 +94,20 @@ func (m mode) results(w http.ResponseWriter, r *http.Request, user string) {
 
 // Stats is Reinforce's stats and what its bar over the text shows.
 type Stats struct {
-	Letters    []trainer.Letter `json:"letters"` // every letter, at the current goal
-	Goal       float64          `json:"goal"`    // the speed goal, wpm
-	Step       int              `json:"step"`
-	LastStep   int              `json:"lastStep"`
-	Goals      []float64        `json:"goals"`      // the goal at each step, 0 to LastStep: the picker's choices
-	WordLevels []int            `json:"wordLevels"` // each level's words: the n most common
-	Standing   trainer.Standing `json:"standing"`   // where the rounds leave the word level
-	Pairs      []levels.Pair    `json:"pairs"`      // the pairs that slow the last rounds down
-	Owned      []int            `json:"owned"`      // the words owned in each level
-	WeakSpots  int              `json:"weakSpots"`  // what a weak-spots round would be built from
-	History    trainer.History  `json:"history"`
-	Profile    profile.Profile  `json:"profile"`
-	Tired      bool             `json:"tired"`
+	Letters      []trainer.Letter    `json:"letters"` // every letter, at the current goal
+	Goal         float64             `json:"goal"`    // the speed goal, wpm
+	Step         int                 `json:"step"`
+	LastStep     int                 `json:"lastStep"`
+	Goals        []float64           `json:"goals"`        // the goal at each step, 0 to LastStep: the picker's choices
+	WordLevels   []int               `json:"wordLevels"`   // each level's words: the n most common
+	Standing     trainer.Standing    `json:"standing"`     // where the rounds leave the word level
+	Pairs        []levels.Pair       `json:"pairs"`        // the pairs that slow the last rounds down
+	Owned        []int               `json:"owned"`        // the words owned in each level
+	Difficulties []config.Difficulty `json:"difficulties"` // above the normal one: each ends a round at its mistakes
+	WeakSpots    int                 `json:"weakSpots"`    // what a weak-spots round would be built from
+	History      trainer.History     `json:"history"`
+	Profile      profile.Profile     `json:"profile"`
+	Tired        bool                `json:"tired"`
 }
 
 func (m mode) stats(w http.ResponseWriter, r *http.Request, user string) {
@@ -145,7 +147,7 @@ func (m mode) stats(w http.ResponseWriter, r *http.Request, user string) {
 	trainer.JSON(w, Stats{
 		Letters: m.t.Letters(p, len(m.t.Words.Gen.Order())), Goal: m.t.Params(lap).TargetWPM, Step: lap, LastStep: m.t.LastLap(), Goals: goals,
 		WordLevels: sizes, Standing: m.standing(rounds), Pairs: m.t.Pairs(recent),
-		Owned: m.t.OwnedPerList(v, sizes), WeakSpots: m.t.WeakSpots(learning),
+		Owned: m.t.OwnedPerList(v, sizes), Difficulties: m.t.Cfg.Difficulties, WeakSpots: m.t.WeakSpots(learning),
 		History: trainer.HistoryOf(rounds, length), Profile: m.t.Profile(learning), Tired: m.t.Tired(rounds),
 	})
 }

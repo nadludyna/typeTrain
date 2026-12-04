@@ -21,7 +21,8 @@ export type Change =
   | { kind: "letter"; letter: string }
   | { kind: "level"; up: boolean; words: number } // Reinforce's word level
   | { kind: "goal"; from: number; to: number }
-  | { kind: "struck" }; // a clean round that its last strike ended
+  | { kind: "struck" } // its difficulty's mistake limit ended the round
+  | { kind: "passed"; difficulty: "expert" | "master" }; // it ran its length under that limit
 
 export interface RoundResult {
   measures: Measure[]; // the mode's own first

@@ -744,38 +744,52 @@ test("the caret holds still while you type and blinks once you stop", async ({ p
   expect(await lowest(1200)).toBeLessThan(0.3);
 });
 
-test("Reinforce: a word level is picked and a clean round ends at the mistake limit you pick", async ({ page }) => {
+test("Reinforce: a word level is picked, and a difficulty ends the round at its mistake limit", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Reinforce" }).click();
-  await spinTo(page, "Words", "500");
-  // each choice starts a new round: type only once the clean one at this level is on the page
-  const clean = page.waitForResponse((r) => {
-    const body = r.url().endsWith("/api/reinforce/portion") ? r.request().postDataJSON() : null;
-    return body?.start === true && body.kind === "clean" && body.level === 2;
+  // each choice starts a new round (a picker may step through others on its way): go on only once the last one
+  // started is on the page
+  let latest = "";
+  page.on("response", (r) => {
+    if (!r.url().endsWith("/api/reinforce/portion") || r.request().postDataJSON()?.start !== true) return;
+    r.json().then(
+      (body: Portions) => {
+        latest = body.portions[0]?.words.join(" ") ?? "";
+      },
+      () => {},
+    );
   });
-  await page.getByRole("button", { name: "No mistakes" }).click();
-  const first: string = (await (await clean).json()).portions[0].words.join(" ");
-  await expect.poll(async () => (await untyped(page)).join("")).toMatch(new RegExp(`^${first}`));
-  // under the text stands nothing of the round's kind: its name is on the line above, its rule on the name
-  await expect(page.getByRole("button", { name: "No mistakes" })).toHaveAttribute("title", /mistake limit/);
-  await expect(page.getByRole("region", { name: "Text to type" }).getByText("No mistakes")).toHaveCount(0);
-  // the limit is the typist's: a new one starts a new round
-  const two = page.waitForResponse(
-    (r) => r.url().endsWith("/api/reinforce/portion") && r.request().postDataJSON()?.start === true,
-  );
-  await spinTo(page, "Mistakes", "2");
-  const second: string = (await (await two).json()).portions[0].words.join(" ");
-  await expect.poll(async () => (await untyped(page)).join("")).toMatch(new RegExp(`^${second}`));
-  for (let i = 0; i < 2; i++) {
+  const onPage = async () => {
+    await expect(page.getByRole("region", { name: "Text to type" })).toHaveAttribute("aria-busy", "false");
+    await expect.poll(async () => latest !== "" && (await untyped(page)).join("").startsWith(latest)).toBe(true);
+  };
+  const miss = async () => {
     const c = (await untyped(page))[0] ?? "";
     await page.keyboard.press(c === "x" ? "q" : "x");
     await page.waitForTimeout(DELAY);
-  }
-  // the last mistake allowed ends the round, says so, and saves it
-  await expect(page.getByRole("region", { name: "Result" }).getByText("Stopped at the mistake limit")).toBeVisible();
+  };
+  const difficulty = page.getByRole("spinbutton", { name: "Difficulty" });
+  const result = page.getByRole("region", { name: "Result" });
+
+  // the difficulty is a choice of its own, beside the kind of round: each names its rule on itself
+  await expect(difficulty).toHaveAttribute("aria-valuetext", "Normal");
+  await expect(page.getByRole("button", { name: "No mistakes" })).toHaveCount(0);
+  await spinTo(page, "Words", "500");
+  await spinTo(page, "Difficulty", "Expert");
+  await onPage();
+  await expect(difficulty).toHaveAttribute("title", /Mistake limit: 3/);
+  // under the limit the round goes on
+  await miss();
+  await miss();
+  await expect(result).toHaveCount(0);
+  // Master: the first mistake ends the round, says so, and saves it as a round its difficulty ended
+  await spinTo(page, "Difficulty", "Master");
+  await onPage();
+  await miss();
+  await expect(result.getByText("Stopped at the mistake limit")).toBeVisible();
   await expect
     .poll(async () => (await page.request.get("/api/reinforce/stats").then((r) => r.json())).history.rounds[0])
-    .toMatchObject({ kind: "clean", level: 2 });
+    .toMatchObject({ difficulty: "master", struck: true, level: 2 });
 });
 
 test("Reinforce: today's clock counts a finished round once, while its result shows", async ({ page }) => {

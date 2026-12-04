@@ -26,9 +26,11 @@ type Round struct {
 	ID          string          `json:"id,omitempty"` // the browser's id: a round sent twice is kept once
 	Mode        string          `json:"mode"`         // ModeLearn, ModeReinforce or FreetypeMode(n)
 	Kind        string          `json:"kind,omitempty"`
-	Level       int             `json:"level,omitempty"` // Reinforce's word level, 1..
-	Lap         int             `json:"lap,omitempty"`   // the speed goal step it was typed at
-	Length      string          `json:"length"`          // "words-30" or "time-60"
+	Difficulty  string          `json:"difficulty,omitempty"` // Reinforce: "" for the normal one, else a name of config.Difficulties
+	Struck      bool            `json:"struck,omitempty"`     // ended at its difficulty's mistake limit, before its length
+	Level       int             `json:"level,omitempty"`      // Reinforce's word level, 1..
+	Lap         int             `json:"lap,omitempty"`        // the speed goal step it was typed at
+	Length      string          `json:"length"`               // "words-30" or "time-60"
 	WPM         float64         `json:"wpm"`
 	Accuracy    float64         `json:"accuracy"`
 	Chars       int             `json:"chars"`
@@ -61,19 +63,20 @@ func FreetypeList(mode string) (int, bool) {
 // shown but moves no word level or list.
 const (
 	KindWeak   = "weak"   // built from the typist's weak spots
-	KindClean  = "clean"  // ends at the third mistake
-	KindSprint = "sprint" // 15 seconds of the words the typist owns
+	KindClean  = "clean"  // ended at a mistake limit: rounds typed before the difficulty was a choice of its own
+	KindSprint = "sprint" // a few seconds of the words the typist owns
 )
 
 func ValidKind(k string) bool {
 	return k == "" || k == KindWeak || k == KindClean || k == KindSprint
 }
 
-// Usual is the rounds of no special kind: the ones a level is judged by.
+// Usual is the rounds of no special kind that ran their length: the ones a
+// level is judged by. A round its difficulty ended early says nothing of it.
 func Usual(rounds []Round) []Round {
 	out := make([]Round, 0, len(rounds))
 	for _, r := range rounds {
-		if r.Kind == "" {
+		if r.Kind == "" && !r.Struck {
 			out = append(out, r)
 		}
 	}
@@ -95,10 +98,14 @@ func BestKey(r Round) string {
 	return r.Length
 }
 
-// Bests is the fastest round of each BestKey, without its presses.
+// Bests is the fastest round of each BestKey, without its presses. A round
+// its difficulty ended early is no best: its speed is of a few words.
 func Bests(rounds []Round) map[string]Round {
 	out := map[string]Round{}
 	for _, r := range rounds {
+		if r.Struck {
+			continue
+		}
 		k := BestKey(r)
 		if b, ok := out[k]; !ok || r.WPM > b.WPM {
 			out[k] = r.Summary()

@@ -852,6 +852,21 @@ test("Reinforce: a sprint ends when its time is up", async ({ page }) => {
   await expect(page.getByRole("region", { name: "Result" })).toBeVisible();
 });
 
+test("Reinforce: a sprint's length is a choice, kept, and the round runs that long", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Reinforce" }).click();
+  await page.getByRole("button", { name: "Sprint" }).click();
+  await expect.poll(() => counter(page)).toMatch(/^15 s/);
+  await spinTo(page, "Sprint length", "30 s");
+  await expect(page.getByRole("region", { name: "Text to type" })).toHaveAttribute("aria-busy", "false");
+  // the first letter starts the clock at the length picked, and the choice gives way to the countdown
+  await page.keyboard.press((await untyped(page))[0] ?? "a");
+  await expect(page.getByRole("spinbutton", { name: "Sprint length" })).toHaveCount(0);
+  await expect.poll(() => counter(page)).toMatch(/^(30|29) s$/);
+  await page.reload();
+  await expect(page.getByRole("spinbutton", { name: "Sprint length" })).toHaveAttribute("aria-valuetext", "30 s");
+});
+
 test("Reinforce: a sprint's seconds are written in the page's language", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("tt.lang", JSON.stringify("ru")));
   await page.goto("/");

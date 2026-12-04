@@ -42,6 +42,8 @@ export interface Source {
   /** next is the words after portion k is typed; none when the round has all it needs. */
   next(k: number, r: Round): Promise<Piece[]>;
   finish(r: Round): Promise<After>;
+  /** A round against the time whose length is a choice (a sprint): the seconds to choose from, and the choosing. */
+  seconds?: { options: number[]; pick(n: number): void };
 }
 
 /** lengthOf reads a length id: "words-30", "time-60". */

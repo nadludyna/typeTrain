@@ -66,7 +66,7 @@ export function layoutProblems(fonts: string[]): string[] {
   const controls = all.filter((el) =>
     el.matches("button, a[href], input, select, textarea, [role=spinbutton], [role=radio], [role=tab]"),
   );
-  // empty holes: the text window shows lines it has no words for, or the mode's controls stand far above the text
+  // empty holes: the text window shows lines it has no words for, or the text stands away from its place
   const text = document.querySelector("[data-text]");
   const pane = text?.parentElement;
   if (text && pane && shown(pane)) {
@@ -80,7 +80,18 @@ export function layoutProblems(fonts: string[]): string[] {
     const controls = document.querySelector("[data-mode-line]");
     if (controls && shown(controls)) {
       const gap = w.top - controls.getBoundingClientRect().bottom;
-      if (gap > 48) out.push(`hole: ${Math.round(gap)} px between the mode's controls and the text`);
+      // with the keyboard hidden (and a window wide enough to draw one) the text and its line stand in the middle of
+      // the room under the controls: the room over them and the room under them are the same
+      const keyboard = [...document.querySelectorAll("[data-key]")].some(shown);
+      const block = pane.parentElement?.getBoundingClientRect();
+      const frame = controls.parentElement?.getBoundingClientRect();
+      if (keyboard || innerWidth < 768 || !block || !frame) {
+        if (gap > 48) out.push(`hole: ${Math.round(gap)} px between the mode's controls and the text`);
+      } else {
+        const under = frame.bottom - block.bottom;
+        if (Math.abs(gap - under) > 48)
+          out.push(`hole: ${Math.round(gap)} px over the text and ${Math.round(under)} px under it, with no keyboard`);
+      }
     }
   }
   // a layer over the page (the guide, a dialog) stands over it on purpose

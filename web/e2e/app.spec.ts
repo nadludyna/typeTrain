@@ -690,10 +690,10 @@ test("the footer names only the keys that work: fewer at Learn's first question,
   await expect(page.getByRole("heading", { name: "Can you touch type already?" })).toBeVisible();
   const hints = page.getByRole("contentinfo").locator("[data-guide='keys'] kbd");
   // no round to start anew and no keyboard to hide yet
-  await expect(hints).toHaveText(["esc", "~", "alt+1–3"]);
+  await expect(hints).toHaveText(["~", "esc", "alt+1–3"]);
   await page.keyboard.press("1");
   await expect(page.getByRole("region", { name: "Text to type" })).toHaveAttribute("aria-busy", "false");
-  await expect(hints).toHaveText(["tab", "esc", "~", "alt+k", "alt+1–3"]);
+  await expect(hints).toHaveText(["tab", "alt+k", "~", "esc", "alt+1–3"]);
   await typeRound(page);
   await expect(page.getByRole("region", { name: "Result" })).toBeVisible();
   await page.keyboard.press("Enter");

@@ -25,9 +25,11 @@
   interface Hint {
     chip: string;
     label: string;
+    apart?: boolean; // the first of the keys that lead away from the round: set apart from the round's own
   }
   // Only the keys that work where you are: a card takes every key and names its own, and Learn's first question
-  // has no round to start anew and no keyboard to hide.
+  // has no round to start anew and no keyboard to hide. In the order of how far a key takes you: the round's own
+  // keys first (a new one, its keyboard), then the ways out of it (the stats, the settings, another mode).
   const typing = $derived(!(mode === "learn" && app.asking));
   const hints: Hint[] = $derived(
     app.statsOpen
@@ -40,15 +42,19 @@
         ? []
         : mode
           ? [
-              ...(typing ? [{ chip: "tab", label: T.footer.newRound }] : []),
+              ...(typing
+                ? [
+                    { chip: "tab", label: T.footer.newRound },
+                    { chip: "alt+k", label: T.footer.keyboard },
+                  ]
+                : []),
+              { chip: "~", label: T.nav.stats, apart: typing },
               { chip: "esc", label: T.nav.settings },
-              { chip: "~", label: T.nav.stats },
-              ...(typing ? [{ chip: "alt+k", label: T.footer.keyboard }] : []),
               { chip: `alt+1–${SCREENS.length}`, label: T.footer.modes },
             ]
           : [
               { chip: "← →", label: T.footer.steps },
-              { chip: "esc", label: T.nav.settings },
+              { chip: "esc", label: T.nav.settings, apart: true },
               { chip: `alt+1–${SCREENS.length}`, label: T.footer.modes },
             ],
   );
@@ -87,7 +93,7 @@
   <!-- as tall with no keys to name as with them: the footer does not shrink when a card comes -->
   <div class="calm flex min-h-7 flex-wrap items-center justify-center gap-x-2 gap-y-2 max-md:hidden {away}" data-guide="keys">
     {#each hints as h, i (h.label)}
-      <span class="flex h-7 items-center gap-1.5 px-2 whitespace-nowrap {i > 0 ? '@max-[960px]:hidden' : ''}">
+      <span class="flex h-7 items-center gap-1.5 px-2 whitespace-nowrap {i > 0 ? '@max-[960px]:hidden' : ''} {h.apart ? 'ml-5' : ''}">
         <kbd class="kbd">{h.chip}</kbd>{h.label}
       </span>
     {/each}

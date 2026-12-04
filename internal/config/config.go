@@ -49,6 +49,7 @@ type Config struct {
 	Time                  profile.TimeParams // forgetting, warm-up, tiredness
 	Checkin               Checkin
 	Difficulties          []Difficulty // Reinforce's difficulties above the normal one, the mildest first
+	SprintSeconds         []int        // how long a sprint may be: the picker's choices, the first by default; each is a "time-n" of Lengths
 	Masteries             []int        // the accuracies, in %, a typist may pick for a mastered letter; 0 keeps Engine.AccMaster
 }
 
@@ -141,6 +142,7 @@ func Default() Config {
 		Laps:                  engine.LapParams{StepWPM: 10, MaxWPM: 200, Rounds: 3},
 		Masteries:             []int{85, 90, 95},
 		Difficulties:          []Difficulty{{Name: "expert", Mistakes: 3}, {Name: "master", Mistakes: 1}},
+		SprintSeconds:         []int{15, 30, 60},
 		Checkin:               Checkin{SomeLetters: 10},
 		ConfusionShown:        6,
 		ConfusionRounds:       20,

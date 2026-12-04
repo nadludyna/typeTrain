@@ -105,6 +105,7 @@ function build(lang: Lang) {
       "": s("kind.usual"),
       weak: s("kind.weak"),
       sprint: s("kind.sprint"),
+      seconds: s("kind.seconds"),
       tip: {
         "": s("kind.tip.usual"),
         weak: s("kind.tip.weak"),

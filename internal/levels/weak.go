@@ -20,11 +20,24 @@ type Pair struct {
 	Count int     `json:"count"`
 }
 
-func WeakPairs(rounds [][]Key, p Params) []Pair {
-	type sum struct {
-		ms float64
-		n  int
-	}
+// Move is what one round did with a weak pair: the pair's cost over the
+// rounds before it, and its cost in this round alone.
+type Move struct {
+	Pair  string  `json:"pair"`
+	Was   float64 `json:"was"`
+	Now   float64 `json:"now"`
+	Count int     `json:"count"` // its presses in the round
+}
+
+type sum struct {
+	ms float64
+	n  int
+}
+
+// tally is what every pair of two lower-case letters cost in these rounds,
+// and all of them together. A mistyped second letter costs WeakMissMs; one
+// with no time is not counted.
+func tally(rounds [][]Key, p Params) (map[string]*sum, sum) {
 	pairs := map[string]*sum{}
 	all := sum{}
 	for _, keys := range rounds {
@@ -52,6 +65,24 @@ func WeakPairs(rounds [][]Key, p Params) []Pair {
 			all.n++
 		}
 	}
+	return pairs, all
+}
+
+// Moves is the weak pairs the round typed, in their order, each with what it
+// cost before and what it cost in the round. Never nil: the page gets [].
+func Moves(weak []Pair, round []Key, p Params) []Move {
+	typed, _ := tally([][]Key{round}, p)
+	out := []Move{}
+	for _, w := range weak {
+		if s := typed[w.Pair]; s != nil {
+			out = append(out, Move{Pair: w.Pair, Was: w.Cost, Now: s.ms / float64(s.n), Count: s.n})
+		}
+	}
+	return out
+}
+
+func WeakPairs(rounds [][]Key, p Params) []Pair {
+	pairs, all := tally(rounds, p)
 	if all.n == 0 {
 		return []Pair{}
 	}

@@ -1,6 +1,7 @@
 <script lang="ts">
   // The page's own buttons, in the footer's corner beside the GitHub link:
-  // settings, language and theme. They concern the whole site, not a mode.
+  // language and theme. They concern the whole site, not a mode. A phone has
+  // no Escape to open the settings with, so there they get a button too.
   import { app } from "../core/state.svelte";
   import { LANGS, T } from "../core/texts.svelte";
   import { swap } from "./swap";
@@ -14,14 +15,16 @@
   const nextLang = $derived(LANGS[(LANGS.indexOf(app.lang) + 1) % LANGS.length] ?? "en");
   const icon = "grid size-10 place-items-center rounded-[10px] text-dim hover:text-ink";
   import { tip } from "./tip";
+
+  let { settings = false }: { settings?: boolean } = $props();
 </script>
 
 <div class="-my-1.5 flex items-center gap-0.5" data-guide="top">
-  <button type="button" class={icon} aria-label={T.nav.settings} use:tip={T.nav.settings} onclick={() => (app.settingsOpen = true)}>
+  {#if settings}<button type="button" class={icon} aria-label={T.nav.settings} onclick={() => (app.settingsOpen = true)}>
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"
       ><path d={SLIDERS} /></svg
     >
-  </button>
+  </button>{/if}
   <button
     type="button"
     class="flex h-10 items-center gap-1.5 rounded-[10px] px-2.5 font-mono text-[13px] font-semibold text-dim uppercase hover:text-ink"

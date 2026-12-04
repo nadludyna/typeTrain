@@ -610,7 +610,7 @@ test("the footer names the keys of the page, as hints, not buttons", async ({ pa
   const footer = page.getByRole("contentinfo");
   for (const name of ["New round", "Settings", "Stats", "Keyboard", "Modes"])
     await expect(footer.getByText(name)).toBeVisible();
-  // the hints are not buttons; the page's own buttons (settings, language, theme) stand apart, in the corner
+  // the hints are not buttons; the page's own buttons (language, theme) stand apart, in the corner
   await expect(footer.locator("[data-guide='keys']").getByRole("button")).toHaveCount(0);
 });
 
@@ -1241,7 +1241,9 @@ test("keys go to the layer on top: the guide over the stats takes Escape", async
   await page.keyboard.press("Backquote");
   const stats = page.getByRole("region", { name: "Learn Stats" });
   await expect(stats).toBeVisible();
-  await page.getByRole("contentinfo").getByRole("button", { name: "Settings", exact: true }).click();
+  // over the stats Escape closes them, so the settings come from their button, which only a narrow window has
+  await page.setViewportSize({ width: 760, height: 900 });
+  await page.getByRole("banner").getByRole("button", { name: "Settings", exact: true }).click();
   await page.getByRole("tab", { name: "Site" }).click();
   await page.getByRole("button", { name: "Replay guide" }).click();
   await expect(page.getByRole("dialog", { name: "Three modes" })).toBeVisible();

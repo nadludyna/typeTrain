@@ -92,7 +92,7 @@
   {#if place}
     <div
       bind:this={logo}
-      class="fixed flex items-center gap-3 will-change-transform"
+      class="fixed flex items-center gap-3.5 will-change-transform max-md:gap-3"
       style:left="{place.left}px"
       style:top="{place.top}px"
       style:opacity={seen ? undefined : 0}

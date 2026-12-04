@@ -1,8 +1,8 @@
 <script lang="ts">
   // The header: the logo on the left; on the right the modes, each by its icon and name, the open one tinted
-  // with its colour as a chosen option is (ui/Segments.svelte). The page's own buttons (settings, language,
-  // theme) stand in the footer's corner; on a phone, which has no ~ key and no room in its footer, they and
-  // the stats stand here.
+  // with its colour as a chosen option is (ui/Segments.svelte). The page's own buttons (language, theme)
+  // stand in the footer's corner; on a phone, which has no ~ key, no Escape and no room in its footer, they,
+  // the settings and the stats stand here.
   import { app, SCREENS, type Screen } from "../core/state.svelte";
   import { T } from "../core/texts.svelte";
   import Logo, { NAME } from "./Logo.svelte";
@@ -28,7 +28,7 @@
   <a
     href={import.meta.env.BASE_URL}
     data-logo
-    class="flex items-center gap-3 justify-self-start {app.intro === 'logo' ? 'invisible' : ''}"
+    class="flex items-center gap-3.5 justify-self-start max-md:gap-3 {app.intro === 'logo' ? 'invisible' : ''}"
     aria-label="{NAME} {T.idea}"
     onclick={(e) => {
       e.preventDefault();
@@ -45,7 +45,7 @@
       {@const color = app.theme === "light" ? t.light : t.color}
       <button
         type="button"
-        class="flex h-10 items-center gap-2 rounded-[10px] px-3 text-[15px] font-semibold whitespace-nowrap transition-[background-color,color,box-shadow] duration-120 max-md:flex-auto max-md:justify-center {on
+        class="flex h-12 items-center gap-2.5 rounded-xl px-4 text-[17px] font-semibold whitespace-nowrap max-md:h-10 max-md:gap-2 max-md:rounded-[10px] max-md:px-3 max-md:text-[15px] transition-[background-color,color,box-shadow] duration-120 max-md:flex-auto max-md:justify-center {on
           ? 'text-ink'
           : 'text-dim hover:text-ink'}"
         style:background={on ? `color-mix(in srgb, ${color} 14%, transparent)` : undefined}
@@ -57,8 +57,6 @@
         onclick={() => app.go(t.id)}
       >
         <svg
-          width="18"
-          height="18"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -66,7 +64,7 @@
           stroke-linecap="round"
           stroke-linejoin="round"
           aria-hidden="true"
-          class="flex-none"
+          class="size-[21px] flex-none max-md:size-[18px]"
           style:color={color}><path d={t.icon} /></svg
         >
         <span class="max-[560px]:hidden" aria-hidden="true">{T.nav[t.id]}</span>
@@ -83,7 +81,7 @@
         >
       </button>
     {/if}
-    <PageControls />
+    <PageControls settings />
   </div>
   </div>
 </header>

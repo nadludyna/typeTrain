@@ -518,6 +518,14 @@ test("the keyboard stands at the same height on a new letter's card and at Learn
   await toLearn(page);
   const top = () =>
     page.getByRole("region", { name: "Keyboard" }).evaluate((el) => Math.round(el.getBoundingClientRect().top));
+  // the screen comes in moving up: measured once it has landed
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .map((a) => (a.effect?.getComputedTiming().iterations === Infinity ? null : a.finished.catch(() => null))),
+    ),
+  );
   const typing = await top();
   await page.route("**/api/learn/stats", async (route) => {
     const response = await route.fetch();
@@ -783,6 +791,30 @@ test("Reinforce: a sprint's seconds are written in the page's language", async (
   await page.getByRole("button", { name: "Отработка" }).click();
   await page.getByRole("button", { name: "Спринт" }).click();
   await expect.poll(() => counter(page)).toBe("15 с");
+});
+
+test("a mode's screen comes in whole: nothing of it shows before its text is there", async ({ page }) => {
+  // a slow answer, as on GitHub Pages while the program loads
+  let answer = () => {};
+  const held = new Promise<void>((done) => {
+    answer = done;
+  });
+  await page.route("**/api/**", async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.addInitScript(() => {
+    for (const [k, v] of Object.entries({ screen: "learn", checkedIn: true }))
+      localStorage.setItem(`tt.${k}`, JSON.stringify(v));
+  });
+  await page.goto("/");
+  await expect(page.getByRole("contentinfo")).toBeVisible();
+  await page.waitForTimeout(400);
+  // no empty frame of a round with its counter and no text
+  await expect(page.locator("section[aria-busy]")).toBeHidden();
+  answer();
+  await expect(page.locator("[data-text] > span[data-m]").first()).toBeVisible();
+  await expect(page.getByRole("region", { name: "Keyboard" })).toBeVisible();
 });
 
 test("a quiet pause: the clock stops soon after the last key, and any key goes on", async ({ page }) => {

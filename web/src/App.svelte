@@ -25,6 +25,8 @@
   import { toast } from "./ui/messages.svelte";
 
   const mode = $derived<Mode | null>(app.screen === "welcome" ? null : app.screen);
+  // a mode's screen comes in whole, once its first text (or Learn's first question) is there: not its frame first
+  const whole = $derived(!mode || app.firstText || (mode === "learn" && app.asking));
 
   const refreshAll = () => Promise.all([refreshLearn(), refreshReinforce()]);
 
@@ -123,7 +125,7 @@
       <div use:fit class="flex h-[580px] w-[894px] flex-col max-md:h-auto max-md:w-full">
         <!-- a new screen comes in at once, the old one simply goes: switching fast never waits on a motion -->
         {#key app.screen}
-          <div class="enter relative flex min-h-0 w-full flex-1 flex-col gap-7">
+          <div class="relative flex min-h-0 w-full flex-1 flex-col gap-7 {whole ? 'enter' : 'invisible'}">
             {#if app.screen === "welcome"}<Welcome />{:else}<ModeScreen mode={app.screen} />{/if}
           </div>
         {/key}

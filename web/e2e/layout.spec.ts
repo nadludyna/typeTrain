@@ -198,5 +198,7 @@ for (const [kind, words] of Object.entries(WORDS)) {
       expect(words, "every word shown is whole").toEqual(expect.arrayContaining(all));
       for (const ch of `${all[typed] ?? ""} `) await page.keyboard.press(ch === " " ? "Space" : ch);
     }
+    // the last key may have asked for more words: that answer is no longer waited for
+    await page.unrouteAll({ behavior: "ignoreErrors" });
   });
 }

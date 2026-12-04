@@ -148,6 +148,7 @@
       toast(T.server);
     } finally {
       if (id === generation) busy = false;
+      app.firstText = true;
     }
     await tick();
     textEl?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms(120), easing: EASE }); // a new round fades in

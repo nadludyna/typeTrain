@@ -432,8 +432,9 @@
   });
 
 
-  // The keyboard comes and goes (alt+k): it slides and fades under the text, which stays where it
-  // stands, under the mode's line, with or without it.
+  // The keyboard comes and goes (alt+k): it slides and fades under the text. With it the text stands
+  // under the mode's line; without it the text takes the middle of the room the keyboard left, so the
+  // lower half of the screen is not an empty hole (a phone draws no keyboard and keeps the text on top).
   // Both move on the compositor: the text by a transform from where it stood, the keyboard by
   // opacity and a transform. A leaving keyboard is out of the flow at once, so the text moves
   // with it, and stays on the page until it has faded.
@@ -508,7 +509,7 @@
 <!-- The text on the page, no box round it, in the keyboard's column: the
      words are what the eye is for. Under it a thin line for the round and
      the live numbers. -->
-<section bind:this={section} class="flex w-full flex-col gap-2.5" aria-label={T.name.text} aria-busy={busy}>
+<section bind:this={section} class="flex w-full flex-col gap-2.5 {kbShown ? '' : 'md:my-auto'}" aria-label={T.name.text} aria-busy={busy}>
   <div
     bind:this={box}
     class="relative overflow-hidden font-mono text-[30px] leading-[1.55] tracking-[0.01em] sharp-layer [contain:layout_paint] max-md:text-[24px] {pause

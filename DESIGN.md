@@ -6,7 +6,7 @@ Check every interface change against this list before showing it.
 
 1. **One fixed frame.** Every screen uses the same fixed frame, scaled to the window. The same slot is in the same place on every screen:
    - the mode line;
-   - the text;
+   - the text: under the mode line when the keyboard is shown; in the middle of the room under the mode line when it is hidden, so the lower half of the screen is not left empty;
    - the keyboard.
 2. **No layout shift.** Nothing appears, disappears or resizes in a way that pushes other elements. A control that only sometimes applies is placed where it doesn't move its neighbours.
 3. **Controls sit next to what they affect.** Keyboard settings are on the keyboard. Page shortcuts are in the footer. Modes are in the header.

@@ -469,10 +469,10 @@ test("another keyboard layout is named once, in Basics and in a mode, however ma
   await expect(warning).toHaveCount(1);
 });
 
-test("the text stands at the same height in Learn and Reinforce, keyboard or not", async ({ page }) => {
+test("the text stands in one place with the keyboard, and in the middle of its room without it", async ({ page }) => {
   await toLearn(page);
   const top = () => page.locator("[data-text]").evaluate((el) => Math.round(el.getBoundingClientRect().top));
-  // where it rests: Learn's screen comes in sliding up its last pixels, which a slow machine still reads
+  // where it rests: a screen comes in sliding up its last pixels, and the text slides when the keyboard goes
   const still = () =>
     page.evaluate(
       () =>
@@ -482,8 +482,24 @@ test("the text stands at the same height in Learn and Reinforce, keyboard or not
     );
   await expect.poll(still).toBe(0);
   const learn = await top();
+  // Reinforce hides the keyboard by default: the text and its line stand in the middle of the room under the mode's line
   await page.keyboard.press("Alt+3");
   await expect(page.getByRole("button", { name: "Sprint" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Text to type" })).toHaveAttribute("aria-busy", "false");
+  await expect.poll(still).toBe(0);
+  const off = await page.getByRole("region", { name: "Text to type" }).evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    const line = document.querySelector("[data-mode-line]");
+    const frame = line?.parentElement?.getBoundingClientRect();
+    return Math.round(
+      (box.top + box.bottom) / 2 - ((line?.getBoundingClientRect().bottom ?? 0) + (frame?.bottom ?? 0)) / 2,
+    );
+  });
+  expect(Math.abs(off), "how far the text's middle is from the room's middle").toBeLessThanOrEqual(24); // the gap under the mode line is not part of the room
+  // with its keyboard shown, Reinforce's text stands where Learn's does
+  await page.keyboard.press("Alt+k");
+  await expect(page.getByRole("region", { name: "Keyboard" })).toBeVisible();
+  await expect.poll(still).toBe(0);
   await expect.poll(top).toBe(learn);
 });
 

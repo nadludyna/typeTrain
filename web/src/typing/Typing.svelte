@@ -25,7 +25,6 @@
     focus = "",
     after,
     lead,
-    hint = "",
   }: {
     source: Source;
     open?: Set<string> | null;
@@ -33,10 +32,8 @@
     /** focus: a letter the text colours wherever it comes (Learn's newest) */
     focus?: string;
     after: (c: Card) => Promise<void>;
-    /** lead: what stands before the live numbers (Learn's ring, a clean round's strikes), given the round's mistakes */
-    lead?: Snippet<[{ mistakes: number; of: number }]>;
-    /** hint: the round's rule, read where the live numbers come once it starts */
-    hint?: string;
+    /** lead: what stands before the live numbers (Learn's ring) */
+    lead?: Snippet;
   } = $props();
 
   // lines shown: two, with or without the keyboard, so the text and its bar stand in the same place in every
@@ -64,7 +61,7 @@
   // the last round's result where the text stands (Learn, Reinforce), and the card that follows it
   let shown = $state<RoundResult | null>(null);
   let following: Card | null = null;
-  let live = $state({ wpm: 0, acc: 100, miss: 0 });
+  let live = $state({ wpm: 0, acc: 100 });
   let left = $state(0); // a time round's seconds left
   let queue: Promise<void> = Promise.resolve();
   let fetching = 0; // portions asked for and not in yet: a round is kept only without one on its way
@@ -140,7 +137,7 @@
       started = false;
       pause = "";
       app.focus = false;
-      live = { wpm: 0, acc: 100, miss: 0 };
+      live = { wpm: 0, acc: 100 };
       left = l.kind === "time" ? l.n : 0;
       queue = Promise.resolve();
     } catch {
@@ -223,7 +220,6 @@
     live = {
       wpm: round.pos >= 5 ? Math.round(round.wpm()) : live.wpm,
       acc: Math.round(round.accuracy()),
-      miss: round.mistakes,
     };
     if (want !== " " && want !== "") {
       const ok = marks[at] === Mark.Right;
@@ -256,7 +252,7 @@
     app.focus = false;
     busy = true;
     const id = generation;
-    live = { wpm: Math.round(round.wpm()), acc: Math.round(round.accuracy()), miss: round.mistakes };
+    live = { wpm: Math.round(round.wpm()), acc: Math.round(round.accuracy()) };
     try {
       await queue;
       if (id !== generation) return;
@@ -544,14 +540,10 @@
          the live numbers: one cell for both, so they never overlap and nothing moves -->
     <span class="grid min-w-0 items-center">
       <span class="flex items-center gap-5 transition-opacity [grid-area:1/1] max-md:flex-wrap max-md:gap-y-2 {saving || pause ? 'opacity-0' : ''}">
-        {@render lead?.({ mistakes: live.miss, of: source.maxMistakes })}
-        <!-- the rule and the live numbers share a cell: one gives way to the other and nothing beside them moves -->
-        <span class="grid min-w-0 items-baseline">
-          <span class="flex items-baseline gap-5 tabular-nums transition-opacity [grid-area:1/1] max-md:hidden {started ? 'opacity-100' : 'opacity-0'}">
-            <span><b class="text-lg font-semibold text-ink">{live.wpm}</b> {T.live.wpm}</span>
-            <span><b class="text-lg font-semibold text-ink">{live.acc}%</b> {T.live.acc}</span>
-          </span>
-          {#if hint}<span class="truncate font-ui text-sub transition-opacity [grid-area:1/1] {started ? 'opacity-0' : ''}">{hint}</span>{/if}
+        {@render lead?.()}
+        <span class="flex items-baseline gap-5 tabular-nums transition-opacity max-md:hidden {started ? 'opacity-100' : 'opacity-0'}">
+          <span><b class="text-lg font-semibold text-ink">{live.wpm}</b> {T.live.wpm}</span>
+          <span><b class="text-lg font-semibold text-ink">{live.acc}%</b> {T.live.acc}</span>
         </span>
       </span>
       <span class="pointer-events-none min-w-0 font-ui text-sub [grid-area:1/1]" aria-live="polite">

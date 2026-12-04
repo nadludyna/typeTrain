@@ -23,7 +23,7 @@ const kept = (s: Source): Kept => ({
   pos: 0,
   typed: 0,
   endAt: -1,
-  live: { wpm: 0, acc: 100, miss: 0 },
+  live: { wpm: 0, acc: 100 },
   left: 0,
   letters: {},
 });

@@ -4,7 +4,7 @@
   // what kind of round, and the speed goal.
   import { post } from "../core/api";
   import type { Step } from "../core/api-types";
-  import { app } from "../core/state.svelte";
+  import { app, keep, LIMITS } from "../core/state.svelte";
   import { T } from "../core/texts.svelte";
   import ControlLine from "../ui/ControlLine.svelte";
   import Field from "../ui/Field.svelte";
@@ -14,6 +14,11 @@
   import { refreshReinforce, setLevel } from "./reinforce";
 
   const s = $derived(app.reinforce);
+
+  function setLimit(n: number) {
+    app.limit = n;
+    keep("limit", n);
+  }
 
   // the speed goal, picked by hand: the server keeps the step, and the stats follow
   function setStep(step: number) {
@@ -46,6 +51,12 @@
     <Field label={T.kind.label}>
       <KindPicker mode="reinforce" spots={s.weakSpots} />
     </Field>
+    <!-- a clean round's own setting, beside the kind it belongs to -->
+    {#if app.kind.reinforce === "clean"}
+      <Field label={T.kind.limit}>
+        <Picker label={T.kind.limit} value={app.limit} pick={setLimit} options={LIMITS.map((n) => ({ value: n, label: `${n}` }))} />
+      </Field>
+    {/if}
     <span class="ml-auto max-md:contents">
       <Field label={T.goal.label}>
         <Picker label={T.goal.speed} value={s.step} pick={setStep} options={s.goals.map((g, i) => ({ value: i, label: T.goal.wpm(g) }))} />

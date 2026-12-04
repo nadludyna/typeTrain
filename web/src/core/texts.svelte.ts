@@ -99,7 +99,7 @@ function build(lang: Lang) {
       weak: s("kind.weak"),
       clean: s("kind.clean"),
       sprint: s("kind.sprint"),
-      strikes: (n: number, of: number) => s("kind.strikes", { n, of }),
+      limit: s("kind.limit"),
       tip: {
         "": s("kind.tip.usual"),
         weak: s("kind.tip.weak"),

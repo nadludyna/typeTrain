@@ -628,7 +628,7 @@ test("the caret holds still while you type and blinks once you stop", async ({ p
   expect(await lowest(1200)).toBeLessThan(0.3);
 });
 
-test("Reinforce: a word level is picked and a clean round ends at the third mistake", async ({ page }) => {
+test("Reinforce: a word level is picked and a clean round ends at the mistake limit you pick", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Reinforce" }).click();
   await spinTo(page, "Words", "500");
@@ -640,18 +640,23 @@ test("Reinforce: a word level is picked and a clean round ends at the third mist
   await page.getByRole("button", { name: "No mistakes" }).click();
   const first: string = (await (await clean).json()).portions[0].words.join(" ");
   await expect.poll(async () => (await untyped(page)).join("")).toMatch(new RegExp(`^${first}`));
-  // its rule is read before the first key, not only on hover, and its strikes count while you type
-  await expect(page.getByText("Accuracy challenge: three mistakes end the round.", { exact: true })).toBeVisible();
-  const strikes = page.getByRole("img", { name: /mistakes$/ });
-  await expect(strikes).toHaveAccessibleName("0 of 3 mistakes");
-  for (let i = 0; i < 3; i++) {
+  // under the text stands nothing of the round's kind: its name is on the line above, its rule on the name
+  await expect(page.getByRole("button", { name: "No mistakes" })).toHaveAttribute("title", /mistake limit/);
+  await expect(page.getByRole("region", { name: "Text to type" }).getByText("No mistakes")).toHaveCount(0);
+  // the limit is the typist's: a new one starts a new round
+  const two = page.waitForResponse(
+    (r) => r.url().endsWith("/api/reinforce/portion") && r.request().postDataJSON()?.start === true,
+  );
+  await spinTo(page, "Mistakes", "2");
+  const second: string = (await (await two).json()).portions[0].words.join(" ");
+  await expect.poll(async () => (await untyped(page)).join("")).toMatch(new RegExp(`^${second}`));
+  for (let i = 0; i < 2; i++) {
     const c = (await untyped(page))[0] ?? "";
     await page.keyboard.press(c === "x" ? "q" : "x");
     await page.waitForTimeout(DELAY);
-    if (i < 2) await expect(strikes).toHaveAccessibleName(`${i + 1} of 3 mistakes`);
   }
-  // the third mistake ends the round, says so, and saves it
-  await expect(page.getByRole("region", { name: "Result" }).getByText("Stopped on the third mistake")).toBeVisible();
+  // the last mistake allowed ends the round, says so, and saves it
+  await expect(page.getByRole("region", { name: "Result" }).getByText("Stopped at the mistake limit")).toBeVisible();
   await expect
     .poll(async () => (await page.request.get("/api/reinforce/stats").then((r) => r.json())).history.rounds[0])
     .toMatchObject({ kind: "clean", level: 2 });

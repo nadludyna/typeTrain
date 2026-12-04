@@ -2,15 +2,14 @@
   // Learn's progress under the text, with the live numbers: the letter this
   // round leans on in a ring of its accuracy filling toward the mark it must
   // reach, and the letter that opens then, read as a sentence: O 87% of 90% to
-  // unlock C. Usually it is the newest letter, which must reach the mark (picked
-  // on Learn's line); when an older letter slipped under the slip line, it holds the
-  // next one back and is the one shown.
+  // unlock C. Usually it is the newest letter; when an older letter slipped, the
+  // rounds lean on that one and it is the one shown. Either must reach the mark
+  // picked on Learn's line.
   import { fingerColor } from "../core/keys";
   import { app } from "../core/state.svelte";
   import { T } from "../core/texts.svelte";
   import { learnTarget } from "./learn";
 
-  // an older letter in focus slipped: it holds the next one back until it is over the slip line again
   const target = $derived(learnTarget());
   const focused = $derived(target?.letter);
   const next = $derived(target?.next);

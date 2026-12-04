@@ -38,8 +38,8 @@
 
 <section class="enter flex w-full flex-col items-center gap-6 pt-6">
   <div class="flex flex-col items-center gap-2 text-center">
-    <h2 class="text-[34px] font-bold">{T.checkin.title}</h2>
-    <p class="text-lg font-medium text-sub">{T.checkin.why}</p>
+    <h2 class="text-[34px] font-bold text-balance">{T.checkin.title}</h2>
+    <p class="text-lg font-medium text-balance text-sub">{T.checkin.why}</p>
   </div>
   <div class="grid w-full grid-cols-3 gap-4 max-md:grid-cols-1">
     {#each ANSWERS as a, i (a)}
@@ -69,5 +69,5 @@
       </button>
     {/each}
   </div>
-  <p class="text-[15px] font-medium text-sub">{T.checkin.calm}</p>
+  <p class="text-[15px] font-medium text-balance text-sub">{T.checkin.calm}</p>
 </section>

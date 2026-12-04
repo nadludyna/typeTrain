@@ -46,7 +46,8 @@
 <div class="enter flex w-full flex-1 flex-col gap-7" role="status" aria-label="{T.letter.newTitle}: {letter}">
   <!-- the card and its keys together are no taller than the text and its line: the keyboard stands where it always does -->
   <div class="flex flex-none flex-col gap-2.5">
-  <div class="flex h-[140px] flex-none items-center gap-7">
+  <!-- on a phone the card is as tall as its words, which are longer in some languages -->
+  <div class="flex h-[140px] flex-none items-center gap-7 max-md:h-auto max-md:gap-4">
     <span
       class="pop relative grid size-[92px] flex-none place-items-center rounded-[18px] text-[46px] font-semibold text-[#f5f5f7] uppercase [text-shadow:0_2px_2px_rgb(0_0_0/.35)]"
       style:background="linear-gradient(180deg, color-mix(in srgb, {deep(color)} 92%, #fff), {deep(color)} 45%, color-mix(in srgb, {deep(color)} 90%, #000))"
@@ -54,11 +55,11 @@
       >{letter}{#if letter === "f" || letter === "j"}<span class="absolute bottom-4 h-1 w-5 rounded-full bg-[rgb(255_255_255/.6)]"></span>{/if}</span
     >
     <div class="flex flex-col gap-1.5">
-      <span class="flex items-center gap-2.5">
-        <span class="rounded-md bg-accent/15 px-2 py-0.5 text-sm font-semibold text-accent-text">{T.letter.newTitle}</span>
-        <span class="font-mono text-sm text-sub">{T.letter.openOf(open.size, app.learn?.letters.length ?? 26)}</span>
+      <span class="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+        <span class="rounded-md bg-accent/15 px-2 py-0.5 text-sm font-semibold whitespace-nowrap text-accent-text">{T.letter.newTitle}</span>
+        <span class="font-mono text-sm whitespace-nowrap text-sub">{T.letter.openOf(open.size, app.learn?.letters.length ?? 26)}</span>
       </span>
-      <b class="finger-text text-[36px] leading-none font-bold" style:--finger={color}>{key ? T.fingers[key.finger]?.replace(/^./, (c) => c.toUpperCase()) : ""}</b>
+      <b class="finger-text text-[36px] leading-none font-bold max-md:text-[26px]" style:--finger={color}>{key ? T.fingers[key.finger]?.replace(/^./, (c) => c.toUpperCase()) : ""}</b>
       <span class="text-[15px] font-medium text-sub">{where}</span>
     </div>
   </div>

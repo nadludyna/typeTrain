@@ -9,10 +9,10 @@ test("first visit: the logo comes in, a key skips it, the guide goes part by par
   const cover = page.getByTestId("intro");
   await expect(cover).toBeVisible();
   await page.keyboard.press("x"); // skips the logo; types nothing into the lesson
-  const guide = page.getByRole("dialog", { name: "Modes" });
+  const guide = page.getByRole("dialog", { name: "Three modes" });
   await expect(guide).toBeVisible();
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("dialog", { name: "Your space" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Language and theme" })).toBeVisible();
   await page.keyboard.press("ArrowLeft");
   await expect(guide).toBeVisible();
   await page.keyboard.press("Escape");
@@ -42,7 +42,8 @@ test("the guide's light stays whole inside the window on every step", async ({ p
         document
           .getAnimations()
           .filter((a) => a.effect?.getComputedTiming().iterations !== Number.POSITIVE_INFINITY)
-          .map((a) => a.finished),
+          // an animation cut short by the next one rejects; it has stopped moving all the same
+          .map((a) => a.finished.catch(() => undefined)),
       ).then(() => undefined),
     );
     const b = await light.boundingBox();

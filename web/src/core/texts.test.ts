@@ -18,29 +18,29 @@ describe("texts", () => {
     expect([1, 3, 5, 21].map(T.footer.rounds)).toEqual(["раунд", "раунда", "раундов", "раунд"]);
     expect([1, 2, 5].map(T.stats.restarts)).toEqual(["сброшено 1 раз", "сброшено 2 раза", "сброшено 5 раз"]);
     useLang("en");
-    expect([1, 3].map(T.stats.finished)).toEqual(["finished once", "finished 3 times"]);
+    expect([1, 3].map(T.stats.finished)).toEqual(["finished 1 time", "finished 3 times"]);
   });
 
   it("fills the gaps, with letters in capitals", () => {
     useLang("en");
-    expect(T.stats.bring("e", 90, "k")).toBe("Hit 90% on E to unlock K");
+    expect(T.stats.bring("e", 90, "k")).toBe("Raise E accuracy to 90% to unlock K");
     expect(T.letter.home("f", true)).toBe(
-      "F is a home key — rest your finger right here. Feel the bump without looking.",
+      "F is on the home row — keep your finger right here. Feel the bump on the key without looking.",
     );
-    expect(T.letter.reach("up", "d")).toBe("Reach up from D, then snap back home.");
+    expect(T.letter.reach("up", "d")).toBe("Reach up from D, then return right back.");
   });
 
   it("gives the letters apart from the words, so each can stand in a tile", () => {
     useLang("en");
     expect(T.stats.tiled.bring("o", 90, "c")).toEqual([
-      { text: "Hit 90% on ", letter: false },
+      { text: "Raise ", letter: false },
       { text: "O", letter: true },
-      { text: " to unlock ", letter: false },
+      { text: " accuracy to 90% to unlock ", letter: false },
       { text: "C", letter: true },
     ]);
     useLang("pl"); // the letter first, and a word starting with the same capital
     expect(T.stats.tiled.isNext("n")).toEqual([
-      { text: "Następna będzie ", letter: false },
+      { text: "Następna litera to ", letter: false },
       { text: "N", letter: true },
     ]);
     useLang("en");
@@ -49,8 +49,8 @@ describe("texts", () => {
   it("puts every count in its own form, the rounds of Learn's finish too", () => {
     useLang("en");
     expect(T.finish.took(26, 1, 1)).toBe("All 26 letters in 1 day · 1 round");
-    expect(T.stats.slips("j", 1)).toBe("slip reaching for J");
-    expect(T.stats.slips("j", 3)).toBe("slips reaching for J");
+    expect(T.stats.slips("j", 1)).toBe("miss on J");
+    expect(T.stats.slips("j", 3)).toBe("misses on J");
     expect(T.result.against(1)).toBe("vs. your last round");
     useLang("ru");
     expect(T.finish.took(26, 21, 21)).toBe("Все 26 букв за 21 день · 21 раунд");

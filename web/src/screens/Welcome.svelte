@@ -139,7 +139,7 @@
       </button>
     {/each}
   </div>
-  <button type="button" class="text-sm font-semibold whitespace-nowrap text-sub hover:text-ink {finished ? 'invisible' : ''}" onclick={start}
+  <button type="button" class="text-sm font-semibold whitespace-nowrap text-sub hover:text-ink {finished ? 'hidden' : ''}" onclick={start}
     >{T.welcome.skip}</button
   >
 </div>

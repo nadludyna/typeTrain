@@ -90,7 +90,7 @@ test("Basics: five lines a step, then the next opens by itself; arrows go back a
   await page.getByRole("button", { name: "Your first words without looking" }).click();
   await expect(shown).toHaveAttribute("aria-label", "sad lad fed led all fall sale deal");
   await page.keyboard.press("Enter");
-  await step("Basics complete");
+  await step("Basics in the bag");
   await page.keyboard.press("Enter");
   await step("Can you touch type already?");
   await page.keyboard.press("3"); // Yes: you type blind already, so Reinforce takes you from here
@@ -372,7 +372,7 @@ test("a round whose save the connection drops is saved when the browser is onlin
   }
   await context.setOffline(true);
   await typeRound(page);
-  await expect(page.getByText("Offline — couldn't save this round.")).toBeVisible();
+  await expect(page.getByText("The network wandered off — this round isn't saved.")).toBeVisible();
   await context.setOffline(false);
   await expect(page.getByText("Saved", { exact: true })).toBeVisible();
   const stats = await page.request.get("/api/learn/stats").then((r) => r.json());
@@ -601,7 +601,7 @@ test("the keyboard stands at the same height on a new letter's card and at Learn
   await expect(page.getByRole("status")).toBeVisible();
   await expect.poll(top, { message: "a new letter's card" }).toBe(typing);
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("heading", { name: "All letters unlocked" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Every letter is yours!" })).toBeVisible();
   await expect.poll(top, { message: "Learn's end" }).toBe(typing);
 });
 
@@ -805,7 +805,7 @@ test("Reinforce: a word level is picked, and a difficulty ends the round at its 
   await spinTo(page, "Difficulty", "Master");
   await onPage();
   await miss();
-  await expect(result.getByText("Stopped at the mistake limit")).toBeVisible();
+  await expect(result.getByText("Oops, mistake limit. One more go?")).toBeVisible();
   await expect
     .poll(async () => (await page.request.get("/api/reinforce/stats").then((r) => r.json())).history.rounds[0])
     .toMatchObject({ difficulty: "master", struck: true, level: 2 });
@@ -916,18 +916,16 @@ test("a quiet pause: the clock stops soon after the last key, and any key goes o
   await page.getByRole("button", { name: "Reinforce" }).click();
   await expect(page.getByRole("region", { name: "Text to type" })).toHaveAttribute("aria-busy", "false");
   for (let i = 0; i < 3; i++) await page.keyboard.press((await untyped(page))[0] ?? "a");
-  const quiet = page.getByText("Paused. Timer resumes as soon as you type.", { exact: true });
+  const quiet = page.getByText("Paused. The timer waits for your next key.", { exact: true });
   await expect(quiet).toBeVisible({ timeout: 3000 });
   // today's clock in the footer counts the round's running time: it stands still with it
   const clock = page.locator("footer").getByText(/^\d+:\d\d$/);
   const shown = await clock.textContent();
   await page.waitForTimeout(3000);
   expect(await clock.textContent()).toBe(shown);
-  await expect(page.getByText("Paused. Your round is saved — press any key to continue.", { exact: true })).toBeVisible(
-    {
-      timeout: 8000,
-    },
-  );
+  await expect(page.getByText("Still there? Your round is safe — press any key.", { exact: true })).toBeVisible({
+    timeout: 8000,
+  });
   expect(await clock.textContent()).toBe(shown);
   await page.keyboard.press((await untyped(page))[0] ?? "a");
   await expect(page.getByText(/^Paused\./)).toHaveCount(0);
@@ -1140,7 +1138,7 @@ test("a session that ends mid-round: the round is kept for a new guest, and the 
   // the whole page is the new guest's: Learn has no rounds, not the old guest's
   await page.keyboard.press("Alt+2");
   await page.keyboard.press("Backquote");
-  await expect(page.getByText("Finish your first round to see your stats here.")).toBeVisible();
+  await expect(page.getByText("Nothing here yet. Finish a round and the numbers show up.")).toBeVisible();
 });
 
 test("a slow connection: a round's end says it is saving until its result comes", async ({ page }) => {
@@ -1267,7 +1265,9 @@ test.describe("on a phone", () => {
 
   test("the page says typing needs a keyboard and shows no key chips", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByText("typeTrain requires a physical keyboard.", { exact: false })).toBeVisible();
+    await expect(
+      page.getByText("typeTrain doesn't leave the station without real keys.", { exact: false }),
+    ).toBeVisible();
     await expect(page.locator(".kbd:visible")).toHaveCount(0);
   });
 
@@ -1277,7 +1277,9 @@ test.describe("on a phone", () => {
         localStorage.setItem(`tt.${k}`, JSON.stringify(v));
     });
     await page.goto("/");
-    await expect(page.getByText("typeTrain requires a physical keyboard.", { exact: false })).toBeVisible();
+    await expect(
+      page.getByText("typeTrain doesn't leave the station without real keys.", { exact: false }),
+    ).toBeVisible();
     await expect(page.getByRole("region", { name: "Text to type" })).toHaveCount(0);
     await page.getByRole("button", { name: "Stats" }).click();
     await expect(page.getByRole("region", { name: "Learn Stats" })).toBeVisible();
@@ -1289,18 +1291,22 @@ test.describe("on a phone", () => {
         localStorage.setItem(`tt.${k}`, JSON.stringify(v));
     });
     await page.goto("/");
-    await expect(page.getByText("typeTrain requires a physical keyboard.", { exact: false })).toBeVisible();
+    await expect(
+      page.getByText("typeTrain doesn't leave the station without real keys.", { exact: false }),
+    ).toBeVisible();
     await page.keyboard.press("x");
     const text = page.getByRole("region", { name: "Text to type" });
     await expect(text).toHaveAttribute("aria-busy", "false");
-    await expect(page.getByText("typeTrain requires a physical keyboard.", { exact: false })).toHaveCount(0);
+    await expect(
+      page.getByText("typeTrain doesn't leave the station without real keys.", { exact: false }),
+    ).toHaveCount(0);
     await expect(page.locator("[data-text] > span.text-ink, [data-text] > span.text-bad")).toHaveCount(0);
   });
 });
 
 test("on a computer the page says nothing about a keyboard and names the keys", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByText("typeTrain requires a physical keyboard.", { exact: false })).toBeHidden();
+  await expect(page.getByText("typeTrain doesn't leave the station without real keys.", { exact: false })).toBeHidden();
   await expect(page.locator(".kbd:visible").first()).toBeVisible();
 });
 
@@ -1314,9 +1320,7 @@ test("a round in progress waits in its mode while another mode is open", async (
   await page.keyboard.press("Alt+3");
   await expect(page.getByRole("button", { name: "Sprint" })).toBeVisible();
   await page.keyboard.press("Alt+2");
-  await expect(
-    page.getByText("Paused. Your round is saved — press any key to continue.", { exact: true }),
-  ).toBeVisible();
+  await expect(page.getByText("Still there? Your round is safe — press any key.", { exact: true })).toBeVisible();
   expect((await text()).slice(0, 20)).toBe(before.slice(0, 20));
   await expect.poll(typedHere).toBe(8);
   await page.keyboard.press(before[8] === " " ? "Space" : (before[8] ?? "a"));

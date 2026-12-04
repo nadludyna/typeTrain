@@ -54,7 +54,7 @@ Check every interface change against this list before showing it.
 
 ## UI text
 
-- Whoever builds an interface writes its text, final, in all three languages: no placeholders. Use the words and the tone already on the page.
+- Whoever builds an interface writes its text, final, in all three languages: no placeholders. Use the words and the tone already on the page. A label, a number and an instruction that teaches the hands stay plain. A sentence the page says to the typist (a pause, a toast, an empty screen, a goal reached, a round cut short) is said the way a friend at the next desk would: light, half joking, a question where one fits. A warning before data is deleted stays serious.
 - All UI strings are in `web/src/core/texts/`, one flat table per language. English is complete; a missing string falls back to it. Plural forms are written `one | other` (English) or `one | few | many` (Polish, Russian).
 - The interface is available in English, Polish and Russian.
 

@@ -44,7 +44,7 @@ async function typeRound(page: Page, wrongAt = -1) {
 }
 
 const counter = async (page: Page) =>
-  ((await page.locator("section[aria-busy] .tabular-nums").last().textContent()) ?? "").replace(/\s+/g, " ").trim();
+  ((await page.locator("section[aria-busy] [data-count]").textContent()) ?? "").replace(/\s+/g, " ").trim();
 
 async function toLearn(page: Page) {
   await page.goto("/");
@@ -342,7 +342,7 @@ test("a Learn round is typed and saved, its result stands where the text was, an
   await expect(page.getByLabel("Keyboard")).toBeVisible();
   await typeRound(page);
   const result = page.getByRole("region", { name: "Result" });
-  await expect(result.getByText(/unlock at \d+%/)).toBeVisible();
+  await expect(result.getByText(/minimum reached|to the minimum/)).toBeVisible();
   await expect(page.getByLabel("Keyboard")).toBeVisible();
   await expect.poll(() => counter(page)).toBe("0 / 30");
   const stats = await page.request.get("/api/learn/stats").then((r) => r.json());
@@ -378,7 +378,7 @@ test("Reinforce: the result stands where the text was, and the next round's firs
   await expect(page.getByRole("region", { name: "Text to type" })).toHaveAttribute("aria-busy", "false");
   await typeRound(page);
   const result = page.getByRole("region", { name: "Result" });
-  await expect(result.getByText(/goal \d+ wpm/).first()).toBeVisible();
+  await expect(result.getByText(/goal reached|to the goal/)).toBeVisible();
   await expect(result.locator("kbd", { hasText: "tab" })).toBeVisible(); // the same hint row as Learn's
   await expect.poll(() => counter(page)).toBe("0 / 30");
   await page.keyboard.press((await untyped(page))[0] ?? "a");
@@ -482,25 +482,33 @@ test("the text stands in one place with the keyboard, and in the middle of its r
     );
   await expect.poll(still).toBe(0);
   const learn = await top();
-  // Reinforce hides the keyboard by default: the text and its line stand in the middle of the room under the mode's line
+  // Reinforce hides the keyboard by default: the mode's line and the text, one block, stand in the middle of the room
   await page.keyboard.press("Alt+3");
   await expect(page.getByRole("button", { name: "Sprint" })).toBeVisible();
   await expect(page.getByRole("region", { name: "Text to type" })).toHaveAttribute("aria-busy", "false");
   await expect.poll(still).toBe(0);
-  const off = await page.getByRole("region", { name: "Text to type" }).evaluate((el) => {
-    const box = el.getBoundingClientRect();
-    const line = document.querySelector("[data-mode-line]");
-    const frame = line?.parentElement?.getBoundingClientRect();
-    return Math.round(
-      (box.top + box.bottom) / 2 - ((line?.getBoundingClientRect().bottom ?? 0) + (frame?.bottom ?? 0)) / 2,
-    );
-  });
-  expect(Math.abs(off), "how far the text's middle is from the room's middle").toBeLessThanOrEqual(24); // the gap under the mode line is not part of the room
+  const block = () =>
+    page.locator("[data-text-block]").evaluate((el) => {
+      // its room is the box it is laid out in: a wrapper with no box of its own (display: contents) is not it
+      let holder = el.parentElement;
+      while (holder && holder.getBoundingClientRect().height === 0) holder = holder.parentElement;
+      const [box, room] = [el.getBoundingClientRect(), holder?.getBoundingClientRect()];
+      const line = el.querySelector("[data-mode-line]")?.getBoundingClientRect();
+      const text = el.querySelector("[data-text]")?.getBoundingClientRect();
+      return {
+        off: Math.round((box.top + box.bottom) / 2 - ((room?.top ?? 0) + (room?.bottom ?? 0)) / 2),
+        gap: Math.round((text?.top ?? 0) - (line?.bottom ?? 0)),
+      };
+    });
+  const centred = await block();
+  expect(Math.abs(centred.off), "how far the block's middle is from the room's middle").toBeLessThanOrEqual(2);
+  expect(centred.gap, "the mode's line stands on the text").toBeLessThanOrEqual(32);
   // with its keyboard shown, Reinforce's text stands where Learn's does
   await page.keyboard.press("Alt+k");
   await expect(page.getByRole("region", { name: "Keyboard" })).toBeVisible();
   await expect.poll(still).toBe(0);
   await expect.poll(top).toBe(learn);
+  expect((await block()).gap, "and the line still stands on the text").toBe(centred.gap);
 });
 
 test("each typed word brings one more word of its length into view", async ({ page }) => {

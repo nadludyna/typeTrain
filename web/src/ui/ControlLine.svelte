@@ -8,7 +8,7 @@
 </script>
 
 <div
-  class="flex min-h-8 w-full flex-wrap items-center gap-x-6 gap-y-2 max-md:grid max-md:grid-cols-[auto_1fr] max-md:gap-x-3 max-md:gap-y-2.5"
+  class="flex min-h-8 w-full flex-wrap items-center gap-x-5 gap-y-2 max-md:grid max-md:grid-cols-[auto_1fr] max-md:gap-x-3 max-md:gap-y-2.5"
 >
   {@render children()}
 </div>

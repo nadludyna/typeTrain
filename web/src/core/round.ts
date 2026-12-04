@@ -21,6 +21,14 @@ export interface Draw {
   extras(at: number, letters: string[]): void;
 }
 
+/** One typed word, as a round's result shows it. */
+export interface WordSpeed {
+  word: string;
+  wpm: number | null; // null where no press of it was timed
+  acc: number; // % of its letters right on the first try
+  ms: number; // the time its timed presses took
+}
+
 /** What a press did. */
 export interface Typed {
   wordDone: boolean; // a word was finished
@@ -301,5 +309,42 @@ export class Round {
   seconds(end = this.lastTime): number[] {
     const n = this.startTime === null || end === null ? 0 : Math.floor((end - this.startTime) / 1000);
     return Array.from({ length: n }, (_, i) => this.perSecond[i] ?? 0);
+  }
+
+  /**
+   * wordSpeeds is each typed word for the result, in the order typed: its
+   * speed, the share of its letters right on the first try (acc, %) and the
+   * time its timed presses took (ms).
+   */
+  wordSpeeds(): WordSpeed[] {
+    const out: WordSpeed[] = [];
+    for (let start = 0; start < this.pos; ) {
+      const end = this.wordEnd(start);
+      let ms = 0;
+      let n = 0;
+      let letters = 0;
+      let right = 0;
+      for (let i = start; i <= Math.min(end, this.pos - 1); i++) {
+        const s = this.samples[i];
+        if (i < end) {
+          letters++;
+          if ((s?.errors ?? 0) === 0) right++;
+        }
+        if (s && s.ms > 0) {
+          ms += s.ms;
+          n++;
+        }
+      }
+      if (start < Math.min(end, this.pos)) {
+        out.push({
+          word: this.text.slice(start, end),
+          wpm: n ? Math.round(12000 / (ms / n)) : null,
+          acc: letters ? Math.round((100 * right) / letters) : 100,
+          ms: Math.round(ms),
+        });
+      }
+      start = end + 1;
+    }
+    return out;
   }
 }

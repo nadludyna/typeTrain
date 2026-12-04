@@ -1395,7 +1395,10 @@ test("a Weak spots round colours the weak pairs its words were picked for", asyn
     .evaluate((el) => (el.textContent ?? "") + (el.nextElementSibling?.textContent ?? ""));
   expect(pairs).toContain(first);
   // typed, a letter is as any typed letter
-  const before = await text.locator(".spot").count();
-  while ((await text.locator(".spot").count()) === before) await page.keyboard.press((await untyped(page))[0] ?? "a");
-  expect(await text.locator(".spot").count()).toBeLessThan(before);
+  // (that very letter is followed: the count of coloured ones also grows, as new words come into the text)
+  const letter = await text.locator(".spot").first().elementHandle();
+  for (let n = 0; n < 60 && (await letter?.getAttribute("data-m")) === "0"; n++)
+    await page.keyboard.press((await untyped(page))[0] ?? "a");
+  expect(await letter?.getAttribute("data-m")).not.toBe("0");
+  expect(await letter?.getAttribute("class")).not.toContain("spot");
 });

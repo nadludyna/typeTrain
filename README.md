@@ -18,7 +18,7 @@
 
 An adaptive touch-typing trainer that uses real words. It tracks which letters slow you down and picks the next words to practise them. Made for my engineering thesis at LUT, because I type a lot.
 
-> *until only thought remains*
+> *all fingers aboard!*
 
 <p align="center">
   <img src="docs/screenshot.png" width="640" alt="Learn mode mid-round: real words, 88 wpm at 100% accuracy, and the keyboard with a key per finger's colour and a hand on the next key">

@@ -215,6 +215,7 @@
   color: #141414;
   font-weight: 700;
   font-size: 18px;
+  white-space: nowrap; /* its height is fixed: a second line would fall out of it */
   box-shadow: 0 0 0 1px rgb(0 0 0 / 0.35), 0 4px 0 var(--accent-edge);
   animation: breathe 2.4s ease-in-out infinite;
 }

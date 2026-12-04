@@ -483,6 +483,31 @@ test("the footer names the keys of the page, as hints, not buttons", async ({ pa
   await expect(footer.locator("[data-guide='keys']").getByRole("button")).toHaveCount(0);
 });
 
+test("the footer names only the keys that work: fewer at Learn's first question, none on a card", async ({ page }) => {
+  test.slow(); // a whole round at a human pace, beside the other tests
+  await page.route("**/api/learn/results", async (route) => {
+    const response = await route.fetch();
+    const body: LearnResult = await response.json();
+    body.newLetter = "k";
+    await route.fulfill({ response, json: body });
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Learn", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Can you touch type already?" })).toBeVisible();
+  const hints = page.getByRole("contentinfo").locator("[data-guide='keys'] kbd");
+  // no round to start anew and no keyboard to hide yet
+  await expect(hints).toHaveText(["esc", "~", "alt+1–3"]);
+  await page.keyboard.press("1");
+  await expect(page.getByRole("region", { name: "Text to type" })).toHaveAttribute("aria-busy", "false");
+  await expect(hints).toHaveText(["tab", "esc", "~", "alt+k", "alt+1–3"]);
+  await typeRound(page);
+  await expect(page.getByRole("region", { name: "Result" })).toBeVisible();
+  await page.keyboard.press("Enter");
+  // a card takes every key and names its own
+  await expect(page.getByRole("status")).toBeVisible();
+  await expect(hints).toHaveCount(0);
+});
+
 test("while you type the page steps back, but today's clock stays in sight", async ({ page }) => {
   await toLearn(page);
   // what the eye gets of an element: its own opacity times all its parents'

@@ -24,7 +24,12 @@
   const PALM =
     "M14.5 50C14.5 43 20 39.5 28 38.8C34 38.2 39.5 37.8 44.5 37.8C49.5 37.8 55 38.2 61 38.8C69 39.5 74.5 43 74.5 50C74.5 60 71 68 66 74L64 84H25L23 74C18 68 14.5 60 14.5 50Z";
   const TOP = -12; // the drawing's viewBox starts here
-  const SIZE = 0.7; // the hand smaller than the home row would give it: it points, and is seen, without covering the row
+  const SIZE = 0.55; // the hand smaller than the home row would give it: it points at its key and leaves the letters beside it in view
+  // where a tip rests, in rows of keys under its key's centre: a finger on the key's lower half, so the
+  // key's letter (top left) stays in view; the thumb over the space bar's upper edge, so the palm,
+  // which hangs under the thumb, is whole above the fade
+  const REST = 0.22;
+  const THUMB_REST = -0.3;
   // The hand is taller than the rows under the home row, so its palm always reaches the board's lower
   // edge. It fades out over the case's lower lip and is gone before the edge: the layer is a few pixels
   // taller than the case, and a hand cut there shows under the keyboard.
@@ -42,8 +47,7 @@
 
   const dark = $derived(app.theme === "dark");
   // one calm tone for the hand, off the board in either theme, and only the finger in use in its
-  // colour: it says which finger, the rest is just a hand. Solid, with a soft shadow; the tip rests
-  // on the lower half of the key, so the key's letter (top left) stays in view.
+  // colour: it says which finger, the rest is just a hand. Solid, with a soft shadow.
   const palm = $derived(dark ? "#1f1f24" : "#8a8a93");
   const finger = $derived(dark ? "#2a2a31" : "#9d9da6");
   const edge = $derived(dark ? "rgb(255 255 255/.16)" : "rgb(255 255 255/.75)");
@@ -80,7 +84,7 @@
     return a && f ? (SIZE * (f[0] - a[0])) / (SHAPE[3].tip[0] - SHAPE[0].tip[0]) : 0;
   });
 
-  // the distance between two rows of keys: the tip rests a fifth of it under a key's centre
+  // the distance between two rows of keys: where a tip rests is counted in it
   const pitch = $derived.by(() => {
     const a = centres.get("a");
     const q = centres.get("q");
@@ -98,7 +102,7 @@
     const [tx, ty] = finger === 4 ? THUMB_TIP : (SHAPE[finger] ?? SHAPE[2]).tip;
     // the tip on the key; the right hand is the left one mirrored
     const x = key[0] - (right ? 100 - tx : tx) * scale;
-    const y = key[1] + pitch * 0.22 - (ty - TOP) * scale;
+    const y = key[1] + pitch * (finger === 4 ? THUMB_REST : REST) - (ty - TOP) * scale;
     return {
       right,
       finger,

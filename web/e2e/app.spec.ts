@@ -228,6 +228,36 @@ test("Basics: the hand is gone before the keyboard's lower edge", async ({ page 
   expect(faded).toBeGreaterThan(under);
 });
 
+test("Basics: the hand covers no more than the keys beside its finger, and its palm is whole on the space bar", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const hand = page.locator("main svg[viewBox='0 -12 100 96']");
+  await expect(hand).toBeVisible();
+  const measure = () =>
+    page.locator("[data-hand-layer]").evaluate((layer) => {
+      const at = (key: string) => document.querySelector(`[data-key="${key}"]`)?.getBoundingClientRect();
+      const palm = [...layer.querySelectorAll("path")].at(-1)?.getBoundingClientRect();
+      const box = layer.getBoundingClientRect();
+      const start = /#000 calc\(100% - (\d+)px\)/.exec(getComputedStyle(layer).maskImage)?.[1];
+      const zoom = layer instanceof HTMLElement && layer.offsetHeight ? box.height / layer.offsetHeight : 1;
+      return {
+        keys:
+          (layer.querySelector("svg")?.getBoundingClientRect().width ?? 0) /
+          ((at("s")?.left ?? 0) - (at("a")?.left ?? 1)),
+        // how far the palm's lower edge is above the line where the hand starts to fade
+        clear: box.bottom - Number(start ?? 0) * zoom - (palm?.bottom ?? 0),
+      };
+    });
+  expect((await measure()).keys, "the hand's width, in keys").toBeLessThan(3.5);
+  for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowRight"); // the step with words
+  await expect(page.getByRole("heading", { name: "Your first words" })).toBeVisible();
+  const line = (await page.locator("main p[aria-label]").getAttribute("aria-label")) ?? "";
+  for (const ch of line.slice(0, line.indexOf(" "))) await page.keyboard.press(ch);
+  await expect(hand.locator("path[fill='#e9e9ee']"), "the thumb is the finger in use").toHaveCount(1);
+  expect((await measure()).clear, "the palm's room above the fade, on the space bar").toBeGreaterThanOrEqual(0);
+});
+
 test("Basics: a step's segment of the road fills a fifth with each line", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Index fingers on F and J" })).toBeVisible();

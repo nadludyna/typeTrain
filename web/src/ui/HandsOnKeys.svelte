@@ -127,7 +127,7 @@
       style:height="{96 * scale}px"
       style:transform={hand?.move}
     >
-      <svg viewBox="0 {TOP} 100 96" class="size-full overflow-visible [filter:drop-shadow(0_4px_6px_rgb(0_0_0/.35))] [mask-image:linear-gradient(to_bottom,#000_78%,transparent)]">
+      <svg viewBox="0 {TOP} 100 96" class="size-full overflow-visible [filter:drop-shadow(0_2px_3px_rgb(0_0_0/.35))]">
         {#each PATHS as d, i (i)}
           {@const lit = hand?.finger === i}
           <path {d} fill={lit ? COLOR[hand?.right ? 7 - i : i] : finger} stroke={lit ? rim : edge} stroke-width={lit ? RIM : 1.2} />

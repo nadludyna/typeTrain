@@ -19,6 +19,7 @@
   ];
   const BARS = "M5 20v-8M12 20V5M19 20v-5";
   const icon = "grid size-10 place-items-center rounded-[10px] text-dim hover:text-ink";
+  import { tip } from "./tip";
 </script>
 
 <!-- under 768 px the modes drop to a line of their own (their names do not fit beside the logo in every language), and on a narrow phone show only their icons; a short screen keeps one slim line -->
@@ -52,7 +53,7 @@
         aria-current={on ? "page" : undefined}
         aria-keyshortcuts="Alt+{SCREENS.indexOf(t.id) + 1}"
         aria-label={T.nav[t.id]}
-        title={t.id === "welcome" ? undefined : T.what[t.id]}
+        use:tip={t.id === "welcome" ? undefined : T.what[t.id]}
         onclick={() => app.go(t.id)}
       >
         <svg
@@ -76,7 +77,7 @@
   <!-- a phone has no ~ key, and its footer no room: the stats and the page's buttons stand here -->
   <div class="flex items-center justify-self-end md:hidden">
     {#if app.screen !== "welcome"}
-      <button type="button" class={icon} aria-label={T.nav.stats} title={T.nav.stats} onclick={() => (app.statsOpen = true)}>
+      <button type="button" class={icon} aria-label={T.nav.stats} onclick={() => (app.statsOpen = true)}>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"
           ><path d={BARS} /></svg
         >

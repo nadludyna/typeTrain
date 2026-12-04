@@ -30,6 +30,7 @@
   }
 
   const arrow = "grid h-[13px] w-4 place-items-center text-dim hover:text-ink disabled:opacity-30";
+  import { tip } from "./tip";
 </script>
 
 <span
@@ -41,7 +42,7 @@
   aria-valuemin={0}
   aria-valuemax={options.length - 1}
   aria-valuetext={options[at]?.label}
-  title={options[at]?.tip ? `${options[at].tip} ${T.picker.hint}` : `${label}: ${T.picker.hint}`}
+  use:tip={options[at]?.tip}
   class="inline-flex cursor-ns-resize items-center gap-1 {children
     ? ''
     : `rounded-lg bg-raised pr-1 font-mono font-semibold whitespace-nowrap text-ink hover:text-accent-text ${big ? 'h-9 pl-3 text-[15px] max-md:h-[30px] max-md:pl-2.5 max-md:text-[13px]' : 'h-[30px] pl-2.5 text-[13px]'}`}"

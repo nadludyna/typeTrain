@@ -128,7 +128,6 @@ function build(lang: Lang) {
     },
     standing: (u: number, of: number) => s("standing", { up: u, of }),
     toNext: (left: number, w: string) => s("toNext", { left, words: w }, left),
-    picker: { hint: s("picker.hint") },
     guide: {
       modes: { title: s("guide.modes.title"), text: s("guide.modes.text") },
       top: { title: s("guide.top.title"), text: s("guide.top.text") },
@@ -162,7 +161,6 @@ function build(lang: Lang) {
       home: (l: string, bump: boolean) => s("letter.home", { L: up(l) }) + (bump ? ` ${s("letter.bump")}` : ""),
       reach: (dir: "up" | "down", home: string) => s("letter.reach", { dir: s(`letter.${dir}`), home: up(home) }),
       next: s("letter.next"),
-      later: s("letter.later"),
       accuracy: (p: number) => s("letter.accuracy", { p }),
       mastery: s("letter.mastery"),
       pick: s("letter.pick"),

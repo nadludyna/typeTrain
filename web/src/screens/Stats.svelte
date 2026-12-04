@@ -185,7 +185,7 @@
                 char={l.char}
                 state={l.open ? "open" : i === learn.unlocked ? "next" : "later"}
                 class="grid size-7 rounded-[7px] text-sm max-md:size-[22px] max-md:text-xs"
-                title={l.open ? T.letter.accuracy(Math.round(l.level)) : i === learn.unlocked ? T.letter.next : T.letter.later}
+                about={l.open ? T.letter.accuracy(Math.round(l.level)) : i === learn.unlocked ? T.letter.next : undefined}
               />
             {/each}
           </div>

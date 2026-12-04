@@ -22,6 +22,7 @@
     const o = options[Math.min(options.length - 1, Math.max(0, at + by))];
     if (o && o.value !== value) pick(o.value);
   }
+  import { tip } from "./tip";
 </script>
 
 <div class="flex flex-wrap gap-[3px]" role="group" aria-label={label} use:wheel={step}>
@@ -36,7 +37,7 @@
       style:color={on ? color : undefined}
       style:box-shadow={on ? `inset 0 0 0 1px color-mix(in srgb, ${color} 34%, transparent)` : undefined}
       aria-pressed={on}
-      title={o.tip}
+      use:tip={o.tip}
       onclick={() => pick(o.value)}>{o.label}</button
     >
   {/each}

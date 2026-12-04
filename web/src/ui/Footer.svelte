@@ -57,11 +57,12 @@
               { chip: `alt+1–${SCREENS.length}`, label: T.footer.modes },
             ],
   );
+  import { tip } from "./tip";
 </script>
 
 <footer class="@container grid grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)] items-center gap-6 px-8 py-3 [@media(max-height:800px)]:py-1.5 text-[13px] text-dim max-md:grid-cols-[1fr_auto] max-md:gap-4 max-md:px-4">
   <div class="flex items-center gap-4 justify-self-start whitespace-nowrap" data-guide="day">
-    <span class="calm flex items-center gap-2 {app.calm ? 'dim' : ''}" title={T.footer.todayTip}>
+    <span class="calm flex items-center gap-2 {app.calm ? 'dim' : ''}" use:tip={T.footer.todayTip}>
       <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" class="-rotate-90">
         <circle cx="12" cy="12" r="9" fill="none" stroke="var(--track)" stroke-width="3" />
         {#if app.goal}<circle
@@ -105,7 +106,6 @@
       target="_blank"
       rel="noreferrer"
       aria-label={T.footer.github}
-      title={T.footer.github}
       class="-my-1.5 grid size-10 place-items-center rounded-[10px] hover:text-ink"
     >
       <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"

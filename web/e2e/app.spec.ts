@@ -1330,3 +1330,33 @@ test("browser zoom keeps the header, the footer and the screen in one proportion
     expect(zoomed.line / full.line, `the mode line's share of a ${w} px window`).toBeGreaterThan(0.9);
   }
 });
+
+test("a Weak spots round colours the weak pairs its words were picked for", async ({ page }) => {
+  await page.addInitScript(() => {
+    for (const [k, v] of Object.entries({ screen: "reinforce", checkedIn: true }))
+      localStorage.setItem(`tt.${k}`, JSON.stringify(v));
+  });
+  await page.goto("/");
+  const demo = execFileSync("go", ["-C", "..", "run", "./tools/demo"], { encoding: "utf8" });
+  expect((await page.request.post("/api/import", { data: demo })).ok()).toBe(true);
+  await page.reload();
+  const text = page.getByRole("region", { name: "Text to type" });
+  await expect(text).toHaveAttribute("aria-busy", "false");
+  // a usual round colours none
+  await expect(text.locator(".spot")).toHaveCount(0);
+  await page.getByRole("button", { name: "Weak spots" }).click();
+  await expect(text).toHaveAttribute("aria-busy", "false");
+  await expect(text.locator(".spot").first()).toBeVisible();
+  // the coloured letters are whole weak pairs, the ones the stats name
+  const stats = await page.request.get("/api/reinforce/stats").then((r) => r.json());
+  const pairs: string[] = stats.pairs.map((p: { pair: string }) => p.pair);
+  const first = await text
+    .locator(".spot")
+    .first()
+    .evaluate((el) => (el.textContent ?? "") + (el.nextElementSibling?.textContent ?? ""));
+  expect(pairs).toContain(first);
+  // typed, a letter is as any typed letter
+  const before = await text.locator(".spot").count();
+  while ((await text.locator(".spot").count()) === before) await page.keyboard.press((await untyped(page))[0] ?? "a");
+  expect(await text.locator(".spot").count()).toBeLessThan(before);
+});

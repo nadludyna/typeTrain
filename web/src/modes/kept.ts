@@ -15,6 +15,7 @@ export interface Kept {
   extras: Record<number, string[]>;
   wordOf: number[];
   wordAt: number[];
+  spot: boolean[];
   pos: number;
   typed: number;
   endAt: number;

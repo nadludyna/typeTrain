@@ -177,7 +177,7 @@
         </div>
       </div>
       {#if mode === "learn" && learn}
-        <div class="flex items-center gap-4 border-t border-line pt-4">
+        <div class="flex items-center gap-4 pt-2">
           <span class="caption max-md:hidden">{T.stats.letters}</span>
           <div class="flex flex-1 flex-wrap justify-between gap-1">
             {#each learn.letters as l, i (l.char)}
@@ -239,7 +239,7 @@
           </div>
           <div class="flex items-end gap-4">
             <b class="font-mono text-[40px] leading-none font-semibold">{t.value}<span class="ml-1 text-base text-sub">{t.unit}</span></b>
-            <div class="flex h-11 flex-1 items-end gap-[3px] border-b border-line pb-1" role="img" aria-label={T.stats.last20}>
+            <div class="flex h-11 flex-1 items-end gap-[3px]" role="img" aria-label={T.stats.last20}>
               {#each t.marks as m, i (i)}<span style={m}></span>{/each}
             </div>
           </div>

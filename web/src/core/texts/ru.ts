@@ -201,4 +201,10 @@ export const ru: Table = {
   "fingers.rp": "правый мизинец",
   "fingers.th": "большой палец",
   "keyboard.colors": "Цвета",
+  "name.text": "Текст для набора",
+  "name.line": "Строка для набора",
+  "name.result": "Результат",
+  "name.progress": "{p}% раунда",
+  "name.gauge": "{L}: {p}% из {mark}%",
+  "name.space": "пробел",
 };

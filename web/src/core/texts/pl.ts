@@ -202,4 +202,10 @@ export const pl: Table = {
   "fingers.rp": "prawy mały palec",
   "fingers.th": "kciuk",
   "keyboard.colors": "Kolory",
+  "name.text": "Tekst do przepisania",
+  "name.line": "Linijka do przepisania",
+  "name.result": "Wynik",
+  "name.progress": "{p}% rundy",
+  "name.gauge": "{L}: {p}% z {mark}%",
+  "name.space": "spacja",
 };

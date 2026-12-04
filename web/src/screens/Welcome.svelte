@@ -145,7 +145,7 @@
 
 <!-- the step in the middle, big: what it is, what to do, and the line it asks for -->
 <!-- a container: the line's size is counted from this width -->
-<section class="flex w-full flex-none flex-col items-center gap-3 text-center [container-type:inline-size]" aria-label="Line to type">
+<section class="flex w-full flex-none flex-col items-center gap-3 text-center [container-type:inline-size]" aria-label={T.name.line}>
   {#key stage}<div class="enter flex flex-col items-center gap-1.5">
     <h1 class="text-[28px] leading-tight font-bold text-balance max-md:text-[22px]">{finished ? T.welcome.doneTitle : T.welcome.title[stage]}</h1>
     <!-- room for two lines (three on a phone), taken or not: the line to type stands at one height in every step

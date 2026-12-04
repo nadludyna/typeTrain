@@ -507,7 +507,7 @@
 <!-- The text on the page, no box round it, in the keyboard's column: the
      words are what the eye is for. Under it a thin line for the round and
      the live numbers. -->
-<section bind:this={section} class="flex w-full flex-col gap-2.5" aria-label="Text to type" aria-busy={busy}>
+<section bind:this={section} class="flex w-full flex-col gap-2.5" aria-label={T.name.text} aria-busy={busy}>
   <div
     bind:this={box}
     class="relative overflow-hidden font-mono text-[30px] leading-[1.55] tracking-[0.01em] will-change-transform [contain:layout_paint] max-md:text-[24px] {pause
@@ -534,7 +534,7 @@
     {#if shown}<div class="absolute inset-0 bg-paper"><ResultStrip result={shown} /></div>{/if}
   </div>
 
-  <div class="h-[3px] rounded-full bg-track {shown ? 'invisible' : ''}" role="img" aria-label="{Math.round(progress * 100)}% of the round">
+  <div class="h-[3px] rounded-full bg-track {shown ? 'invisible' : ''}" role="img" aria-label={T.name.progress(Math.round(progress * 100))}>
     <!-- scaled, not widened: the bar moves on the compositor, nothing else is painted again -->
     <div class="h-[3px] origin-left rounded-full bg-accent transition-[scale] duration-200" style:scale="{progress} 1"></div>
   </div>

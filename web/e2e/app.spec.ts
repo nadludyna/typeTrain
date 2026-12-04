@@ -516,6 +516,30 @@ test("the footer names the keys of the page, as hints, not buttons", async ({ pa
   await expect(footer.locator("[data-guide='keys']").getByRole("button")).toHaveCount(0);
 });
 
+test("in Russian a screen reader hears the page's parts named in Russian", async ({ page }) => {
+  await page.addInitScript(() => {
+    for (const [k, v] of Object.entries({ lang: "ru", screen: "learn", checkedIn: true }))
+      localStorage.setItem(`tt.${k}`, JSON.stringify(v));
+  });
+  await page.goto("/");
+  await expect(page.locator("[data-text] > span[data-m]").first()).toBeVisible();
+  // names that are still English words; the site's own name and GitHub's are the same in every language
+  const english = () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll("[aria-label]")]
+        .map((el) => el.getAttribute("aria-label") ?? "")
+        .filter((name) => /[a-z]{3,}/i.test(name.replace(/typeTrain|GitHub/g, ""))),
+    );
+  expect(await english(), "the typing screen").toEqual([]);
+  await page.keyboard.press("Backquote");
+  await expect(page.locator("[data-guide='keys']")).toContainText("esc");
+  expect(await english(), "the stats").toEqual([]);
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Alt+1");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  expect(await english(), "Basics").toEqual([]);
+});
+
 test("while you type the page steps back, but today's clock stays in sight", async ({ page }) => {
   await toLearn(page);
   // what the eye gets of an element: its own opacity times all its parents'

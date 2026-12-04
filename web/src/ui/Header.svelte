@@ -38,7 +38,7 @@
   </a>
 
   <div class="flex items-center gap-4 justify-self-end max-md:contents">
-  <nav aria-label="Modes" class="flex items-center gap-1 max-md:order-last max-md:col-span-full">
+  <nav aria-label={T.footer.modes} class="flex items-center gap-1 max-md:order-last max-md:col-span-full">
     {#each TABS as t (t.id)}
       {@const on = app.screen === t.id}
       {@const color = app.theme === "light" ? t.light : t.color}

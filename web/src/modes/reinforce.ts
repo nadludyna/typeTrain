@@ -55,6 +55,7 @@ export function reinforceSource(): Source {
           measures: measures(["speed", "accuracy", "steadiness"], values, s?.history.rounds ?? [], goal),
           changes,
           tired: s?.tired ?? false,
+          words: r.wordSpeeds(),
         },
         next: null,
       };

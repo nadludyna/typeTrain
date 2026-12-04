@@ -21,6 +21,7 @@
 </script>
 
 <Segments
+  big
   label={T.kind.label}
   value={app.kind[mode]}
   {pick}

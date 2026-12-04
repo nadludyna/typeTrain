@@ -12,7 +12,7 @@
 
   const learn = $derived(app.learn);
   const focus = $derived(learnFocus());
-  const tile = "grid size-6 place-items-center rounded-[6px] font-mono text-[13px] font-semibold uppercase max-md:size-[22px] max-md:text-xs";
+  const tile = "grid size-[30px] place-items-center rounded-lg font-mono text-base font-semibold uppercase max-md:size-[22px] max-md:rounded-[6px] max-md:text-xs";
 </script>
 
 {#if learn}

@@ -146,4 +146,23 @@ describe("Round", () => {
     typeAll(r, "abcdef", 0, 400);
     expect(r.seconds()).toEqual([3, 2]);
   });
+
+  it("gives each word its speed", () => {
+    const { r } = newRound();
+    r.append([["ab", "cd"]]);
+    typeAll(r, "ab cd", 0, 100);
+    expect(r.wordSpeeds()).toEqual([
+      { word: "ab", wpm: 120, acc: 100, ms: 200 },
+      { word: "cd", wpm: 120, acc: 100, ms: 200 },
+    ]);
+  });
+
+  it("gives each word the share of its letters right on the first try", () => {
+    const { r } = newRound();
+    r.append([["abcd", "ef"]]);
+    typeAll(r, "axcd ef", 0, 100); // x for b: a miss, then the round goes on
+    const [first, second] = r.wordSpeeds();
+    expect(first).toMatchObject({ word: "abcd", acc: 75 });
+    expect(second).toMatchObject({ word: "ef", acc: 100 });
+  });
 });

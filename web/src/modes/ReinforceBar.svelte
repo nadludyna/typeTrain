@@ -42,6 +42,7 @@
   <ControlLine>
     <Field label={T.level.label}>
       <Picker
+        big
         label={T.level.label}
         value={app.level}
         pick={setLevel}
@@ -64,16 +65,15 @@
     <Field label={T.difficulty.label}>
       <!-- a picker, not a row of buttons: the line holds four settings in one row in every language -->
       <Picker
+        big
         label={T.difficulty.label}
         value={app.difficulty}
         pick={setDifficulty}
         options={difficulties}
       />
     </Field>
-    <span class="ml-auto max-md:contents">
-      <Field label={T.goal.label}>
-        <Picker label={T.goal.speed} value={s.step} pick={setStep} options={s.goals.map((g, i) => ({ value: i, label: T.goal.wpm(g) }))} />
-      </Field>
-    </span>
+    <Field label={T.goal.label}>
+      <Picker big label={T.goal.speed} value={s.step} pick={setStep} options={s.goals.map((g, i) => ({ value: i, label: T.goal.wpm(g) }))} />
+    </Field>
   </ControlLine>
 {/if}

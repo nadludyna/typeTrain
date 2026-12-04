@@ -19,7 +19,8 @@
     value,
     pick,
     children,
-  }: { label: string; options: Option[]; value: T; pick: (v: T) => void; children?: Snippet } = $props();
+    big = false,
+  }: { label: string; options: Option[]; value: T; pick: (v: T) => void; children?: Snippet; big?: boolean } = $props();
 
   const at = $derived(Math.max(0, options.findIndex((o) => o.value === value)));
 
@@ -43,7 +44,7 @@
   title={options[at]?.tip ? `${options[at].tip} ${T.picker.hint}` : `${label}: ${T.picker.hint}`}
   class="inline-flex cursor-ns-resize items-center gap-1 {children
     ? ''
-    : 'h-[30px] rounded-lg bg-raised pr-1 pl-2.5 font-mono text-[13px] font-semibold whitespace-nowrap text-ink hover:text-accent-text'}"
+    : `rounded-lg bg-raised pr-1 font-mono font-semibold whitespace-nowrap text-ink hover:text-accent-text ${big ? 'h-9 pl-3 text-[15px] max-md:h-[30px] max-md:pl-2.5 max-md:text-[13px]' : 'h-[30px] pl-2.5 text-[13px]'}`}"
   onkeydown={(e) => {
     if (e.key === "ArrowUp" || e.key === "ArrowRight") step(1);
     else if (e.key === "ArrowDown" || e.key === "ArrowLeft") step(-1);

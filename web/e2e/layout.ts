@@ -79,18 +79,24 @@ export function layoutProblems(fonts: string[]): string[] {
       out.push(`hole: ${Math.round(w.bottom - last)} px of empty lines under the text`);
     const controls = document.querySelector("[data-mode-line]");
     if (controls && shown(controls)) {
+      // the mode's controls and the text are one block: the controls stand on the text
       const gap = w.top - controls.getBoundingClientRect().bottom;
-      // with the keyboard hidden (and a window wide enough to draw one) the text and its line stand in the middle of
-      // the room under the controls: the room over them and the room under them are the same
+      if (gap > 48) out.push(`hole: ${Math.round(gap)} px between the mode's controls and the text`);
+      // with the keyboard hidden (and a window wide enough to draw one) that block stands in the middle of its room:
+      // the room over it and the room under it are the same
       const keyboard = [...document.querySelectorAll("[data-key]")].some(shown);
-      const block = pane.parentElement?.getBoundingClientRect();
-      const frame = controls.parentElement?.getBoundingClientRect();
-      if (keyboard || innerWidth < 768 || !block || !frame) {
-        if (gap > 48) out.push(`hole: ${Math.round(gap)} px between the mode's controls and the text`);
-      } else {
-        const under = frame.bottom - block.bottom;
-        if (Math.abs(gap - under) > 48)
-          out.push(`hole: ${Math.round(gap)} px over the text and ${Math.round(under)} px under it, with no keyboard`);
+      const block = document.querySelector("[data-text-block]");
+      // its room is the box it is laid out in: a wrapper with no box of its own (display: contents) is not it
+      let holder = block?.parentElement;
+      while (holder && holder.getBoundingClientRect().height === 0) holder = holder.parentElement;
+      const room = holder?.getBoundingClientRect();
+      if (block && room && !keyboard && innerWidth >= 768) {
+        const b = block.getBoundingClientRect();
+        const [over, under] = [b.top - room.top, room.bottom - b.bottom];
+        if (Math.abs(over - under) > 48)
+          out.push(
+            `hole: ${Math.round(over)} px over the text's block and ${Math.round(under)} px under it, with no keyboard`,
+          );
       }
     }
   }

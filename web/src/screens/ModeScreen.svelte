@@ -52,7 +52,7 @@
   );
 </script>
 
-{#if mode === "learn" && !app.checkedIn && app.learn && app.learn.history.count === 0}
+{#if mode === "learn" && app.asking}
   <Checkin />
 {:else}
   <!-- the mode's line: the same room on every screen, so the text under it never moves (Learn's: its letters) -->

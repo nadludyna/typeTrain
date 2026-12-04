@@ -145,7 +145,7 @@
 
 <!-- the step in the middle, big: what it is, what to do, and the line it asks for -->
 <!-- a container: the line's size is counted from this width -->
-<section class="flex w-full flex-none flex-col items-center gap-3 text-center [container-type:inline-size]" aria-label="Line to type">
+<section class="flex w-full flex-none flex-col items-center gap-3 text-center [container-type:inline-size]" aria-label={T.name.line}>
   {#key stage}<div class="enter flex flex-col items-center gap-1.5">
     <h1 class="text-[28px] leading-tight font-bold text-balance max-md:text-[22px]">{finished ? T.welcome.doneTitle : T.welcome.title[stage]}</h1>
     <!-- room for two lines (three on a phone), taken or not: the line to type stands at one height in every step
@@ -176,13 +176,15 @@
         <button type="button" class="text-sm font-semibold text-sub hover:text-ink" onclick={() => go(0)}>{T.welcome.again}</button>
       </div>
     {:else}
+      <!-- the next letter's mark stands under the letter's box, a gap under it, clear of the tail of a g or a j:
+           the first shadow, in the page's colour, is that gap -->
       {#key line}<p class="tick relative flex items-center" aria-label={line}>
         {#each line as ch, i (i)}
           {@const now = i === at && !ticked}
           <span
             class="rounded whitespace-pre {i < at || ticked ? 'text-ink' : now ? 'finger-text' : 'text-muted'} {now && miss ? 'bg-bad-soft' : ''}"
             style:--finger={now ? (miss ? "var(--bad)" : marker(ch)) : undefined}
-            style:box-shadow={now ? `inset 0 -5px 0 ${miss ? "var(--bad)" : marker(ch)}` : undefined}
+            style:box-shadow={now ? `0 0.1em 0 var(--paper), 0 calc(0.1em + 5px) 0 ${miss ? "var(--bad)" : marker(ch)}` : undefined}
             >{ch}</span
           >
         {/each}

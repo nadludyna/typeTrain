@@ -4,12 +4,18 @@
 import { execFileSync } from "node:child_process";
 import { expect, type Page, test } from "@playwright/test";
 import type { LearnResult, LearnStats, Portions } from "../src/core/api-types.ts";
+import { en, type Key } from "../src/core/texts/en.ts";
+import { pl } from "../src/core/texts/pl.ts";
+import { ru } from "../src/core/texts/ru.ts";
 import { returning } from "./seed.ts";
 
 // Every test here starts after the intro and the guide (first-visit.spec.ts has those).
 test.beforeEach(({ page }) => returning(page));
 
 const DELAY = 70; // ms between presses: about 170 wpm, under the server's 400
+
+/** named is the name a screen reader hears for a part of the page, in whatever language the page is in. */
+const named = (key: Key) => new RegExp(`^(${[en, pl, ru].map((t) => t[key]).join("|")})$`);
 
 /** untyped is the visible text from the caret on. */
 async function untyped(page: Page) {
@@ -27,16 +33,18 @@ async function typeRound(page: Page, wrongAt = -1) {
       n++;
       await page.waitForTimeout(DELAY);
     }
-    if ((await page.getByRole("status").count()) || (await page.getByRole("region", { name: "Result" }).count())) break;
+    if (
+      (await page.getByRole("status").count()) ||
+      (await page.getByRole("region", { name: named("name.result") }).count())
+    )
+      break;
     if ((await counter(page)).startsWith("0 /")) break;
   }
   return n;
 }
 
 const counter = async (page: Page) =>
-  ((await page.locator("section[aria-label='Text to type'] .tabular-nums").last().textContent()) ?? "")
-    .replace(/\s+/g, " ")
-    .trim();
+  ((await page.locator("section[aria-busy] .tabular-nums").last().textContent()) ?? "").replace(/\s+/g, " ").trim();
 
 async function toLearn(page: Page) {
   await page.goto("/");
@@ -99,7 +107,7 @@ for (const lang of ["en", "ru"]) {
   test(`Basics: every step's line fits the frame and stands at one height, ${lang}`, async ({ page }) => {
     await page.addInitScript((l) => localStorage.setItem("tt.lang", JSON.stringify(l)), lang);
     await page.goto("/");
-    const section = page.locator("section[aria-label='Line to type']");
+    const section = page.getByRole("region", { name: named("name.line") });
     const line = section.locator("p[aria-label]");
     const tops = new Set<number>();
     for (let step = 0; step < 5; step++) {
@@ -231,6 +239,35 @@ test("Basics: the hand is gone before the keyboard's lower edge", async ({ page 
   expect(faded).toBeGreaterThan(under);
 });
 
+test("Basics: the mark under the next letter stands clear of the letter, its tail too", async ({ page }) => {
+  await page.goto("/");
+  const shown = page.locator("main p[aria-label]");
+  await expect(shown).toHaveAttribute("aria-label", "fj");
+  await page.keyboard.press("f"); // the next letter is j: its tail goes under the line
+  const next = shown.locator("> span[style*='box-shadow']");
+  await expect(next).toHaveText("j");
+  const { ink, mark } = await next.evaluate((span) => {
+    const style = getComputedStyle(span);
+    const pen = document.createElement("canvas").getContext("2d");
+    if (!pen) return { ink: 0, mark: -1 };
+    pen.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    const m = pen.measureText("j");
+    const size = Number.parseFloat(style.fontSize);
+    // the line is as tall as its letters: the font's own box is centred in it
+    const baseline = (size - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2 + m.fontBoundingBoxAscent;
+    // the mark is a shadow moved down by its y offset, as thick as that offset or as its last shadow's step
+    const offsets = [...style.boxShadow.matchAll(/(-?[\d.]+)px (-?[\d.]+)px (-?[\d.]+)px (-?[\d.]+)px/g)].map((s) =>
+      Number(s[2]),
+    );
+    const inset = style.boxShadow.includes("inset");
+    return {
+      ink: baseline + m.actualBoundingBoxDescent,
+      mark: inset ? size - Math.max(...offsets.map(Math.abs)) : size + Math.min(...offsets),
+    };
+  });
+  expect(mark, "where the mark starts, under where the tail of j ends").toBeGreaterThanOrEqual(ink);
+});
+
 test("Basics: the hand covers no more than the keys beside its finger, and its palm is whole on the space bar", async ({
   page,
 }) => {
@@ -280,9 +317,9 @@ test("a round's result fits a phone's width, in Russian", async ({ page }) => {
       localStorage.setItem(`tt.${k}`, JSON.stringify(v));
   });
   await page.goto("/");
-  await expect(page.getByRole("region", { name: "Text to type" })).toHaveAttribute("aria-busy", "false");
+  await expect(page.getByRole("region", { name: named("name.text") })).toHaveAttribute("aria-busy", "false");
   await typeRound(page);
-  const result = page.getByRole("region", { name: "Result" });
+  const result = page.getByRole("region", { name: named("name.result") });
   await expect(result).toBeVisible();
   const out = await result.evaluate((section) => {
     const frame = section.getBoundingClientRect();
@@ -453,7 +490,7 @@ test("a new letter's card holds its words on a phone, in Polish: none spill out 
     await route.fulfill({ response, json: body });
   });
   await page.goto("/");
-  await expect(page.getByRole("region", { name: "Text to type" })).toHaveAttribute("aria-busy", "false");
+  await expect(page.getByRole("region", { name: named("name.text") })).toHaveAttribute("aria-busy", "false");
   await typeRound(page);
   await page.keyboard.press("Enter");
   const card = page.getByRole("status");
@@ -545,6 +582,55 @@ test("the keyboard and the hand are drawn sharp in a big window, where the scree
   });
   expect((await parts.key.screenshot()).equals(drawn.key), "a key").toBe(true);
   expect((await parts.hand.screenshot()).equals(drawn.hand), "the hand").toBe(true);
+});
+
+test("in Russian a screen reader hears the page's parts named in Russian", async ({ page }) => {
+  await page.addInitScript(() => {
+    for (const [k, v] of Object.entries({ lang: "ru", screen: "learn", checkedIn: true }))
+      localStorage.setItem(`tt.${k}`, JSON.stringify(v));
+  });
+  await page.goto("/");
+  await expect(page.locator("[data-text] > span[data-m]").first()).toBeVisible();
+  // names that are still English words; the site's own name and GitHub's are the same in every language
+  const english = () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll("[aria-label]")]
+        .map((el) => el.getAttribute("aria-label") ?? "")
+        .filter((name) => /[a-z]{3,}/i.test(name.replace(/typeTrain|GitHub/g, ""))),
+    );
+  expect(await english(), "the typing screen").toEqual([]);
+  await page.keyboard.press("Backquote");
+  await expect(page.locator("[data-guide='keys']")).toContainText("esc");
+  expect(await english(), "the stats").toEqual([]);
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Alt+1");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  expect(await english(), "Basics").toEqual([]);
+});
+
+test("the footer names only the keys that work: fewer at Learn's first question, none on a card", async ({ page }) => {
+  test.slow(); // a whole round at a human pace, beside the other tests
+  await page.route("**/api/learn/results", async (route) => {
+    const response = await route.fetch();
+    const body: LearnResult = await response.json();
+    body.newLetter = "k";
+    await route.fulfill({ response, json: body });
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Learn", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Can you touch type already?" })).toBeVisible();
+  const hints = page.getByRole("contentinfo").locator("[data-guide='keys'] kbd");
+  // no round to start anew and no keyboard to hide yet
+  await expect(hints).toHaveText(["esc", "~", "alt+1–3"]);
+  await page.keyboard.press("1");
+  await expect(page.getByRole("region", { name: "Text to type" })).toHaveAttribute("aria-busy", "false");
+  await expect(hints).toHaveText(["tab", "esc", "~", "alt+k", "alt+1–3"]);
+  await typeRound(page);
+  await expect(page.getByRole("region", { name: "Result" })).toBeVisible();
+  await page.keyboard.press("Enter");
+  // a card takes every key and names its own
+  await expect(page.getByRole("status")).toBeVisible();
+  await expect(hints).toHaveCount(0);
 });
 
 test("while you type the page steps back, but today's clock stays in sight", async ({ page }) => {
@@ -646,6 +732,30 @@ test("Reinforce: today's clock counts a finished round once, while its result sh
   const shown = await clock.textContent();
   await page.reload(); // the clock from the saved rounds alone
   await expect(clock).toHaveText(shown ?? "");
+});
+
+test("today's clock keeps the time of a round started anew: it was typed all the same", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Reinforce" }).click();
+  await expect(page.getByRole("region", { name: "Text to type" })).toHaveAttribute("aria-busy", "false");
+  const clock = page.locator("footer").getByText(/^\d+:\d\d$/);
+  for (const c of (await untyped(page)).slice(0, 12)) {
+    await page.keyboard.press(c === " " ? "Space" : c);
+    await page.waitForTimeout(250);
+  }
+  const seconds = async () => {
+    const [m, s] = ((await clock.textContent()) ?? "").split(":").map(Number);
+    return (m ?? 0) * 60 + (s ?? 0);
+  };
+  const typed = await seconds();
+  expect(typed).toBeGreaterThanOrEqual(2);
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("region", { name: "Text to type" })).toHaveAttribute("aria-busy", "false");
+  const kept = await seconds(); // the new round has not begun: the clock stands
+  expect(kept).toBeGreaterThanOrEqual(typed);
+  // and it is there the next time the page opens today
+  await page.reload();
+  await expect.poll(seconds).toBe(kept);
 });
 
 test("Reinforce: a sprint ends when its time is up", async ({ page }) => {

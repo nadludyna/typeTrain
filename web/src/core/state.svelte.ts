@@ -65,12 +65,21 @@ class State {
   goalReached = $state(false);
   /** roundSeconds: the running round's time so far, so today's clock moves while you type */
   roundSeconds = $state(0);
+  /** givenUp: the seconds typed on a day in rounds started anew before their end. They are not among the saved
+   * rounds, and they were typed all the same: today's clock counts them. */
+  givenUp = $state<number>(kept("givenUp", 0));
+  givenUpDay = $state<string>(kept("givenUpDay", ""));
   /** replaced: counts the times the data was replaced (import, restart, reset), so the round in front of you is made again from it */
   replaced = $state(0);
   /** focus: a round is being typed, so all but the text steps back; a pause, the round's end or the mouse brings it back */
   focus = $state(false);
   /** liveLetters: this round's presses of each letter, [right, all] */
   liveLetters = $state<Record<string, [number, number]>>({});
+
+  /** asking: Learn's first question stands where the text will, so there is no round and no keyboard yet */
+  get asking() {
+    return !this.checkedIn && this.learn?.history.count === 0;
+  }
 
   /** calm: the page around the text fades while you type and nothing else is open */
   get calm() {
@@ -120,6 +129,20 @@ class State {
       this.shown = false;
     }
     this.intro = what;
+  }
+
+  /** giveUp adds the time of a round that is started anew to the day's clock. */
+  giveUp(seconds: number, day: string) {
+    if (seconds <= 0) return;
+    this.givenUp = (this.givenUpDay === day ? this.givenUp : 0) + seconds;
+    this.givenUpDay = day;
+    keep("givenUp", this.givenUp);
+    keep("givenUpDay", day);
+  }
+
+  forgetGivenUp() {
+    this.givenUp = 0;
+    keep("givenUp", 0);
   }
 
   go(screen: Screen) {

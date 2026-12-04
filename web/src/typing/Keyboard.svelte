@@ -152,7 +152,7 @@
 
 <section
   bind:this={board}
-  aria-label="Keyboard"
+  aria-label={T.footer.keyboard}
   class="relative inline-flex rounded-[18px] px-4 pt-[38px] pb-4 font-ui sharp-layer [contain:layout_paint] {dark
     ? 'bg-[repeating-linear-gradient(0deg,rgb(255_255_255/.022)_0_1px,rgb(0_0_0/.05)_1px_2px),linear-gradient(180deg,#19191c_0%,#121214_55%,#0c0c0e_100%)] shadow-[inset_0_1px_0_rgb(255_255_255/.16),inset_0_0_0_1px_rgb(255_255_255/.05),inset_0_-3px_0_rgb(0_0_0/.35),0_1px_0_#09090b,0_24px_48px_rgb(0_0_0/.6)]'
     : 'bg-[repeating-linear-gradient(0deg,rgb(255_255_255/.05)_0_1px,rgb(0_0_0/.035)_1px_2px),linear-gradient(180deg,#e2e3e7_0%,#c9cbd0_55%,#b4b6bc_100%)] shadow-[inset_0_1px_0_#fff,inset_0_0_0_1px_rgb(255_255_255/.35),inset_0_-3px_0_rgb(0_0_0/.18),0_1px_0_#7d8087,0_24px_48px_rgb(0_0_0/.25)]'}"
@@ -186,7 +186,7 @@
             data-key={c.char || undefined}
             data-lit={l.isLit || undefined}
             style={l.cap}
-            aria-label={l.isNext ? `${c.char === " " ? "space" : c.char}: ${T.fingers[c.finger] ?? ""}` : undefined}
+            aria-label={l.isNext ? `${c.char === " " ? T.name.space : c.char}: ${T.fingers[c.finger] ?? ""}` : undefined}
           >
             <span
               class="absolute inset-x-[3px] top-0.5 bottom-1.5 flex items-start rounded-md px-2 py-1.5 leading-none {c.mod

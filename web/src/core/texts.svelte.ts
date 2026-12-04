@@ -130,6 +130,15 @@ function build(lang: Lang) {
       done: s("guide.done"),
     },
     keyboard: { hands: s("keyboard.hands"), colors: s("keyboard.colors") },
+    /** name: what a screen reader calls a part of the page that has no words of its own */
+    name: {
+      text: s("name.text"),
+      line: s("name.line"),
+      result: s("name.result"),
+      progress: (p: number) => s("name.progress", { p }),
+      gauge: (letter: string, p: number, mark: number) => s("name.gauge", { L: up(letter), p, mark }),
+      space: s("name.space"),
+    },
     letter: {
       newTitle: s("letter.newTitle"),
       hold: s("letter.hold"),

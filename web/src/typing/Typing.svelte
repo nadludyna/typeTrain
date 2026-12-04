@@ -514,7 +514,7 @@
 <section bind:this={section} class="flex w-full flex-col gap-2.5" aria-label={T.name.text} aria-busy={busy}>
   <div
     bind:this={box}
-    class="relative overflow-hidden font-mono text-[30px] leading-[1.55] tracking-[0.01em] will-change-transform [contain:layout_paint] max-md:text-[24px] {pause
+    class="relative overflow-hidden font-mono text-[30px] leading-[1.55] tracking-[0.01em] sharp-layer [contain:layout_paint] max-md:text-[24px] {pause
       ? 'opacity-60 transition-opacity duration-160'
       : ''}"
     style:height="{lines * 1.55}em"

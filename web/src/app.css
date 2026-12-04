@@ -53,6 +53,7 @@
   --track: #2a2a2f;
   --accent-text: #e9c85e;
   --accent-edge: #84702c;
+  --day: #e9c85e; /* a day typed, on the stats' calendar: the accent, deeper on the light page so its pale shades still show */
   --bad: #f28885;
   --bad-soft: rgb(242 136 133 / 0.16);
   --good: #69c27e;
@@ -77,6 +78,7 @@
   --track: #e6e5df;
   --accent-text: #755400;
   --accent-edge: #c99c06;
+  --day: #c99c06;
   --bad: #c92a2a;
   --bad-soft: rgb(201 42 42 / 0.12);
   --good: #2f9a44;

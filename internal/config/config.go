@@ -35,6 +35,7 @@ type Config struct {
 	ConfusionMin          int
 	ConfusionShown        int
 	ConfusionRounds       int  // the last Learn rounds the keys typed instead of others are counted over
+	TypedDays             int  // the stats' calendar of days: how far back a mode's rounds are sent for it
 	Guests                bool // a guest cookie per browser; off on GitHub Pages, where one guest is all
 	GuestDays             int  // how long a guest cookie lasts
 	Engine                engine.Params
@@ -146,6 +147,7 @@ func Default() Config {
 		Checkin:               Checkin{SomeLetters: 10},
 		ConfusionShown:        6,
 		ConfusionRounds:       20,
+		TypedDays:             26*7 + 1, // 26 weeks as columns, and a day for the typist's time zone
 		GuestDays:             365,
 		Engine: engine.Params{
 			Alpha:         0.1,

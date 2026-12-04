@@ -4,6 +4,7 @@
 package trainer
 
 import (
+	"math"
 	"slices"
 	"strings"
 	"time"
@@ -118,6 +119,11 @@ func (t *Trainer) Rounds(user, mode string, limit int) ([]storage.Round, error) 
 	return all, nil
 }
 
+// Since is the first moment of the stats' calendar of days.
+func (t *Trainer) Since() time.Time {
+	return time.Now().AddDate(0, 0, -t.Cfg.TypedDays)
+}
+
 // Learning stands for Learn's and Reinforce's rounds together in Rounds.
 const Learning = "learning"
 
@@ -125,15 +131,31 @@ const Learning = "learning"
 type History struct {
 	Rounds  []storage.Round          `json:"rounds"` // the last 50, newest first, without their presses
 	Count   int                      `json:"count"`
+	All     int                      `json:"all"`     // the mode's rounds of every length
+	Seconds float64                  `json:"seconds"` // and the time their typing took
 	Lengths []string                 `json:"lengths"`
 	Bests   map[string]storage.Round `json:"bests"`
+	Typed   []Typed                  `json:"typed"` // every round since the calendar's first day, of any length
+}
+
+// Typed is one round on the stats' calendar of days: when it ended and how
+// long it took. The page puts it on a day, as only it knows the typist's
+// time zone.
+type Typed struct {
+	At      time.Time `json:"at"`
+	Seconds float64   `json:"seconds"`
 }
 
 // HistoryOf is the history of these rounds (newest first) of one length
-// ("" every length).
-func HistoryOf(rounds []storage.Round, length string) History {
-	h := History{Lengths: storage.Lengths(rounds), Bests: storage.Bests(rounds), Rounds: []storage.Round{}}
+// ("" every length); its calendar takes the rounds that ended at since or
+// later.
+func HistoryOf(rounds []storage.Round, length string, since time.Time) History {
+	h := History{Lengths: storage.Lengths(rounds), Bests: storage.Bests(rounds), Rounds: []storage.Round{}, Typed: []Typed{}, All: len(rounds)}
 	for _, r := range rounds {
+		h.Seconds += r.Seconds()
+		if !r.FinishedAt.Before(since) {
+			h.Typed = append(h.Typed, Typed{At: r.FinishedAt, Seconds: math.Round(r.Seconds())})
+		}
 		if length != "" && r.Length != length {
 			continue
 		}

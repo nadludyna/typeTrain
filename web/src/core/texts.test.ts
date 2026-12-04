@@ -38,10 +38,12 @@ describe("texts", () => {
       { text: " accuracy to 90% to unlock ", letter: false },
       { text: "C", letter: true },
     ]);
-    useLang("pl"); // the letter first, and a word starting with the same capital
-    expect(T.stats.tiled.isNext("n")).toEqual([
-      { text: "Następna litera to ", letter: false },
+    useLang("pl"); // a word starting with the same capital as the letter stays a word
+    expect(T.stats.tiled.bring("n", 90, "c")).toEqual([
+      { text: "Podnieś celność ", letter: false },
       { text: "N", letter: true },
+      { text: " do 90%, by odblokować ", letter: false },
+      { text: "C", letter: true },
     ]);
     useLang("en");
   });

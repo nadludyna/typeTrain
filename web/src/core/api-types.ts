@@ -32,8 +32,11 @@ export interface Finger {
 export interface History {
   rounds: Round[];
   count: number;
+  all: number;
+  seconds: number;
   lengths: string[];
   bests: Record<string, Round>;
+  typed: Typed[];
 }
 
 export interface Imported {
@@ -249,4 +252,9 @@ export interface Standing {
 export interface Step {
   step: number;
   goal: number;
+}
+
+export interface Typed {
+  at: string;
+  seconds: number;
 }

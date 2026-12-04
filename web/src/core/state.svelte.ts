@@ -67,6 +67,9 @@ class State {
   goal = $state<number>(kept("goal", 15));
   goalDay = $state<string>(kept("goalDay", ""));
   goalReached = $state(false);
+  /** firstText: a mode's first round has come (or failed to): until then its screen stays out of sight, so it comes
+   * in whole and not as an empty frame while the answer is on its way (the program loading, on GitHub Pages) */
+  firstText = $state(false);
   /** roundSeconds: the running round's time so far, so today's clock moves while you type */
   roundSeconds = $state(0);
   /** givenUp: the seconds typed on a day in rounds started anew before their end. They are not among the saved

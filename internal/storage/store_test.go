@@ -292,9 +292,12 @@ func TestFreetypeList(t *testing.T) {
 func TestBests(t *testing.T) {
 	a, b, c := round(ModeLearn, 30), round(ModeLearn, 50), round(ModeLearn, 90)
 	c.Kind = KindSprint
+	d := round(ModeLearn, 70)
+	d.Kind, d.Length = KindSprint, "time-30"
 	b.Keys = []engine.Sample{{Char: "a"}}
-	bests := Bests([]Round{a, b, c})
-	if bests["words-30"].WPM != 50 || bests[KindSprint].WPM != 90 || bests["words-30"].Keys != nil {
+	bests := Bests([]Round{a, b, c, d})
+	// each length of sprint has a best of its own
+	if bests["words-30"].WPM != 50 || bests["sprint words-30"].WPM != 90 || bests["sprint time-30"].WPM != 70 || bests["words-30"].Keys != nil {
 		t.Fatalf("bests: %+v", bests)
 	}
 }

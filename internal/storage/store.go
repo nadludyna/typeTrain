@@ -89,11 +89,12 @@ func (r Round) Summary() Round {
 	return r
 }
 
-// BestKey is what a round's best is kept under: its length, or KindSprint
-// for a sprint, so a sprint of owned words is no usual round's best.
+// BestKey is what a round's best is kept under: its length, and for a sprint
+// KindSprint with its length ("sprint time-30"), so a sprint of owned words
+// is no usual round's best, and each length of sprint has its own.
 func BestKey(r Round) string {
 	if r.Kind == KindSprint {
-		return KindSprint
+		return KindSprint + " " + r.Length
 	}
 	return r.Length
 }

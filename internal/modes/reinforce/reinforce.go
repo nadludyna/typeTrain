@@ -112,6 +112,7 @@ type Stats struct {
 	Pairs        []levels.Pair       `json:"pairs"`        // the pairs that slow the last rounds down
 	Owned        []int               `json:"owned"`        // the words owned in each level
 	Difficulties []config.Difficulty `json:"difficulties"` // above the normal one: each ends a round at its mistakes
+	Sprints      []int               `json:"sprints"`      // how many seconds a sprint may be
 	WeakSpots    int                 `json:"weakSpots"`    // what a weak-spots round would be built from
 	History      trainer.History     `json:"history"`
 	Profile      profile.Profile     `json:"profile"`
@@ -155,7 +156,7 @@ func (m mode) stats(w http.ResponseWriter, r *http.Request, user string) {
 	trainer.JSON(w, Stats{
 		Letters: m.t.Letters(p, len(m.t.Words.Gen.Order())), Goal: m.t.Params(lap).TargetWPM, Step: lap, LastStep: m.t.LastLap(), Goals: goals,
 		WordLevels: sizes, Standing: m.standing(rounds), Pairs: m.t.Pairs(recent),
-		Owned: m.t.OwnedPerList(v, sizes), Difficulties: m.t.Cfg.Difficulties, WeakSpots: m.t.WeakSpots(learning),
+		Owned: m.t.OwnedPerList(v, sizes), Difficulties: m.t.Cfg.Difficulties, Sprints: m.t.Cfg.SprintSeconds, WeakSpots: m.t.WeakSpots(learning),
 		History: trainer.HistoryOf(rounds, length), Profile: m.t.Profile(learning), Tired: m.t.Tired(rounds),
 	})
 }

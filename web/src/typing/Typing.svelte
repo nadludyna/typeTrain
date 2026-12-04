@@ -17,6 +17,7 @@
   import { stash, unstash } from "../modes/kept";
   import type { Card, Piece, Source } from "../modes/source";
   import { toast } from "../ui/messages.svelte";
+  import Picker from "../ui/Picker.svelte";
   import Board from "./Board.svelte";
 
   let {
@@ -585,8 +586,16 @@
           >{:else}{#key pause}{#if pause}<span class="tick block truncate">{T.pause[pause]}</span>{/if}{/key}{/if}
       </span>
     </span>
-    <span class="shrink-0 tabular-nums" data-count>
-      {#if length.kind === "time"}{started ? left : length.n} {T.live.seconds}{:else}{typed} / {length.n}{/if}
+    <!-- a sprint's length is a choice until its first letter: then the same place counts its seconds down -->
+    <span class="flex h-[30px] shrink-0 items-center tabular-nums" data-count>
+      {#if length.kind === "time" && !started && source.seconds}
+        <Picker
+          label={T.kind.seconds}
+          value={length.n}
+          pick={source.seconds.pick}
+          options={source.seconds.options.map((n) => ({ value: n, label: `${n} ${T.live.seconds}` }))}
+        />
+      {:else if length.kind === "time"}{started ? left : length.n} {T.live.seconds}{:else}{typed} / {length.n}{/if}
     </span>
   </div>
   <!-- a result takes the whole place of the text and of the row under it: the room of both, so nothing moves -->

@@ -55,6 +55,8 @@ class State {
   /** difficulty: Reinforce's, over any kind of round */
   difficulty = $state<Hardness>(keptOneOf("difficulty", HARDNESS, ""));
   level = $state<number>(kept("level", 1)); // Reinforce's word level, 1..
+  /** sprint: how many seconds a sprint is; 0 until picked: the first the server offers */
+  sprint = $state<number>(kept("sprint", 0));
   checkedIn = $state<boolean>(kept("checkedIn", false)); // Learn's first question is answered
   welcomed = $state<boolean>(kept("welcomed", false));
   theme = $state<Theme>(kept("theme", "dark"));

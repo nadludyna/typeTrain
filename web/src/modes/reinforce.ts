@@ -8,7 +8,13 @@ import { LetterStream, ROUND_WORDS } from "./letters";
 import { type Change, measures } from "./result";
 import { lengthOf, type Source } from "./source";
 
-const SPRINT = "time-15";
+const SPRINT = 15; // a sprint's seconds until the server says which it offers
+
+/** setSprint: how many seconds a sprint is from now on */
+function setSprint(n: number) {
+  app.sprint = n;
+  keep("sprint", n);
+}
 
 export async function refreshReinforce() {
   app.reinforce = await get<ReinforceStats>("/api/reinforce/stats");
@@ -25,7 +31,13 @@ export function reinforceSource(): Source {
   const difficulty = app.difficulty;
   // read when asked: the limits come with the stats, which may arrive after the round's first words
   const limit = () => app.reinforce?.difficulties.find((d) => d.name === difficulty)?.mistakes ?? 0;
-  const length = kind === "sprint" ? SPRINT : "words-30";
+  const picked = app.sprint;
+  // read when asked, as the limits are: the seconds picked, while the server offers them, else its first
+  const sprints = () => app.reinforce?.sprints ?? [];
+  const length = () => {
+    if (kind !== "sprint") return "words-30";
+    return `time-${sprints().includes(picked) ? picked : (sprints()[0] ?? SPRINT)}`;
+  };
   const stream = new LetterStream("reinforce", kind, level);
   return {
     mode: "reinforce",
@@ -34,13 +46,16 @@ export function reinforceSource(): Source {
     get maxMistakes() {
       return limit();
     },
-    length: () => lengthOf(length),
+    length: () => lengthOf(length()),
+    get seconds() {
+      return kind === "sprint" && sprints().length > 1 ? { options: sprints(), pick: setSprint } : undefined;
+    },
     start: () => stream.start(),
     next: (k, r) => (kind === "sprint" ? stream.next(k, r, Number.MAX_SAFE_INTEGER) : stream.next(k, r, ROUND_WORDS)),
     async finish(r) {
       const goal = app.reinforce?.goal ?? 0;
       const struck = limit() > 0 && r.mistakes >= limit();
-      const res = await stream.send<ReinforceResult>(r, length, { difficulty, struck });
+      const res = await stream.send<ReinforceResult>(r, length(), { difficulty, struck });
       await refreshReinforce();
       const s = app.reinforce;
       const changes: Change[] = [];

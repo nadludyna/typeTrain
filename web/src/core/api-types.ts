@@ -189,6 +189,7 @@ export interface ReinforceStats {
   pairs: Pair[];
   owned: number[];
   difficulties: Difficulty[];
+  sprints: number[];
   weakSpots: number;
   history: History;
   profile: Profile;

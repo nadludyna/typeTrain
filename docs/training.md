@@ -69,7 +69,7 @@ Every letter is open. The accuracy rules are off; a letter's difficulty is now m
 |---|---|---|
 | Standard | as above | 30 words |
 | Weak spots | words with your weak pairs and weak finger, almost only them (× 51, `WeakBoost`) | 30 words |
-| Sprint | words you own, almost only them (× 51) | 15 seconds |
+| Sprint | words you own, almost only them (× 51) | 15, 30 or 60 seconds, picked under the text (`SprintSeconds`); each length keeps its own best |
 
 **The difficulty** is a choice of its own, over any round: how hard a mistake is taken (`Difficulties`).
 

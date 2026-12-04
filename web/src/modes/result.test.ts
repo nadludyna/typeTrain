@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Round } from "../core/api-types";
-import { delta, measures, previous, short } from "./result";
+import { best, delta, measures, previous, short } from "./result";
 
 const round = (wpm: number): Round => ({
   mode: "reinforce",
@@ -48,6 +48,14 @@ describe("measures", () => {
   it("skips rounds that have no value for a measure", () => {
     const [m] = measures(["steadiness"], { steadiness: 90, speed: 70, accuracy: 99 }, history);
     expect(m?.past).toEqual([80]);
+  });
+});
+
+describe("best", () => {
+  it("is the count of rounds before it when the round beats them all, and they are at least three", () => {
+    expect(best({ kind: "speed", value: 61, past: [50, 60, 55] })).toBe(3);
+    expect(best({ kind: "speed", value: 60.2, past: [50, 60, 55] })).toBeNull(); // the same on the page
+    expect(best({ kind: "speed", value: 70, past: [50, 60] })).toBeNull();
   });
 });
 

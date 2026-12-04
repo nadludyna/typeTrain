@@ -13,7 +13,7 @@
   import { roundChart } from "./chart";
   import Chip from "./Chip.svelte";
   import { learnTarget } from "./learn";
-  import { changeChip, deltaMark, MEASURE, pairMark } from "./look";
+  import { bestChip, changeChip, deltaMark, MEASURE, pairMark } from "./look";
   import type { RoundResult } from "./result";
 
   let { result }: { result: RoundResult } = $props();
@@ -21,6 +21,7 @@
   const main = $derived(result.measures[0]);
   const others = $derived(result.measures.slice(1));
   const change = $derived(main && deltaMark(main));
+  const record = $derived(main && bestChip(main));
   const missed = $derived(result.words.filter((w) => w.acc < 100).length);
   const seconds = $derived(Math.round(result.words.reduce((sum, w) => sum + w.ms, 0) / 1000));
   const clock = (n: number) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, "0")}`;
@@ -77,7 +78,8 @@
   </span>
 {/snippet}
 
-<section class="flex h-full w-full flex-col justify-between font-ui max-md:gap-8" aria-label={T.name.result}>
+<!-- a round too short for a line (ended at its first mistake) gathers in the middle instead of leaving the line's room empty -->
+<section class="flex h-full w-full flex-col font-ui max-md:gap-8 {chart ? 'justify-between' : 'justify-center gap-14'}" aria-label={T.name.result}>
   <div class="enter flex items-center justify-between gap-6 max-md:flex-col max-md:items-start">
     {#if main}
       <!-- the number, and beside it its name over its unit and its change: the three read as one sign -->
@@ -95,6 +97,7 @@
     {/if}
     <div class="flex items-center gap-5 max-md:flex-row-reverse">
       <div class="flex flex-col items-end gap-1.5 max-md:items-start">
+        {#if record}<Chip chip={record} />{/if}
         {#each result.changes as c (c.kind)}<Chip chip={changeChip(c)} />{/each}
         {#if result.tired}<span class="max-w-[260px] text-right text-sm font-medium text-sub max-md:text-left">{T.tired}</span>{/if}
         {#if ring}
@@ -107,7 +110,7 @@
         <span class="relative grid size-28 flex-none place-items-center" aria-hidden="true">
           <svg viewBox="0 0 100 100" class="absolute inset-0 -rotate-90">
             <circle cx="50" cy="50" r={R} fill="none" stroke="var(--track)" stroke-width="6" />
-            <circle
+            {#if ring.share > 0}<circle
               cx="50"
               cy="50"
               r={R}
@@ -116,7 +119,7 @@
               stroke-width="6"
               stroke-linecap="round"
               stroke-dasharray="{ring.share * C} {C}"
-            />
+            />{/if}
             <line
               x1={spoke(ring.mark, R - 7).x}
               y1={spoke(ring.mark, R - 7).y}

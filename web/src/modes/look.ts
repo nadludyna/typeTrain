@@ -4,7 +4,7 @@
 
 import type { Move } from "../core/api-types";
 import { T } from "../core/texts.svelte";
-import { type Change, delta, type Measure, type MeasureKind } from "./result";
+import { best, type Change, delta, type Measure, type MeasureKind } from "./result";
 
 export const MEASURE: Record<MeasureKind, { color: string; label: () => string; unit: () => string }> = {
   accuracy: { color: "text-good-text", label: () => T.result.accuracy, unit: () => "%" },
@@ -35,6 +35,12 @@ export function deltaMark(m: Measure): Mark | null {
   const d = delta(m);
   if (!d) return null;
   return { text: `${d > 0 ? "▲" : "▼"}${Math.abs(d)}`, color: d > 0 ? "text-good-text" : "text-bad" };
+}
+
+/** bestChip marks a round that beat every round before it that the result compares it with; null for any other. */
+export function bestChip(m: Measure): Chip | null {
+  const n = best(m);
+  return n === null ? null : { text: T.result.best(n + 1), tone: TONE.gold };
 }
 
 /** changeChip is one change the round made; a level going down is quiet, not red: it follows the rounds. */

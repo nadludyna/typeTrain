@@ -13,7 +13,7 @@
   import { T } from "../core/texts.svelte";
   import { saved, todayKey } from "../core/today";
   import { type RoundResult, reachedGoal } from "../modes/result";
-  import ResultStrip from "../modes/ResultStrip.svelte";
+  import Result from "../modes/Result.svelte";
   import { stash, unstash } from "../modes/kept";
   import type { Card, Piece, Source } from "../modes/source";
   import { toast } from "../ui/messages.svelte";
@@ -64,7 +64,7 @@
   let pause = $state<Pause>("");
   let busy = $state(false);
   let saving = $state(false); // a round's end on its way to the server, for longer than SAVING_MS
-  // the last round's result where the text stands (Learn, Reinforce), and the card that follows it
+  // the last round's result, a screen in the round's place (Learn, Reinforce), and the card that follows it
   let shown = $state<RoundResult | null>(null);
   let following: Card | null = null;
   let live = $state({ wpm: 0, acc: 100 });
@@ -306,7 +306,7 @@
     if (id === generation) await load();
   }
 
-  // The result in the text's place goes on any key that starts typing: the card
+  // The result goes on any key that starts typing: the card
   // that follows it, if any, or the next round, already loaded under it, with
   // this key as its first letter.
   function leave(e: KeyboardEvent) {
@@ -536,7 +536,10 @@
 <!-- The text's block: the mode's line, the text, a thin line for the round and
      the live numbers, on one surface, so they read as one thing. The surface
      reaches past the column on both sides: the text keeps the column's width. -->
-<div bind:this={section} class="relative flex flex-col gap-4 {kbShown ? 'md:mt-auto' : 'md:my-auto'}" data-text-block>
+<!-- a result is a screen of its own: the round's block and the keyboard keep their room under it, unseen, so the next
+     round stands where this one stood; a narrow window, which flows, gives the result their place instead -->
+{#if shown}<div class="py-3 md:absolute md:inset-0"><Result result={shown} /></div>{/if}
+<div bind:this={section} class="relative flex flex-col gap-4 {kbShown ? 'md:mt-auto' : 'md:my-auto'} {shown ? 'max-md:hidden md:invisible' : ''}" data-text-block>
 {@render top?.()}
 <section class="relative flex w-full flex-col gap-2.5" aria-label={T.name.text} aria-busy={busy}>
   <div
@@ -602,14 +605,10 @@
       {:else if length.kind === "time"}{started ? left : length.n} {T.live.seconds}{:else}{typed} / {length.n}{/if}
     </span>
   </div>
-  <!-- a result takes the whole place of the text and of the row under it: the room of both, so nothing moves -->
-  {#if shown}<div class="absolute inset-0 bg-paper"><ResultStrip result={shown} /></div>{/if}
 </section>
-<!-- the way on from a result, under the block and out of it, in the middle of the gap between the block and the keyboard -->
-{#if shown}<span class="enter absolute inset-x-0 top-full flex h-10 items-center justify-center gap-1.5 font-ui text-sm font-medium text-sub" data-next><kbd class="kbd">tab</kbd>{T.result.next}</span>{/if}
 </div>
 
-{#if kbMounted}<div bind:this={kbEl} class={kbShown ? "mt-3 max-md:mt-auto" : "pointer-events-none absolute inset-x-0 bottom-0"}>
+{#if kbMounted}<div bind:this={kbEl} class="{kbShown ? 'mt-3 max-md:mt-auto' : 'pointer-events-none absolute inset-x-0 bottom-0'} {shown ? 'max-md:hidden md:invisible' : ''}">
     <Board {next} {open} {waiting} />
   </div>{/if}
 

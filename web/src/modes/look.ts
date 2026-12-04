@@ -1,10 +1,10 @@
 // How a round's result reads on the page: each measure's name, colour and
 // unit, its change against the rounds before, and each change the round made
-// as a chip, in the strip (ResultStrip.svelte).
+// as a chip, on the result (Result.svelte).
 
 import type { Move } from "../core/api-types";
 import { T } from "../core/texts.svelte";
-import { type Change, delta, type Measure, type MeasureKind, short } from "./result";
+import { best, type Change, delta, type Measure, type MeasureKind } from "./result";
 
 export const MEASURE: Record<MeasureKind, { color: string; label: () => string; unit: () => string }> = {
   accuracy: { color: "text-good-text", label: () => T.result.accuracy, unit: () => "%" },
@@ -37,9 +37,10 @@ export function deltaMark(m: Measure): Mark | null {
   return { text: `${d > 0 ? "▲" : "▼"}${Math.abs(d)}`, color: d > 0 ? "text-good-text" : "text-bad" };
 }
 
-/** verdict names Learn's mark, in the ring's words, and says whether the round reached it. */
-export function verdict(m: Measure): { reached: boolean; text: string } {
-  return { reached: short(m) === 0, text: T.letter.toUnlock(m.mark ?? 0) };
+/** bestChip marks a round that beat every round before it that the result compares it with; null for any other. */
+export function bestChip(m: Measure): Chip | null {
+  const n = best(m);
+  return n === null ? null : { text: T.result.best(n + 1), tone: TONE.gold };
 }
 
 /** changeChip is one change the round made; a level going down is quiet, not red: it follows the rounds. */
@@ -56,25 +57,6 @@ export function changeChip(c: Change): Chip {
     case "passed":
       return { text: T.result.passed(T.difficulty[c.difficulty]), tone: TONE.up };
   }
-}
-
-// a word's speed as its colour, slow to fast, in the round's own spread
-const HEAT = [
-  "text-bad",
-  "text-[color-mix(in_oklab,var(--bad),var(--accent-text))]",
-  "text-accent-text",
-  "text-[color-mix(in_oklab,var(--accent-text),var(--good-text))]",
-  "text-good-text",
-];
-
-/** heat gives each speed its colour between the slowest and the fastest of them; a word with no speed has none. */
-export function heat(speeds: (number | null)[]): (wpm: number | null) => string {
-  const known = speeds.filter((v): v is number => v !== null);
-  const [lo, hi] = [Math.min(...known), Math.max(...known)];
-  return (wpm) => {
-    if (wpm === null || hi === lo) return "text-ink";
-    return HEAT[Math.min(HEAT.length - 1, Math.floor(((wpm - lo) / (hi - lo)) * HEAT.length))] ?? "text-ink";
-  };
 }
 
 /** pairMark is a weak pair's time in the round against its time before: down is faster, and good; null for no change. */

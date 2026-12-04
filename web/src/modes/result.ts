@@ -1,5 +1,5 @@
 // What a round did, as its result shows it: the mode's own measure first,
-// then what the round changed, where the text stood (ResultStrip).
+// then what the round changed, on the screen that takes the round's place (Result.svelte).
 
 import type { Move, Round } from "../core/api-types";
 import type { WordSpeed } from "../core/round";
@@ -71,6 +71,15 @@ export function measures(
 export function delta(m: Measure): number | null {
   const last = m.past.at(-1);
   return last === undefined ? null : Math.round(m.value) - Math.round(last);
+}
+
+/** How many rounds a round must have behind it before it can be called the best of them. */
+const BEST_OF = 3;
+
+/** best is how many rounds before it the measure beats, when it beats every one of them; null when it does not, or they are too few. */
+export function best(m: Measure): number | null {
+  if (m.past.length < BEST_OF || m.past.some((v) => Math.round(v) >= Math.round(m.value))) return null;
+  return m.past.length;
 }
 
 /** reachedGoal says whether the result is of a round at its speed goal or faster. */

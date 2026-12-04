@@ -331,24 +331,32 @@ test("a round's result fits a phone's width, in Russian", async ({ page }) => {
           (r.left < frame.left - 1 || r.right > frame.right + 1 || r.top < frame.top - 1 || r.bottom > frame.bottom + 1)
         );
       })
-      .map((e) => e.textContent?.trim().slice(0, 20));
+      .map((e) => e.textContent?.trim().slice(0, 20) || String(e.getAttribute("class")).slice(0, 60));
   });
   expect(out, "nothing of the result sticks out of it").toEqual([]);
 });
 
-test("a Learn round is typed and saved, its result stands where the text was, and Enter goes on", async ({ page }) => {
+test("a Learn round is typed and saved, its result takes the round's place, and Enter goes on", async ({ page }) => {
   test.slow(); // a whole round at a human pace, beside the other tests
   await toLearn(page);
   await expect(page.getByLabel("Keyboard")).toBeVisible();
+  const text = page.locator("[data-text-block]");
   await typeRound(page);
   const result = page.getByRole("region", { name: "Result" });
-  await expect(result.getByText(/of [0-9]+% minimum/)).toBeVisible(); // the mark, by the accuracy it is the mark of
-  await expect(page.getByLabel("Keyboard")).toBeVisible();
+  // the letter's mark, by the ring of the letter, said or reached
+  await expect(result.getByText(/of [0-9]+% minimum|minimum reached/)).toBeVisible();
+  // a screen of its own: the round and the keyboard are not seen under it, and keep their place for the next round
+  await expect(page.getByLabel("Keyboard")).toBeHidden();
+  await expect(text).toBeHidden();
+  const place = await text.boundingBox();
+  await expect(result.locator("svg path")).toHaveCount(2); // the round as a line, and the field under it
   await expect.poll(() => counter(page)).toBe("0 / 30");
   const stats = await page.request.get("/api/learn/stats").then((r) => r.json());
   expect(stats.history.count).toBe(1);
   await page.keyboard.press("Enter");
   await expect(result).toBeHidden();
+  await expect(page.getByLabel("Keyboard")).toBeVisible();
+  expect(await text.boundingBox()).toEqual(place);
 });
 
 test("a round whose save the connection drops is saved when the browser is online again", async ({ page, context }) => {
@@ -371,15 +379,15 @@ test("a round whose save the connection drops is saved when the browser is onlin
   expect(stats.history.count).toBe(1);
 });
 
-test("Reinforce: the result stands where the text was, and the next round's first letter goes on", async ({ page }) => {
+test("Reinforce: the result takes the round's place, and the next round's first letter goes on", async ({ page }) => {
   test.slow(); // a whole round at a human pace, beside the other tests
   await page.goto("/");
   await page.getByRole("button", { name: "Reinforce" }).click();
   await expect(page.getByRole("region", { name: "Text to type" })).toHaveAttribute("aria-busy", "false");
   await typeRound(page);
   const result = page.getByRole("region", { name: "Result" });
-  await expect(page.locator("[data-mode-line]").getByRole("img", { name: "goal reached" })).toBeVisible(); // marked at the goal
-  await expect(page.locator("[data-next] kbd")).toHaveText("tab"); // the same way on as Learn's, under the block
+  await expect(result.getByRole("img", { name: "goal reached" })).toBeVisible(); // marked at the goal's ring
+  await expect(result.locator("[data-next] kbd")).toHaveText("tab"); // the same way on as Learn's
   await expect.poll(() => counter(page)).toBe("0 / 30");
   await page.keyboard.press((await untyped(page))[0] ?? "a");
   await expect(result).toBeHidden();
@@ -1387,7 +1395,10 @@ test("a Weak spots round colours the weak pairs its words were picked for", asyn
     .evaluate((el) => (el.textContent ?? "") + (el.nextElementSibling?.textContent ?? ""));
   expect(pairs).toContain(first);
   // typed, a letter is as any typed letter
-  const before = await text.locator(".spot").count();
-  while ((await text.locator(".spot").count()) === before) await page.keyboard.press((await untyped(page))[0] ?? "a");
-  expect(await text.locator(".spot").count()).toBeLessThan(before);
+  // (that very letter is followed: the count of coloured ones also grows, as new words come into the text)
+  const letter = await text.locator(".spot").first().elementHandle();
+  for (let n = 0; n < 60 && (await letter?.getAttribute("data-m")) === "0"; n++)
+    await page.keyboard.press((await untyped(page))[0] ?? "a");
+  expect(await letter?.getAttribute("data-m")).not.toBe("0");
+  expect(await letter?.getAttribute("class")).not.toContain("spot");
 });

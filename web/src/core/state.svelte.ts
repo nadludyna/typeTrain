@@ -44,6 +44,9 @@ class State {
   /** shown: the page is in; it rises in once the logo has flown to its place */
   shown = $state(kept("introSeen", false));
 
+  /** hasKeys: a key was pressed in this visit, so there is a keyboard to type on (core/phone.svelte.ts) */
+  hasKeys = $state(false);
+
   /** keyboard: shown in each mode, by default only in Learn. */
   keyboard = $state<Record<Mode, boolean>>(keptRecord("keyboard", { learn: true, reinforce: false }));
   /** kind: the kind of round of each mode; Learn has only the usual one. */

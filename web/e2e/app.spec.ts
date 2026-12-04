@@ -1194,6 +1194,32 @@ test.describe("on a phone", () => {
     await expect(page.getByText("typeTrain requires a physical keyboard.", { exact: false })).toBeVisible();
     await expect(page.locator(".kbd:visible")).toHaveCount(0);
   });
+
+  test("with no keyboard there is no round to type, and the stats still open", async ({ page }) => {
+    await page.addInitScript(() => {
+      for (const [k, v] of Object.entries({ introSeen: true, guideSeen: true, screen: "learn", checkedIn: true }))
+        localStorage.setItem(`tt.${k}`, JSON.stringify(v));
+    });
+    await page.goto("/");
+    await expect(page.getByText("typeTrain requires a physical keyboard.", { exact: false })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Text to type" })).toHaveCount(0);
+    await page.getByRole("button", { name: "Stats" }).click();
+    await expect(page.getByRole("region", { name: "Learn Stats" })).toBeVisible();
+  });
+
+  test("a key pressed on a connected keyboard brings the round, and is not typed into it", async ({ page }) => {
+    await page.addInitScript(() => {
+      for (const [k, v] of Object.entries({ introSeen: true, guideSeen: true, screen: "learn", checkedIn: true }))
+        localStorage.setItem(`tt.${k}`, JSON.stringify(v));
+    });
+    await page.goto("/");
+    await expect(page.getByText("typeTrain requires a physical keyboard.", { exact: false })).toBeVisible();
+    await page.keyboard.press("x");
+    const text = page.getByRole("region", { name: "Text to type" });
+    await expect(text).toHaveAttribute("aria-busy", "false");
+    await expect(page.getByText("typeTrain requires a physical keyboard.", { exact: false })).toHaveCount(0);
+    await expect(page.locator("[data-text] > span.text-ink, [data-text] > span.text-bad")).toHaveCount(0);
+  });
 });
 
 test("on a computer the page says nothing about a keyboard and names the keys", async ({ page }) => {

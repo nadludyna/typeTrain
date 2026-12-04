@@ -79,3 +79,25 @@ export function fit(node: HTMLElement, scroll = false) {
     },
   };
 }
+
+// The window the header and the footer are drawn at full size in: as wide as the screen's frame with the page's
+// margins, and a laptop's height at 100 %. In a smaller one they shrink as the frame does.
+const FULL = { width: 958, height: 650 };
+
+/** edge scales the header, the footer or a dialog down with the window, as fit does the screen between them: zoomed in, or in
+ * a small window, the page keeps its proportions, and they do not grow over a screen that shrinks. Below 768 px
+ * the page reflows and scrolls instead, and they keep their size. */
+export function edge(node: HTMLElement) {
+  const wide = window.matchMedia("(min-width: 768px)");
+  const update = () => {
+    const z = wide.matches ? Math.min(1, innerWidth / FULL.width, innerHeight / FULL.height) : 1;
+    node.style.zoom = z === 1 ? "" : `${Math.floor(z * 1000) / 1000}`;
+  };
+  addEventListener("resize", update);
+  update();
+  return {
+    destroy() {
+      removeEventListener("resize", update);
+    },
+  };
+}

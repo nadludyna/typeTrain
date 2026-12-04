@@ -11,6 +11,7 @@
   import { refreshLearn } from "../modes/learn";
   import { refreshReinforce } from "../modes/reinforce";
   import { toast } from "../ui/messages.svelte";
+  import { edge } from "../ui/fit";
 
   let { close }: { close: () => void } = $props();
   let dialog = $state<HTMLDialogElement>();
@@ -115,6 +116,7 @@
 
 <dialog
   bind:this={dialog}
+  use:edge
   tabindex="-1"
   class="pop m-auto w-[440px] max-w-[calc(100vw-2rem)] rounded-2xl outline-none backdrop:animate-[fade_160ms_var(--ease)_backwards] border border-line bg-surface p-6 text-ink shadow-[var(--rim-glow)] backdrop:bg-[rgb(0_0_0/.6)]"
   onclose={close}

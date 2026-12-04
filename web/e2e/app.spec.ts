@@ -1282,3 +1282,36 @@ test("Reinforce's stats name the slowest pairs' time in the page's language", as
   await expect(page.getByText(/^\d+ мс$/).first()).toBeVisible();
   await expect(page.getByText(/^\d+ ms$/)).toHaveCount(0);
 });
+
+test("browser zoom keeps the header, the footer and the screen in one proportion", async ({ page }) => {
+  // a laptop's window at 100 %, then the same window zoomed to 125 % and to 150 %: fewer CSS pixels, the same glass
+  const share = async (width: number, height: number) => {
+    await page.setViewportSize({ width, height });
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight <= innerHeight)).toBe(true);
+    await page.waitForTimeout(300);
+    return page.evaluate(() => {
+      const h = (q: string) => document.querySelector(q)?.getBoundingClientRect().height ?? 0;
+      return {
+        header: h("header") / innerHeight,
+        footer: h("footer") / innerHeight,
+        line: h("[data-mode-line]") / innerHeight,
+      };
+    });
+  };
+  await page.addInitScript(() => {
+    for (const [k, v] of Object.entries({ screen: "reinforce", checkedIn: true }))
+      localStorage.setItem(`tt.${k}`, JSON.stringify(v));
+  });
+  await page.goto("/");
+  await expect(page.getByRole("region", { name: "Text to type" })).toHaveAttribute("aria-busy", "false");
+  const full = await share(1366, 658);
+  for (const [w, h] of [
+    [1093, 526],
+    [911, 439],
+  ] as const) {
+    const zoomed = await share(w, h);
+    expect(zoomed.header / full.header, `the header's share of a ${w} px window`).toBeLessThan(1.1);
+    expect(zoomed.footer / full.footer, `the footer's share of a ${w} px window`).toBeLessThan(1.1);
+    expect(zoomed.line / full.line, `the mode line's share of a ${w} px window`).toBeGreaterThan(0.9);
+  }
+});

@@ -231,6 +231,35 @@ test("Basics: the hand is gone before the keyboard's lower edge", async ({ page 
   expect(faded).toBeGreaterThan(under);
 });
 
+test("Basics: the mark under the next letter stands clear of the letter, its tail too", async ({ page }) => {
+  await page.goto("/");
+  const shown = page.locator("main p[aria-label]");
+  await expect(shown).toHaveAttribute("aria-label", "fj");
+  await page.keyboard.press("f"); // the next letter is j: its tail goes under the line
+  const next = shown.locator("> span[style*='box-shadow']");
+  await expect(next).toHaveText("j");
+  const { ink, mark } = await next.evaluate((span) => {
+    const style = getComputedStyle(span);
+    const pen = document.createElement("canvas").getContext("2d");
+    if (!pen) return { ink: 0, mark: -1 };
+    pen.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    const m = pen.measureText("j");
+    const size = Number.parseFloat(style.fontSize);
+    // the line is as tall as its letters: the font's own box is centred in it
+    const baseline = (size - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2 + m.fontBoundingBoxAscent;
+    // the mark is a shadow moved down by its y offset, as thick as that offset or as its last shadow's step
+    const offsets = [...style.boxShadow.matchAll(/(-?[\d.]+)px (-?[\d.]+)px (-?[\d.]+)px (-?[\d.]+)px/g)].map((s) =>
+      Number(s[2]),
+    );
+    const inset = style.boxShadow.includes("inset");
+    return {
+      ink: baseline + m.actualBoundingBoxDescent,
+      mark: inset ? size - Math.max(...offsets.map(Math.abs)) : size + Math.min(...offsets),
+    };
+  });
+  expect(mark, "where the mark starts, under where the tail of j ends").toBeGreaterThanOrEqual(ink);
+});
+
 test("Basics: the hand covers no more than the keys beside its finger, and its palm is whole on the space bar", async ({
   page,
 }) => {

@@ -1285,6 +1285,33 @@ test.describe("on a phone", () => {
     await expect(page.getByRole("region", { name: "Learn Stats" })).toBeVisible();
   });
 
+  test("the stats name the letter the server holds in focus before any round has started", async ({ page }) => {
+    await page.addInitScript(() => {
+      for (const [k, v] of Object.entries({ introSeen: true, guideSeen: true, screen: "learn", checkedIn: true }))
+        localStorage.setItem(`tt.${k}`, JSON.stringify(v));
+    });
+    let portions = 0;
+    page.on("request", (r) => {
+      if (r.url().endsWith("/api/learn/portion")) portions++;
+    });
+    await page.goto("/");
+    const demo = execFileSync("go", ["-C", "..", "run", "./tools/demo"], { encoding: "utf8" });
+    expect((await page.request.post("/api/import", { data: demo })).ok()).toBe(true);
+    await page.reload();
+    await page.getByRole("button", { name: "Stats" }).click();
+    const stats = page.getByRole("region", { name: "Learn Stats" });
+    await expect(stats).toBeVisible();
+    // the server's own answer for a round, asked apart from the page: the page itself has started none
+    const round = await page.request.post("/api/learn/portion", { data: { round: "focus-check", start: true } });
+    const body: Portions = await round.json();
+    const focus = body.portions[0]?.focus ?? "";
+    expect(focus, "the demo holds an older letter in focus, not the newest one").toBe("j");
+    // the ring and the sentence beside it name that letter
+    await expect(stats.getByRole("img", { name: new RegExp(`^${focus}: \\d+% of \\d+%$`, "i") })).toBeVisible();
+    await expect(stats.getByText(new RegExp(`^Raise\\s*${focus}\\s*accuracy to`, "i"))).toBeVisible();
+    expect(portions, "the page asked for no portion").toBe(0);
+  });
+
   test("a key pressed on a connected keyboard brings the round, and is not typed into it", async ({ page }) => {
     await page.addInitScript(() => {
       for (const [k, v] of Object.entries({ introSeen: true, guideSeen: true, screen: "learn", checkedIn: true }))

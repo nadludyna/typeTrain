@@ -1368,6 +1368,23 @@ test("Reinforce's stats name the slowest pairs' time in the page's language", as
   await expect(page.getByText(/^\d+ ms$/)).toHaveCount(0);
 });
 
+test("Learn's stats list the letter waiting now and the last ones opened, with the rounds each took", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    for (const [k, v] of Object.entries({ lang: "en", screen: "learn", checkedIn: true }))
+      localStorage.setItem(`tt.${k}`, JSON.stringify(v));
+  });
+  await page.goto("/");
+  const demo = execFileSync("go", ["-C", "..", "run", "./tools/demo"], { encoding: "utf8" });
+  expect((await page.request.post("/api/import", { data: demo })).ok()).toBe(true);
+  await page.reload();
+  await page.keyboard.press("Backquote");
+  const opened = page.getByText("Letters opened").locator("..");
+  await expect(opened.getByText("now", { exact: true })).toBeVisible();
+  await expect(opened.getByText(/^[0-9]+ rounds?$/)).toHaveCount(4);
+});
+
 test("browser zoom keeps the header, the footer and the screen in one proportion", async ({ page }) => {
   // a laptop's window at 100 %, then the same window zoomed to 125 % and to 150 %: fewer CSS pixels, the same glass
   const share = async (width: number, height: number) => {

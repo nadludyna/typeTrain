@@ -147,7 +147,7 @@ func Default() Config {
 		Checkin:               Checkin{SomeLetters: 10},
 		ConfusionShown:        6,
 		ConfusionRounds:       20,
-		TypedDays:             26*7 + 1, // 26 weeks as columns, and a day for the typist's time zone
+		TypedDays:             52*7 + 1, // a year of weeks as columns, and a day for the typist's time zone
 		GuestDays:             365,
 		Engine: engine.Params{
 			Alpha:         0.1,

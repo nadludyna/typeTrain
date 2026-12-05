@@ -153,6 +153,7 @@
 
 <div class="calm pointer-events-none fixed inset-0 -z-10 text-accent-text contain-strict will-change-[opacity] max-[1200px]:hidden {app.calm ? 'away' : ''}" aria-hidden="true">
   <div class="absolute inset-x-0 top-0 h-[74px]">{#each TOP as b, i (i)}{@render item(b)}{/each}</div>
-  <div class="absolute inset-x-0 top-24 bottom-20">{#each FIELD as b, i (i)}{@render item(b)}{/each}</div>
+  <!-- the stats take the whole width: the things at the sides step back for them -->
+  <div class="absolute inset-x-0 top-24 bottom-20 transition-opacity duration-160 {app.statsOpen ? 'opacity-0' : ''}">{#each FIELD as b, i (i)}{@render item(b)}{/each}</div>
   <div class="absolute inset-x-0 bottom-0 h-[54px]">{#each BOTTOM as b, i (i)}{@render item(b)}{/each}</div>
 </div>

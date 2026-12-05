@@ -16,6 +16,7 @@
     waiting = "",
     open = null,
     heat = null,
+    labels = null,
     mark = "",
     slips = {},
     lettersOnly = false,
@@ -29,6 +30,8 @@
     waiting?: string;
     open?: Set<string> | null;
     heat?: Record<string, number> | null;
+    /** what a heatmap's keys say in place of their share (the stats' time per key) */
+    labels?: Record<string, string> | null;
     mark?: string;
     slips?: Record<string, number>;
     lettersOnly?: boolean;
@@ -141,7 +144,7 @@
         `color:${ink};background:linear-gradient(180deg,${mix(top, "#fff", 94)},${top} 45%,${mix(top, "#000", 96)});` +
         `box-shadow:0 0 0 1px ${mix(top, "#000", 70)},inset 0 1px 0 rgb(255 255 255/.14);` +
         ((isLit && !heat) || isNext ? "text-shadow:0 1px 1px rgb(0 0 0/.35);" : ""),
-      pct: heat && showPct && isLit ? `${heat[c.char]}%` : "",
+      pct: heat && showPct && isLit ? (labels?.[c.char] ?? `${heat[c.char]}%`) : "",
     };
   }
   // every cap's look but the next key's: worked out when the board changes, not on every key
@@ -192,7 +195,9 @@
               class="absolute inset-x-[3px] top-0.5 bottom-1.5 flex items-start rounded-md px-2 py-1.5 leading-none {c.mod
                 ? 'text-[13px] font-medium tracking-[0.02em]'
                 : lettersOnly
-                  ? 'text-[22px] font-medium uppercase'
+                  ? heat && showPct
+                    ? 'text-[17px] font-medium uppercase'
+                    : 'text-[22px] font-medium uppercase'
                   : 'text-[15px] font-medium uppercase'}"
               style={l.face}
             >

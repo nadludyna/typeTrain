@@ -21,6 +21,15 @@ describe("trendChart", () => {
     const t = trendChart(rounds([50, 62, 62, 40]), 800, 150, { step: 10 });
     expect(t?.points.map((p) => p.best)).toEqual([false, false, true, false]);
   });
+  it("draws the mean of each round and its neighbours beside the rounds themselves", () => {
+    const t = trendChart(rounds([40, 60, 40, 60]), 800, 100, { step: 10, smooth: 3 });
+    expect(t?.line).not.toBe(t?.mean);
+    // 50, 46.7, 53.3, 50 on a 30–70 scale: the mean's ends are the two rounds there, halfway up
+    expect(t?.mean.startsWith("M8.0 50.0")).toBe(true);
+    expect(trendChart(rounds([40, 60, 40, 60]), 800, 100, { step: 10 })?.mean).toBe(
+      trendChart(rounds([40, 60, 40, 60]), 800, 100, { step: 10 })?.line,
+    );
+  });
   it("names a day where it starts, if the one before and the field's end left room", () => {
     const t = trendChart(rounds([1, 2, 3, 4, 5, 6, 7, 8, 9]), 800, 150, { step: 10 });
     expect(t?.days.map((d) => d.label)).toEqual(["day 0", "day 1", "day 2"]);

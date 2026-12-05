@@ -42,7 +42,7 @@ No model. A step shows keys of one row and finger; five lines of them finish the
 
 **When the next letter opens** (`NextUnlocked`): the newest letter is at the mark, and no open letter is under the slip line.
 
-**What you get.** Open letters out of all, each with its accuracy; in the stats, the accuracy round by round against the minimum and the weakest letters by name. With every letter open, Learn's last card offers Reinforce.
+**What you get.** Open letters out of all, each with its accuracy; in the stats, the accuracy round by round against the minimum, each key's accuracy on the keyboard, and the letters opened, each with the rounds it took. With every letter open, Learn's last card offers Reinforce.
 
 ## Reinforce: speed
 
@@ -85,7 +85,7 @@ A round its difficulty ended early is saved and counted in your time, but is no 
 
 **The speed goal** starts at 30 wpm and steps by 10 up to 200 (`Engine.TargetWPM`, `Laps`). It steps up when your last 3 rounds at the current step each reach 0.9 of the next one. You can also set it by hand.
 
-**What you get.** Your speed against the goal and the word level you are at; after each round, its speed word by word as a line, with the mistakes and the slowest words marked, and the weak pairs it typed, each with its time in the round against its time before; in the stats: the word levels as a line with yours marked, the speed round by round against the goal, each key's accuracy on the keyboard, and the slowest pairs.
+**What you get.** Your speed against the goal and the word level you are at; after each round, its speed word by word as a line, with the mistakes and the slowest words marked, and the weak pairs it typed, each with its time in the round against its time before; in the stats: the word levels as a line with yours marked, the words of the level you own, the speed round by round against the goal, each key's time on the keyboard against your usual one, and the slowest pairs.
 
 ## What time does
 

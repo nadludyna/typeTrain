@@ -23,14 +23,17 @@ export async function setMastery(mastery: number) {
   }
 }
 
-/** learnFocus is the letter this round leans on: the server's pick, else the newest open letter. */
+/** learnFocus is the letter the round leans on: the one the server gave the round, before a round the one its stats
+ * name for the next, else the newest open letter. */
 export function learnFocus(
-  s: Pick<LearnStats, "letters" | "unlocked"> | null = app.learn,
+  s: Pick<LearnStats, "letters" | "unlocked" | "focus"> | null = app.learn,
   pick = app.learnFocus,
 ): string {
   if (!s) return "";
   const open = s.letters.slice(0, s.unlocked);
-  if (open.some((l) => l.char === pick)) return pick;
+  const isOpen = (c: string) => open.some((l) => l.char === c);
+  if (isOpen(pick)) return pick;
+  if (isOpen(s.focus)) return s.focus;
   return open.at(-1)?.char ?? "";
 }
 
@@ -38,7 +41,7 @@ export function learnFocus(
  * mark, for the newest letter and for an older one that slipped alike. An older letter comes into focus under the slip
  * line, and the server keeps it there until it is back at the mark (engine.FocusLetter), not just over the slip line. */
 export function learnTarget(
-  s: Pick<LearnStats, "letters" | "unlocked" | "mastery"> | null = app.learn,
+  s: Pick<LearnStats, "letters" | "unlocked" | "focus" | "mastery"> | null = app.learn,
   pick = app.learnFocus,
 ): { letter: Letter; line: number; next: Letter | undefined; holding: boolean } | null {
   const newest = s?.letters[s.unlocked - 1];

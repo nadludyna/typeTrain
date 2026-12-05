@@ -96,6 +96,7 @@ func (m mode) results(w http.ResponseWriter, r *http.Request, user string) {
 type Stats struct {
 	Letters    []trainer.Letter    `json:"letters"` // in the order they open
 	Unlocked   int                 `json:"unlocked"`
+	Focus      string              `json:"focus"`     // the letter the next round leans on, "" where each portion draws its own
 	Mastery    float64             `json:"mastery"`   // the accuracy a letter is mastered at, in %
 	Slip       float64             `json:"slip"`      // an open letter under this accuracy, in %, holds the next one back
 	Masteries  []int               `json:"masteries"` // the ones a typist may pick
@@ -126,9 +127,12 @@ func (m mode) stats(w http.ResponseWriter, r *http.Request, user string) {
 		trainer.Fail(w, err)
 		return
 	}
-	open := m.t.Words.Gen.Clamp(p.Unlocked)
+	gen := m.t.Words.Gen
+	open := gen.Clamp(p.Unlocked)
 	trainer.JSON(w, Stats{
-		Letters: m.t.Letters(p, open), Unlocked: open, Mastery: float64(m.t.Mastery(p)), Slip: math.Round(100 * m.t.ParamsOf(p).AccSlip),
+		Letters: m.t.Letters(p, open), Unlocked: open,
+		Focus:   gen.RoundFocus(p.Letters, open, m.t.ParamsOf(p).ForStage(open, len(gen.Order()))),
+		Mastery: float64(m.t.Mastery(p)), Slip: math.Round(100 * m.t.ParamsOf(p).AccSlip),
 		Masteries: c.Masteries,
 		History:   trainer.HistoryOf(rounds, "", m.t.Since()), Profile: m.t.Profile(recent),
 		Confusions: history.Confusions(recent[:min(len(recent), c.ConfusionRounds)], c.ConfusionMin, c.ConfusionShown), Tired: m.t.Tired(rounds),

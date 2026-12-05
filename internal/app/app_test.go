@@ -110,6 +110,10 @@ func TestLearnRound(t *testing.T) {
 	if letter := st["letters"].([]any)[0].(map[string]any); letter["char"] != "s" || letter["count"] != 30.0 || letter["open"] != true {
 		t.Fatalf("the first letter: %v", letter)
 	}
+	_, next := call(t, h, "POST", "/api/learn/portion", `{"round":"r2","start":true}`)
+	if focus := get(next, "portions").([]any)[0].(map[string]any)["focus"]; focus != "k" || st["focus"] != focus {
+		t.Fatalf("the stats name the letter the next round leans on: stats %v, portion %v", st["focus"], focus)
+	}
 }
 
 func TestLearnCheckin(t *testing.T) {

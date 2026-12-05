@@ -249,6 +249,16 @@ func (g *Generator) NextUnlocked(stats map[string]KeyStat, unlocked int, p Param
 	return unlocked + 1
 }
 
+// RoundFocus is the letter a round leans on by the accuracy rules, "" where
+// they pick none: the rules are off, or every letter is open and each
+// portion draws its own.
+func (g *Generator) RoundFocus(stats map[string]KeyStat, unlocked int, p Params) string {
+	if !p.accuracyRules() || g.Clamp(unlocked) >= len(g.order) {
+		return ""
+	}
+	return g.FocusLetter(stats, unlocked, p)
+}
+
 // FocusLetter is the focus of the accuracy rules (section 14.3): in the
 // first lesson the lowest letter under AccMaster; later a slipped letter,
 // the lowest first, else the newest letter.
@@ -556,8 +566,8 @@ func (g *Generator) Portion(stats map[string]KeyStat, unlocked, typed int, recen
 	por.Weakest = pl.weakest
 	if g.focus != "" && slices.Contains(g.order[:unlocked], g.focus) {
 		por.Focus = g.focus
-	} else if p.accuracyRules() && unlocked < len(g.order) {
-		por.Focus = g.FocusLetter(stats, unlocked, p)
+	} else if c := g.RoundFocus(stats, unlocked, p); c != "" {
+		por.Focus = c
 	} else {
 		por.Focus = pl.pickFocus(g.rng.Float64())
 	}
